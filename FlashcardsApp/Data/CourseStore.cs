@@ -1,3 +1,5 @@
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
 // Đọc, ghi bảng Courses và các bài (thư mục có CourseId). Xem docs/03-database.md.
@@ -9,6 +11,19 @@ public static class CourseStore
         var courses = new List<Course>();
 
         // TODO (#39): SELECT Id, Title, Description FROM Courses ORDER BY Id
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("SELECT Id, Title, Description FROM Courses ORDER BY Id", conn);
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            courses.Add(new Course
+            {
+                Id = reader.GetInt32(0),
+                Title = reader.GetString(1),
+                Description = reader.IsDBNull(2) ? "" : reader.GetString(2)
+            });
+        }
 
         return courses;
     }

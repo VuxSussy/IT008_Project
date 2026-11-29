@@ -10,6 +10,7 @@ public partial class FolderScreen : UserControl
     private Dictionary<int, int> cardCounts = new();   // số từ của mỗi thư mục, theo Id thư mục
     private List<Flashcard> allCardsInFolder = new();
     private Folder? selectedFolder;
+    private Dictionary<int, string> courseTitles = new();
 
     public FolderScreen()
     {
@@ -34,11 +35,22 @@ public partial class FolderScreen : UserControl
         if (!DesignMode) LoadFolders();
     }
 
-    public void LoadFolders()
+    public void LoadFolders(int? selectFolderId = null)
     {
         try
         {
-            folders = FolderStore.GetAll();
+            folders = FolderStore.GetMine();
+            if (Session.CurrentUser?.IsAdmin == true)
+            {
+                try
+                {
+                    courseTitles = CourseStore.GetAll().ToDictionary(c => c.Id, c => c.Title);
+                }
+                catch
+                {
+                    courseTitles = new Dictionary<int, string>();
+                }
+            }
             UpdateAllFolderCardCounts();
         }
         catch (SqlException ex)
@@ -49,7 +61,15 @@ public partial class FolderScreen : UserControl
 
         folderListBox.DataSource = null;
         folderListBox.DataSource = folders;
-        if (folders.Count > 0) folderListBox.SelectedIndex = 0;
+
+        if (folders.Count > 0)
+        {
+            int targetIndex = selectFolderId.HasValue
+                ? folders.FindIndex(f => f.Id == selectFolderId.Value)
+                : 0;
+
+            folderListBox.SelectedIndex = targetIndex >= 0 ? targetIndex : 0;
+        }
 
         UpdateFolderLayout();
     }
@@ -156,9 +176,38 @@ public partial class FolderScreen : UserControl
         using var font = new Font("Segoe UI", 10F, isSelected ? FontStyle.Bold : FontStyle.Regular);
         Color textColor = isSelected ? StudyTheme.Ink : StudyTheme.Slate;
 
-        var textRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top, cardBounds.Width - S(85), cardBounds.Height);
-        TextRenderer.DrawText(e.Graphics, displayName, font, textRect, textColor,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        string? subtitle = null;
+        if (Session.CurrentUser?.IsAdmin == true)
+        {
+            if (item.CourseId.HasValue)
+            {
+                string courseTitle = courseTitles.GetValueOrDefault(item.CourseId.Value, "Du lịch");
+                subtitle = $"Khóa {courseTitle} · bài {item.LessonOrder}";
+            }
+            else if (item.StartDate.HasValue && item.EndDate.HasValue)
+            {
+                subtitle = $"Theo mùa {item.StartDate.Value:dd/MM} đến {item.EndDate.Value:dd/MM}";
+            }
+        }
+
+        if (!string.IsNullOrEmpty(subtitle))
+        {
+            var titleRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top + S(2), cardBounds.Width - S(85), S(18));
+            TextRenderer.DrawText(e.Graphics, displayName, font, titleRect, textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+
+            using var subFont = new Font("Segoe UI", 8F);
+            Color subColor = isSelected ? StudyTheme.Teal : StudyTheme.Muted;
+            var subRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top + S(20), cardBounds.Width - S(85), S(14));
+            TextRenderer.DrawText(e.Graphics, subtitle, subFont, subRect, subColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+        else
+        {
+            var textRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top, cardBounds.Width - S(85), cardBounds.Height);
+            TextRenderer.DrawText(e.Graphics, displayName, font, textRect, textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
 
         // Số lượng từ ở mép phải
         using var countFont = new Font("Segoe UI", 9.5F, isSelected ? FontStyle.Bold : FontStyle.Regular);
@@ -269,6 +318,30 @@ public partial class FolderScreen : UserControl
     {
         // TODO (#11): mở AddCardDialog, bấm Lưu thì FlashcardStore.Add(dialog.Card) vào thư mục đang chọn,
         // rồi UpdateAllFolderCardCounts(), folderListBox.Invalidate(), LoadCardsForFolder(selectedFolder.Id)
+        if (selectedFolder is null)
+        {
+            MessageBox.Show(this, "Vui lòng chọn một thư mục trước khi thêm từ vựng.",
+                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        try
+        {
+            using var dialog = new AddCardDialog(allCardsInFolder, null, selectedFolder.Id);
+            if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Card != null)
+            {
+                dialog.Card.FolderId = dialog.Card.FolderId > 0 ? dialog.Card.FolderId : selectedFolder.Id;
+                FlashcardStore.Add(dialog.Card);
+                UpdateAllFolderCardCounts();
+                folderListBox.Invalidate();
+                LoadCardsForFolder(selectedFolder.Id);
+            }
+        }
+        catch (SqlException ex)
+        {
+            MessageBox.Show(this, "Không thêm được từ vựng. Vui lòng thử lại.\n\n" + ex.Message,
+                "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void wordGrid_CellContentClick(object? sender, DataGridViewCellEventArgs e)
@@ -279,28 +352,214 @@ public partial class FolderScreen : UserControl
         if (e.ColumnIndex == editColumn.Index)
         {
             // TODO (#11): mở AddCardDialog ở chế độ Sửa với card, bấm Lưu thì FlashcardStore.Update rồi tải lại bảng
+            try
+            {
+                using var dialog = new AddCardDialog(allCardsInFolder, card);
+                if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Card != null)
+                {
+                    FlashcardStore.Update(dialog.Card);
+                    if (selectedFolder != null)
+                    {
+                        LoadCardsForFolder(selectedFolder.Id);
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(this, "Không cập nhật được từ vựng. Vui lòng thử lại.\n\n" + ex.Message,
+                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         else if (e.ColumnIndex == deleteColumn.Index)
         {
             // TODO (#11): hỏi "Bạn có chắc muốn xóa từ này?", Yes thì FlashcardStore.Delete(card.Id) rồi tải lại
+            var confirm = MessageBox.Show(this,
+                $"Bạn có chắc muốn xóa từ \"{card.Word}\"?",
+                "Xác nhận xóa",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes) return;
+
+            try
+            {
+                FlashcardStore.Delete(card.Id);
+                UpdateAllFolderCardCounts();
+                folderListBox.Invalidate();
+                if (selectedFolder != null)
+                {
+                    LoadCardsForFolder(selectedFolder.Id);
+                }
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(this, "Không xóa được từ vựng. Vui lòng thử lại.\n\n" + ex.Message,
+                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 
     private void newFolderButton_Click(object? sender, EventArgs e)
     {
         // TODO (#11): hỏi tên, kiểm tra FolderStore.NameExists, gọi FolderStore.Add rồi LoadFolders()
+        string? name = PromptFolderName("Nhập tên thư mục mới:", "Thư mục mới");
+        if (name is null) return;
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            MessageBox.Show(this, "Tên thư mục không được để trống.", "Thông báo",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            if (FolderStore.NameExists(name))
+            {
+                MessageBox.Show(this, "Thư mục này đã tồn tại. Vui lòng đặt tên khác.", "Thông báo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            FolderStore.Add(name);
+            LoadFolders();
+
+            int newIndex = folders.FindIndex(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (newIndex >= 0)
+            {
+                folderListBox.SelectedIndex = newIndex;
+            }
+        }
+        catch (SqlException ex)
+        {
+            MessageBox.Show(this, "Không tạo được thư mục. Vui lòng thử lại.\n\n" + ex.Message,
+                "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void renameFolderButton_Click(object? sender, EventArgs e)
     {
         if (selectedFolder is null || selectedFolder.IsDefault) return;
         // TODO (#11): hỏi tên mới, kiểm tra FolderStore.NameExists, gọi FolderStore.Rename rồi LoadFolders()
+        string? newName = PromptFolderName("Nhập tên mới cho thư mục:", "Đổi tên thư mục", selectedFolder.Name);
+        if (newName is null) return;
+
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            MessageBox.Show(this, "Tên thư mục không được để trống.", "Thông báo",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (string.Equals(newName, selectedFolder.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        try
+        {
+            if (FolderStore.NameExists(newName))
+            {
+                MessageBox.Show(this, "Thư mục này đã tồn tại. Vui lòng đặt tên khác.", "Thông báo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int folderId = selectedFolder.Id;
+            FolderStore.Rename(folderId, newName);
+            LoadFolders(folderId);
+        }
+        catch (SqlException ex)
+        {
+            MessageBox.Show(this, "Không đổi tên được thư mục. Vui lòng thử lại.\n\n" + ex.Message,
+                "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void deleteFolderButton_Click(object? sender, EventArgs e)
     {
         if (selectedFolder is null || selectedFolder.IsDefault) return;
         // TODO (#11): hỏi lại (từ trong thư mục sẽ về "Chưa phân loại"), gọi FolderStore.Delete rồi LoadFolders()
+        var confirm = MessageBox.Show(this,
+            $"Bạn có chắc muốn xóa thư mục \"{selectedFolder.Name}\"?\nCác từ trong thư mục này sẽ được chuyển về \"Chưa phân loại\".",
+            "Xác nhận xóa thư mục",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+
+        if (confirm != DialogResult.Yes) return;
+
+        try
+        {
+            FolderStore.Delete(selectedFolder.Id);
+            LoadFolders();
+        }
+        catch (SqlException ex)
+        {
+            MessageBox.Show(this, "Không xóa được thư mục. Vui lòng thử lại.\n\n" + ex.Message,
+                "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private string? PromptFolderName(string promptText, string title, string defaultValue = "")
+    {
+        using var prompt = new Form
+        {
+            Text = title,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            ShowInTaskbar = false,
+            ClientSize = new Size(S(360), S(150)),
+            BackColor = Color.White,
+            Font = new Font("Segoe UI", 10F)
+        };
+
+        var label = new Label
+        {
+            Text = promptText,
+            Location = new Point(S(20), S(16)),
+            AutoSize = true,
+            ForeColor = StudyTheme.Ink
+        };
+
+        var textBox = new TextBox
+        {
+            Text = defaultValue,
+            Location = new Point(S(20), S(44)),
+            Width = S(320)
+        };
+        textBox.SelectAll();
+
+        var okButton = new Button
+        {
+            Text = "Lưu",
+            DialogResult = DialogResult.OK,
+            Location = new Point(S(140), S(90)),
+            Size = new Size(S(95), S(36)),
+            BackColor = StudyTheme.Teal,
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat
+        };
+        okButton.FlatAppearance.BorderSize = 0;
+
+        var cancelButton = new Button
+        {
+            Text = "Hủy",
+            DialogResult = DialogResult.Cancel,
+            Location = new Point(S(245), S(90)),
+            Size = new Size(S(95), S(36)),
+            BackColor = StudyTheme.Canvas,
+            ForeColor = StudyTheme.Slate,
+            FlatStyle = FlatStyle.Flat
+        };
+        cancelButton.FlatAppearance.BorderColor = StudyTheme.Line;
+
+        prompt.Controls.AddRange(new Control[] { label, textBox, okButton, cancelButton });
+        prompt.AcceptButton = okButton;
+        prompt.CancelButton = cancelButton;
+
+        return prompt.ShowDialog(this) == DialogResult.OK ? textBox.Text.Trim() : null;
     }
 
     private void studyFolderButton_Click(object? sender, EventArgs e)
@@ -321,5 +580,5 @@ public partial class FolderScreen : UserControl
     {
         MessageBox.Show("Chức năng Nhập nhiều từ (Sáng tạo #15) sẽ được bổ sung sau!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
-
 }
+
