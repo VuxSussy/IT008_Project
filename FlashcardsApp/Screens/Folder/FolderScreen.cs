@@ -1,4 +1,5 @@
 using Microsoft.Data.SqlClient;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace FlashcardsApp;
 
@@ -11,6 +12,7 @@ public partial class FolderScreen : UserControl
     private List<Flashcard> allCardsInFolder = new();
     private Folder? selectedFolder;
     private Dictionary<int, string> courseTitles = new();
+    public event Action<bool>? OverlayRequested; // Sự kiện để làm mờ main screen
 
     public FolderScreen()
     {
@@ -317,7 +319,7 @@ public partial class FolderScreen : UserControl
     private void addWordButton_Click(object? sender, EventArgs e)
     {
         // TODO (#11): mở AddCardDialog, bấm Lưu thì FlashcardStore.Add(dialog.Card) vào thư mục đang chọn,
-        // rồi UpdateAllFolderCardCounts(), folderListBox.Invalidate(), LoadCardsForFolder(selectedFolder.Id)
+        // rồi UpdateAllFolderCardCounts(), folderListBox.Invalidate(), LoadCardsForFolder(selectedFolder.Id) 
         if (selectedFolder is null)
         {
             MessageBox.Show(this, "Vui lòng chọn một thư mục trước khi thêm từ vựng.",
@@ -325,9 +327,12 @@ public partial class FolderScreen : UserControl
             return;
         }
 
+        OverlayRequested?.Invoke(true);
+
         try
         {
             using var dialog = new AddCardDialog(allCardsInFolder, null, selectedFolder.Id);
+            dialog.StartPosition = FormStartPosition.CenterParent;
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Card != null)
             {
                 dialog.Card.FolderId = dialog.Card.FolderId > 0 ? dialog.Card.FolderId : selectedFolder.Id;
@@ -342,7 +347,12 @@ public partial class FolderScreen : UserControl
             MessageBox.Show(this, "Không thêm được từ vựng. Vui lòng thử lại.\n\n" + ex.Message,
                 "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+        finally
+        {
+            OverlayRequested?.Invoke(false);
+        }
     }
+
 
     private void wordGrid_CellContentClick(object? sender, DataGridViewCellEventArgs e)
     {
