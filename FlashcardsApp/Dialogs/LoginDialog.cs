@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Drawing.Drawing2D;
 
 namespace FlashcardsApp;
 
@@ -26,12 +25,11 @@ public partial class LoginDialog : Form
         //              null thì errorLabel "Sai tên đăng nhập hoặc mật khẩu"
         //   Đăng ký: GetRegisterError(...) khác null thì hiện vào errorLabel; không thì UserStore.Register rồi Login
         //   Bọc trong try/catch, lỗi kết nối thì báo bằng câu tiếng Việt (docs/02 quy tắc 3)
-        User user = null;
         try
         {
             if (!isRegisterMode)
             {
-                user = UserStore.Login(username, password);
+                User? user = UserStore.Login(username, password);
                 if (user != null)
                 {
                     DialogResult = DialogResult.OK;
@@ -40,10 +38,7 @@ public partial class LoginDialog : Form
                 else
                 {
                     errorLabel.Text = "Sai tên đăng nhập hoặc mật khẩu";
-                    BoGoc(errorLabel, 20);
                     errorLabel.Show();
-                    loginButton.Location = new Point(errorLabel.Left, errorLabel.Top + 30);
-                    modeLinkLabel.Location = new Point(loginButton.Left + modeLinkLabel.Width / 4, loginButton.Top + 50);
                 }
             }
             else
@@ -52,15 +47,12 @@ public partial class LoginDialog : Form
                 if (error != null)
                 {
                     errorLabel.Text = error;
-                    BoGoc(errorLabel, 20);
                     errorLabel.Show();
-                    loginButton.Location = new Point(errorLabel.Left, errorLabel.Top + 30);
-                    modeLinkLabel.Location = new Point(loginButton.Left + modeLinkLabel.Width / 4, loginButton.Top + 50);
                 }
                 else
                 {
                     UserStore.Register(username, password);
-                    user = UserStore.Login(username, password);
+                    UserStore.Login(username, password);
                     DialogResult = DialogResult.OK;
                 }
             }
@@ -94,64 +86,23 @@ public partial class LoginDialog : Form
     {
         isRegisterMode = !isRegisterMode;
 
-        // TODO (#36): đổi titleLabel ("Đăng nhập" / "Tạo tài khoản"), chữ trên loginButton và modeLinkLabel,
-        // hiện hoặc ẩn confirmPasswordTextBox, xóa errorLabel
-        if (!isRegisterMode)
-        {
-            this.Size = new Size(420, 460);
-            confirmPasswordLabel.Hide();
-            confirmPasswordTextBox.Hide();
-            errorLabel.Hide();
-            errorLabel.Bounds = new Rectangle(passwordTextBox.Left, passwordTextBox.Top + 35, usernameTextBox.Width, 25);
-            titleLabel.Text = "Đăng nhập";
-            usernameTextBox.Location = new Point(titleLabel.Left, titleLabel.Top + 75);
-            usernameLabel.Location = new Point(usernameTextBox.Left, usernameTextBox.Top - 25);
-            passwordTextBox.Location = new Point(usernameTextBox.Left, usernameTextBox.Top + 55);
-            passwordLabel.Location = new Point(passwordTextBox.Left, passwordTextBox.Top - 25);
-            loginButton.Text = "Đăng nhập";
-            loginButton.Location = new Point(passwordTextBox.Left, passwordTextBox.Top + 45);
-            modeLinkLabel.Text = "Chưa có tài khoản? Đăng ký";
-            modeLinkLabel.LinkArea = new LinkArea(19, 7);
-            modeLinkLabel.Location = new Point(loginButton.Left + modeLinkLabel.Width / 4, loginButton.Top + 50);
-            exitButton.Location = new Point(this.ClientSize.Width / 2 - exitButton.Width / 2, this.ClientSize.Height - exitButton.Height - 10);
+        formLayout.SuspendLayout();
+        confirmPasswordLabel.Visible = isRegisterMode;
+        confirmPasswordTextBox.Visible = isRegisterMode;
+        errorLabel.Hide();
+        errorLabel.Text = string.Empty;
 
-        }
-        else
-        {
-            this.Size = new Size(420, 520);
-            confirmPasswordLabel.Show();
-            confirmPasswordTextBox.Show();
-            errorLabel.Hide();
-            errorLabel.Bounds = new Rectangle(confirmPasswordTextBox.Left, confirmPasswordTextBox.Top + 35, usernameTextBox.Width, 25);
-            titleLabel.Text = "Tạo tài khoản";
-            usernameTextBox.Location = new Point(titleLabel.Left, titleLabel.Top + 75);
-            usernameLabel.Location = new Point(usernameTextBox.Left, usernameTextBox.Top - 25);
-            passwordTextBox.Location = new Point(usernameTextBox.Left, usernameTextBox.Top + 55);
-            passwordLabel.Location = new Point(passwordTextBox.Left, passwordTextBox.Top - 25);
-            confirmPasswordTextBox.Location = new Point(passwordTextBox.Left, passwordTextBox.Top + 55);
-            confirmPasswordLabel.Location = new Point(confirmPasswordTextBox.Left, confirmPasswordTextBox.Top - 25);
-            loginButton.Text = "Đăng ký";
-            loginButton.Location = new Point(confirmPasswordTextBox.Left, confirmPasswordTextBox.Top + 45);
-            modeLinkLabel.Text = "Đã có tài khoản? Đăng nhập";
-            modeLinkLabel.LinkArea = new LinkArea(17, 9);
-            modeLinkLabel.Location = new Point(loginButton.Left + modeLinkLabel.Width / 4, loginButton.Top + 50);
-            exitButton.Location = new Point(this.ClientSize.Width / 2 - exitButton.Width / 2, this.ClientSize.Height - exitButton.Height - 10);
-        }
+        titleLabel.Text = isRegisterMode ? "Tạo tài khoản" : "Đăng nhập";
+        loginButton.Text = isRegisterMode ? "Đăng ký" : "Đăng nhập";
+
+        string prompt = isRegisterMode ? "Đã có tài khoản? " : "Chưa có tài khoản? ";
+        string action = isRegisterMode ? "Đăng nhập" : "Đăng ký";
+        modeLinkLabel.Text = prompt + action;
+        modeLinkLabel.LinkArea = new LinkArea(prompt.Length, action.Length);
+
         passwordTextBox.Clear();
         confirmPasswordTextBox.Clear();
-    }
-    void BoGoc(Control control, int radius)
-    {
-        GraphicsPath path = new GraphicsPath();
-
-        path.AddArc(0, 0, radius, radius, 180, 90);
-        path.AddArc(control.Width - radius, 0, radius, radius, 270, 90);
-        path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90);
-        path.AddArc(0, control.Height - radius, radius, radius, 90, 90);
-        path.CloseFigure();
-
-        control.Region = new Region(path);
-        path.Dispose();
+        formLayout.ResumeLayout(true);
     }
 
     private void modeLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
