@@ -1,3 +1,6 @@
+using System.IO.Pipelines;
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
 // Ngày nào người dùng có học (bảng StudyDays) và chuỗi ngày học liên tiếp, giống streak của chess.com.
@@ -11,20 +14,89 @@ public static class ActivityStore
         //     INSERT INTO StudyDays (UserId, Day) VALUES (@userId, CAST(GETDATE() AS DATE))
     }
 
+
+    // Trả về List các ngày học
+    public static List<DateTime> GetStudyDay(int ID)
+    {
+        var days = new List<DateTime>();
+
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT Day FROM StudyDays
+            WHERE UserId = @userId
+            ORDER BY Day DESC
+            """, conn);
+        cmd.Parameters.AddWithValue("userId", ID);
+
+        conn.Open();
+        var reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            if (!reader.IsDBNull(0))
+                days.Add(reader.GetDateTime(0));
+        }
+
+        return days;
+    }
+
+
+    // Tính Steak dựa vào List các ngày học
+    private static int CalcCurrentStreak(List<DateTime> daysDesc)
+    {
+        var expected = DateTime.Today;
+        if (daysDesc.Count > 0 && daysDesc[0] < expected)
+            expected = expected.AddDays(-1);
+
+        int streak = 0;
+        foreach (var day in daysDesc)
+        {
+            if (day != expected) break;
+            streak++;
+            expected = expected.AddDays(-1);
+        }
+        return streak;
+    }
+
     // Số ngày liên tiếp có học, tính lùi từ hôm nay. Hôm nay chưa học thì đếm từ hôm qua.
     // Ai gọi: OverviewScreen (streakLabel).
     public static int GetStreak()
     {
         // TODO (#38): đọc các ngày học của Session.CurrentUser, xếp mới nhất trước, đếm tới ngày đầu tiên bị hụt
         // (code mẫu ở docs/03)
-        return 0;
+
+        // days: SELECT Day FROM StudyDays WHERE UserId = @userId ORDER BY Day DESC
+
+        return CalcCurrentStreak(GetStudyDay(Session.CurrentUser!.Id));
     }
 
     // Chuỗi dài nhất từng có. Ai gọi: OverviewScreen (ToolTip của streakLabel).
     public static int GetBestStreak()
     {
         // TODO (#38)
-        return 0;
+        var days = GetStudyDay(Session.CurrentUser!.Id);
+
+        if (days.Count == 0)
+            return 0;
+        
+        var expected = days[0];
+
+        int BestStreak = 0;
+        int streak = 0;
+
+        foreach (var day in days)
+        {
+            if (day != expected)
+            {
+                expected = day;
+                streak = 0;
+            }
+            streak++;
+            if (streak > BestStreak) BestStreak = streak;
+            expected = expected.AddDays(-1);
+        }
+
+        return BestStreak;
     }
 
     // Chuỗi hiện tại của mọi tài khoản User, từ cao xuống thấp.
@@ -32,8 +104,29 @@ public static class ActivityStore
     public static List<RankRow> GetStreakRanking()
     {
         var rows = new List<RankRow>();
+        var users = new Dictionary<int, string>();
 
         // TODO (#38): mỗi User một RankRow; Score là chuỗi ngày, IsMe = (Id == Session.CurrentUser.Id)
+
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT Id, Username
+            FROM Users 
+            """, conn);
+
+        conn.Open();
+        var reader = cmd.ExecuteReader();
+
+        int rank = 1;
+
+        while (reader.Read())
+        {
+            int id = reader.GetInt32(0);
+
+            users[id] = reader.GetString(1);
+
+
+        }
 
         return rows;
     }
