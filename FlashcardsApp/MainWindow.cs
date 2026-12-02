@@ -8,10 +8,12 @@ public partial class MainWindow : Form
 {
     // Màn đang hiện trong contentPanel
     private UserControl? currentScreen;
+    private Panel overlayPanel;
 
     public MainWindow()
     {
         InitializeComponent();
+        InitializeOverlay(); 
     }
 
     private void MainWindow_Load(object? sender, EventArgs e)
@@ -84,6 +86,27 @@ public partial class MainWindow : Form
             mistakeButton.Badge = "";
     }
 
+    private void InitializeOverlay() //Hiệu ứng làm mờ cửa sổ cha (MainWindow)
+    {
+        overlayPanel = new Panel();
+
+        overlayPanel.Dock = DockStyle.Fill;
+        overlayPanel.BackColor = Color.FromArgb(120, 247, 249, 250);
+        overlayPanel.Visible = false;
+
+        this.Controls.Add(overlayPanel);
+        overlayPanel.BringToFront();
+    }
+
+    public void ShowOverlay(bool isShow)
+    {
+        overlayPanel.Visible = isShow;
+        if (isShow)
+        {
+            overlayPanel.BringToFront();
+        }
+    }
+
     // Đếm số từ trong sổ lỗi (mức nhớ Quên = 1 hoặc Khó = 2) của người đang đăng nhập
     private int CountMistakes()
     {
@@ -109,7 +132,11 @@ public partial class MainWindow : Form
 
     private void folderButton_Click(object? sender, EventArgs e)
     {
-        ShowScreen(new FolderScreen());
+        FolderScreen folderscreen = new FolderScreen();
+
+        folderscreen.OverlayRequested += ShowOverlay;
+
+        ShowScreen(folderscreen);
     }
 
     private void studyButton_Click(object? sender, EventArgs e)
