@@ -16,7 +16,7 @@ public static class ActivityStore
 
 
     // Trả về List các ngày học
-    public static List<DateTime> GetStudyDay(int ID)
+    private static List<DateTime> GetStudyDays(int ID)
     {
         var days = new List<DateTime>();
 
@@ -29,7 +29,7 @@ public static class ActivityStore
         cmd.Parameters.AddWithValue("userId", ID);
 
         conn.Open();
-        var reader = cmd.ExecuteReader();
+        using var reader = cmd.ExecuteReader();
 
         while (reader.Read())
         {
@@ -67,14 +67,14 @@ public static class ActivityStore
 
         // days: SELECT Day FROM StudyDays WHERE UserId = @userId ORDER BY Day DESC
 
-        return CalcCurrentStreak(GetStudyDay(Session.CurrentUser!.Id));
+        return CalcCurrentStreak(GetStudyDays(Session.CurrentUser!.Id));
     }
 
     // Chuỗi dài nhất từng có. Ai gọi: OverviewScreen (ToolTip của streakLabel).
     public static int GetBestStreak()
     {
         // TODO (#38)
-        var days = GetStudyDay(Session.CurrentUser!.Id);
+        var days = GetStudyDays(Session.CurrentUser!.Id);
 
         if (days.Count == 0)
             return 0;
@@ -104,28 +104,56 @@ public static class ActivityStore
     public static List<RankRow> GetStreakRanking()
     {
         var rows = new List<RankRow>();
-        var users = new Dictionary<int, string>();
+        var userList = new List<(int Id, string Username)>();
 
         // TODO (#38): mỗi User một RankRow; Score là chuỗi ngày, IsMe = (Id == Session.CurrentUser.Id)
 
         using var conn = new SqlConnection(Database.ConnectionString);
         using var cmd = new SqlCommand("""
             SELECT Id, Username
-            FROM Users 
+            FROM Users
+            WHERE Role = 'User'
             """, conn);
 
-        conn.Open();
-        var reader = cmd.ExecuteReader();
-
-        int rank = 1;
-
-        while (reader.Read())
         {
-            int id = reader.GetInt32(0);
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                userList.Add((
+                    reader.GetInt32(0),
+                    reader.GetString(1)
+                    ));
+            }
+        }
 
-            users[id] = reader.GetString(1);
+        int currentUserId = Session.CurrentUser!.Id;
+        foreach (var user in userList)
+        {
+            rows.Add(new RankRow
+            {
+                Username = user.Username,
+                Score = CalcCurrentStreak(GetStudyDays(user.Id)),
+                IsMe = user.Id == currentUserId
+            });
 
+        }
 
+        rows.Sort ((a, b) =>
+        {
+            int cmp = b.Score.CompareTo(a.Score);
+            return cmp != 0 ? cmp : string.Compare(a.Username, b.Username, StringComparison.Ordinal);
+        });
+
+        int rank = 0, prevScore = -1;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Score != prevScore)
+            {
+                rank = i + 1;
+                prevScore = rows[i].Score;
+            }
+            rows[i].Rank = rank;
         }
 
         return rows;
