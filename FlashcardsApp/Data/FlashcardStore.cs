@@ -25,12 +25,14 @@ public static class FlashcardStore
     {
         using var conn = new SqlConnection(Database.ConnectionString);
         // TODO (#39): đổi "fo.CourseId IS NOT NULL" thành chỉ các bài đã mở (CourseStore.GetUnlockedFolderIds)
-        using var cmd = new SqlCommand(SelectSql + """
-            WHERE fo.OwnerId = @userId
-               OR fo.CourseId IS NOT NULL
+        using var cmd = new SqlCommand();
+        cmd.Connection = conn;
+        string unlockedClause = CourseStore.BuildUnlockedClause(cmd, "fo.Id");
+        cmd.CommandText = SelectSql + $"""
+            WHERE fo.OwnerId = @userId{unlockedClause}
                OR CAST(GETDATE() AS DATE) BETWEEN fo.StartDate AND fo.EndDate
             ORDER BY f.Id
-            """, conn);
+            """;
         cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
         return Read(cmd);
     }
