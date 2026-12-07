@@ -17,12 +17,14 @@ public static class FolderStore
     {
         using var conn = new SqlConnection(Database.ConnectionString);
         // TODO (#39): đổi "CourseId IS NOT NULL" thành chỉ các bài đã mở (CourseStore.GetUnlockedFolderIds)
-        using var cmd = new SqlCommand(SelectSql + """
-            WHERE OwnerId = @userId
-               OR CourseId IS NOT NULL
+        using var cmd = new SqlCommand();
+        cmd.Connection = conn;
+        string unlockedClause = CourseStore.BuildUnlockedClause(cmd, "Id");
+        cmd.CommandText = SelectSql + $"""
+            WHERE OwnerId = @userId{unlockedClause}
                OR CAST(GETDATE() AS DATE) BETWEEN StartDate AND EndDate
             ORDER BY IsDefault DESC, Id
-            """, conn);
+            """;
         cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
         return Read(cmd);
     }
