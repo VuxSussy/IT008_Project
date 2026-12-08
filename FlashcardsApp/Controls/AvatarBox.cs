@@ -2,7 +2,7 @@ using System.Drawing.Drawing2D;
 
 namespace FlashcardsApp;
 
-// Hình tròn xanh có chữ cái đầu của tên đăng nhập, dùng ở màn Tổng quan và ô tài khoản cuối menu.
+// Hình tròn xanh có chữ cái đầu của tên đăng nhập, dùng ở màn Cài đặt.
 // Gán Text là tên đầy đủ ("lan"), control tự lấy chữ đầu và viết hoa.
 public class AvatarBox : Control
 {

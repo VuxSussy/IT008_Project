@@ -9,10 +9,22 @@
     <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+  </ItemGroup>
+
+  <!-- Font chữ của app, chép ra cạnh file chạy để StudyTheme.Fonts.cs đọc -->
+  <ItemGroup>
+    <None Remove="Fonts\*.ttf" />
+    <Content Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Biểu tượng app, StudyTheme.AppIcon.cs đọc để đặt cho cửa sổ -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="app.ico" />
   </ItemGroup>
 
   <!-- Mỗi màn hiện 1 mục trong Solution Explorer: file Designer nằm gọn bên dưới, nhấp đúp mở thẳng Designer -->

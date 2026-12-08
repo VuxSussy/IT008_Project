@@ -16,6 +16,10 @@ public class ChipLabel : Label
         set { iconName = value; Invalidate(); }
     }
 
+    // Cỡ biểu tượng trên màn 100%
+    [DefaultValue(16)]
+    public int IconSize { get; set; } = 16;
+
     [DefaultValue(typeof(Color), "183, 121, 31")]
     public Color IconColor { get; set; } = StudyTheme.Gold;
 
@@ -30,16 +34,18 @@ public class ChipLabel : Label
         using var background = new SolidBrush(BackColor);
         g.FillPath(background, path);
 
-        // Biểu tượng và chữ đứng sát nhau, cả cụm nằm giữa viên
+        // Biểu tượng và chữ đứng sát nhau, cả cụm nằm giữa viên; TextAlign là MiddleRight thì dồn về mép phải, MiddleLeft thì về mép trái
         var flags = TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter;
         var textSize = TextRenderer.MeasureText(g, Text, Font, Size.Empty, flags);
-        var iconSize = IconName.Length > 0 ? (int)StudyTheme.Scale(this, 16) : 0;
+        var iconSize = IconName.Length > 0 ? (int)StudyTheme.Scale(this, IconSize) : 0;
         var gap = IconName.Length > 0 ? (int)StudyTheme.Scale(this, 6) : 0;
-        var left = (Width - iconSize - gap - textSize.Width) / 2;
+        var left = Width - iconSize - gap - textSize.Width;
+        if (TextAlign == ContentAlignment.MiddleLeft) left = 0;
+        else if (TextAlign != ContentAlignment.MiddleRight) left /= 2;
 
         if (iconSize > 0)
         {
-            Icons.Draw(g, IconName, new Rectangle(left, (Height - iconSize) / 2, iconSize, iconSize), IconColor);
+            Icons.Draw(g, IconName, new Rectangle(left, (Height - iconSize) / 2, iconSize, iconSize), StudyTheme.Foreground(IconColor));
         }
         TextRenderer.DrawText(g, Text, Font, new Rectangle(left + iconSize + gap, 0, textSize.Width + 2, Height), ForeColor, flags);
     }

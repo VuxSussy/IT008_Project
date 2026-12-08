@@ -40,7 +40,7 @@ public class ProgressRing : Control
     {
         // Tự vẽ toàn bộ, vẽ vào bộ nhớ trước rồi mới hiện để không bị nháy
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        BackColor = Color.White;
+        BackColor = StudyTheme.Surface;
         Size = new Size(192, 192);
     }
 
@@ -91,12 +91,12 @@ public class ProgressRing : Control
 
         // Chữ phần trăm to lên nhỏ xuống theo vòng; vòng 192 thì cỡ 26
         var percentFontSize = 26F * ring.Width / StudyTheme.Scale(this, 192);
-        using var percentFont = new Font("Segoe UI", percentFontSize, FontStyle.Bold);
+        using var percentFont = StudyTheme.CreateFont(percentFontSize, FontStyle.Bold);
         var percentBounds = new Rectangle((int)hole.X, (int)hole.Y, (int)hole.Width, centerY + Px(10) - (int)hole.Y);
         TextRenderer.DrawText(g, $"{percent}%", percentFont, percentBounds, StudyTheme.Ink,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.Bottom | TextFormatFlags.NoPadding);
 
-        using var captionFont = new Font("Segoe UI", 10F);
+        using var captionFont = StudyTheme.CreateFont(10F);
         var captionBounds = new Rectangle((int)hole.X, centerY + Px(12), (int)hole.Width, Px(24));
         TextRenderer.DrawText(g, Caption, captionFont, captionBounds, StudyTheme.Slate,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.Top);

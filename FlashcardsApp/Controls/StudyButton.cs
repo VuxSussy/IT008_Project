@@ -61,7 +61,7 @@ public class StudyButton : Button
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
         UseVisualStyleBackColor = false;
-        BackColor = Color.White;
+        BackColor = StudyTheme.Surface;
         ForeColor = StudyTheme.Ink;
         Font = new Font("Segoe UI", 11F);
         Cursor = Cursors.Hand;
@@ -130,18 +130,21 @@ public class StudyButton : Button
 
         if (Focused && ShowFocusCues)
         {
-            var focusBounds = new Rectangle(Px(5), Px(5), Width - Px(10), Height - Px(10));
-            ControlPaint.DrawFocusRectangle(g, focusBounds, foreground, background);
+            var focusBounds = new Rectangle(Px(3), Px(3), Width - Px(6), Height - Px(6));
+            StudyTheme.DrawFocusRing(g, this, focusBounds, Math.Max(0, CornerRadius - 2), foreground);
         }
     }
 
     private Color GetBackgroundColor()
     {
+        // Nút màu đang khóa thì về xám, để không ai tưởng là còn bấm được
+        if (!Enabled && BackColor.ToArgb() != StudyTheme.Surface.ToArgb()) return StudyTheme.Divider;
+
         var color = Selected ? StudyTheme.SoftTeal : BackColor;
         if (hovered && Enabled)
         {
-            // Rê chuột vào thì nền tối đi một chút, bấm giữ thì tối hơn nữa
-            color = ControlPaint.Dark(color, pressed ? .08f : .025f);
+            // Rê chuột vào thì nền đổi nhẹ, bấm giữ thì đổi rõ hơn
+            color = StudyTheme.Hover(color, pressed ? .14f : .06f);
         }
         return color;
     }
@@ -161,7 +164,7 @@ public class StudyButton : Button
 
         if (BorderVisible)
         {
-            var borderColor = Selected ? StudyTheme.Teal : StudyTheme.Line;
+            var borderColor = Selected ? StudyTheme.AccentText : StudyTheme.Line;
             var borderWidth = Selected ? Px(2) : 1;
             using var pen = new Pen(borderColor, borderWidth);
             g.DrawPath(pen, path);
@@ -171,7 +174,8 @@ public class StudyButton : Button
     // Vẽ biểu tượng (nếu có), trả về chỗ còn lại để viết chữ
     private Rectangle DrawIcon(Graphics g, Color color)
     {
-        var textBounds = new Rectangle(Px(12), 0, Width - Px(24), Height);
+        var side = Math.Min(Px(12), Width / 10); // nút hẹp thì lề nhỏ lại để chữ không bị cắt
+        var textBounds = new Rectangle(side, 0, Width - side * 2, Height);
         if (IconName.Length == 0) return textBounds;
 
         // Biểu tượng cỡ 24 cách lề trái 16, chữ cách biểu tượng 14; biểu tượng nhỏ ở menu thì sát hơn
@@ -260,7 +264,7 @@ public class StudyButton : Button
     // Nhãn bo tròn sát mép phải, nền là BadgeColor nhạt, chữ là BadgeColor
     private void DrawBadge(Graphics g)
     {
-        using var font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        using var font = StudyTheme.CreateFont(8F, FontStyle.Bold);
         var textSize = TextRenderer.MeasureText(g, Badge, font, Size.Empty, TextFormatFlags.NoPadding);
 
         var width = Math.Max(textSize.Width + StudyTheme.Scale(this, 14), StudyTheme.Scale(this, 23));
@@ -270,9 +274,9 @@ public class StudyButton : Button
         var bounds = new RectangleF(left, top, width, height);
 
         using var path = StudyTheme.RoundedRectangle(bounds, height / 2);
-        using var fill = new SolidBrush(Color.FromArgb(36, BadgeColor)); // 36/255: rất nhạt
+        using var fill = new SolidBrush(Color.FromArgb(36, StudyTheme.Foreground(BadgeColor))); // 36/255: rất nhạt
         g.FillPath(fill, path);
-        TextRenderer.DrawText(g, Badge, font, Rectangle.Round(bounds), BadgeColor,
+        TextRenderer.DrawText(g, Badge, font, Rectangle.Round(bounds), StudyTheme.Foreground(BadgeColor),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
     }
 
