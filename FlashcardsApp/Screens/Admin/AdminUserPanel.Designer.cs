@@ -30,7 +30,7 @@ partial class AdminUserPanel
         bestRush = new DataGridViewTextBoxColumn();
         todayChallenge = new DataGridViewTextBoxColumn();
         pnlTable = new Panel();
-        button1 = new Button();
+        button_ResetPassword = new Button();
         ((System.ComponentModel.ISupportInitialize)userGrid).BeginInit();
         pnlTable.SuspendLayout();
         SuspendLayout();
@@ -144,22 +144,29 @@ partial class AdminUserPanel
         pnlTable.Size = new Size(1038, 363);
         pnlTable.TabIndex = 1;
         // 
-        // button1
+        // button_ResetPassword
         // 
-        button1.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-        button1.Location = new Point(4, 383);
-        button1.Name = "button1";
-        button1.Size = new Size(174, 53);
-        button1.TabIndex = 2;
-        button1.Text = "Đặt lại mật khẩu";
-        button1.UseVisualStyleBackColor = true;
+        button_ResetPassword.BackColor = Color.FromArgb(15, 118, 110);
+        button_ResetPassword.FlatAppearance.BorderSize = 0;
+        button_ResetPassword.FlatAppearance.MouseDownBackColor = Color.FromArgb(10, 113, 115);
+        button_ResetPassword.FlatAppearance.MouseOverBackColor = Color.FromArgb(5, 108, 100);
+        button_ResetPassword.FlatStyle = FlatStyle.Flat;
+        button_ResetPassword.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        button_ResetPassword.ForeColor = Color.White;
+        button_ResetPassword.Location = new Point(4, 391);
+        button_ResetPassword.Name = "button_ResetPassword";
+        button_ResetPassword.Size = new Size(175, 40);
+        button_ResetPassword.TabIndex = 2;
+        button_ResetPassword.Text = "Đặt lại mật khẩu";
+        button_ResetPassword.UseVisualStyleBackColor = false;
+        button_ResetPassword.Click += button_ResetPassword_Click;
         // 
         // AdminUserPanel
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(247, 249, 250);
-        Controls.Add(button1);
+        Controls.Add(button_ResetPassword);
         Controls.Add(pnlTable);
         Name = "AdminUserPanel";
         Padding = new Padding(1);
@@ -179,5 +186,5 @@ partial class AdminUserPanel
     private DataGridViewTextBoxColumn score;
     private DataGridViewTextBoxColumn bestRush;
     private DataGridViewTextBoxColumn todayChallenge;
-    private Button button1;
+    private Button button_ResetPassword;
 }
