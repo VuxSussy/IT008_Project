@@ -9,5 +9,5 @@ public sealed class UserSummary
     public int LearnedCount { get; set; } // số từ đã nhớ
     public int Streak { get; set; }       // chuỗi ngày học hiện tại
     public int BestRush { get; set; }     // kỷ lục đua từ
-    public string TodayScore { get; set; } = ""; // "9/10", chưa làm thì để trống
+    public string TodayScore { get; set; } = "-"; // "9/10", chưa làm thì để trống
 }

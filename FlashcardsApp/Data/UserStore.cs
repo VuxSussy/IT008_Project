@@ -138,7 +138,7 @@ public static class UserStore
                 CreatedAt = reader.GetDateTime(2),
                 LearnedCount = reader.GetInt32(3),
                 BestRush = reader.GetInt32(4),
-                TodayScore = reader.IsDBNull(5) ? ""
+                TodayScore = reader.IsDBNull(5) ? "-"
                 : reader.GetInt32(5).ToString() + "/" + reader.GetInt32(6).ToString(),
             });
         }
