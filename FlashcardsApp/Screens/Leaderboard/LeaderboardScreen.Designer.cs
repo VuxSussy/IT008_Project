@@ -197,6 +197,7 @@ partial class LeaderboardScreen
         // 
         // cardPanel1
         // 
+        cardPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         cardPanel1.BackColor = Color.White;
         cardPanel1.Controls.Add(rankGrid);
         cardPanel1.Location = new Point(57, 188);

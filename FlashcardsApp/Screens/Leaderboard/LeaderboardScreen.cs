@@ -142,7 +142,10 @@ public partial class LeaderboardScreen : UserControl
                     rows[i].Score,
                     rows[i].Detail
                 );
-
+            if (rows[i].Rank > 0 && rows[i].Rank < 4)
+            {
+                rankGrid.Rows[i].DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0); ;
+            }
 
             if (rows[i].IsMe)
             {
@@ -154,7 +157,7 @@ public partial class LeaderboardScreen : UserControl
     //Tô màu button đang chọn
     private void formatButton_activate(System.Windows.Forms.Button button)
     {
-        button.BackColor = StudyTheme.Ink;
+        button.BackColor = StudyTheme.Slate;
         button.ForeColor = Color.White;
     }
     //Reset màu button đang chọn
@@ -187,4 +190,5 @@ public partial class LeaderboardScreen : UserControl
     {
         ShowTab(TodayTab);
     }
+
 }
