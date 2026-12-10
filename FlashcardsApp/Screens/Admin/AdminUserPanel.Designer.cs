@@ -19,9 +19,9 @@ partial class AdminUserPanel
 
     private void InitializeComponent()
     {
-        DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
-        DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
-        DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
         userGrid = new DataGridView();
         username = new DataGridViewTextBoxColumn();
         createdAt = new DataGridViewTextBoxColumn();
@@ -47,26 +47,26 @@ partial class AdminUserPanel
         userGrid.BorderStyle = BorderStyle.None;
         userGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         userGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-        dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle4.BackColor = Color.White;
-        dataGridViewCellStyle4.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-        dataGridViewCellStyle4.ForeColor = Color.FromArgb(51, 65, 85);
-        dataGridViewCellStyle4.Padding = new Padding(10, 10, 15, 12);
-        dataGridViewCellStyle4.SelectionBackColor = Color.White;
-        dataGridViewCellStyle4.SelectionForeColor = Color.FromArgb(51, 65, 85);
-        dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
-        userGrid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+        dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle1.BackColor = Color.White;
+        dataGridViewCellStyle1.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 65, 85);
+        dataGridViewCellStyle1.Padding = new Padding(10, 10, 15, 12);
+        dataGridViewCellStyle1.SelectionBackColor = Color.White;
+        dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(51, 65, 85);
+        dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
+        userGrid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
         userGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         userGrid.Columns.AddRange(new DataGridViewColumn[] { username, createdAt, streak, score, bestRush, todayChallenge });
-        dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle6.BackColor = Color.White;
-        dataGridViewCellStyle6.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-        dataGridViewCellStyle6.ForeColor = Color.FromArgb(15, 23, 42);
-        dataGridViewCellStyle6.Padding = new Padding(15);
-        dataGridViewCellStyle6.SelectionBackColor = Color.FromArgb(227, 245, 241);
-        dataGridViewCellStyle6.SelectionForeColor = Color.FromArgb(15, 23, 42);
-        dataGridViewCellStyle6.WrapMode = DataGridViewTriState.False;
-        userGrid.DefaultCellStyle = dataGridViewCellStyle6;
+        dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle3.BackColor = Color.White;
+        dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
+        dataGridViewCellStyle3.Padding = new Padding(15);
+        dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(227, 245, 241);
+        dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(15, 23, 42);
+        dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
+        userGrid.DefaultCellStyle = dataGridViewCellStyle3;
         userGrid.Dock = DockStyle.Fill;
         userGrid.EnableHeadersVisualStyles = false;
         userGrid.GridColor = Color.FromArgb(238, 242, 243);
@@ -83,15 +83,15 @@ partial class AdminUserPanel
         // 
         username.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         username.DataPropertyName = "Username";
-        dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle5.BackColor = Color.White;
-        dataGridViewCellStyle5.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-        dataGridViewCellStyle5.ForeColor = Color.FromArgb(15, 23, 42);
-        dataGridViewCellStyle5.Padding = new Padding(15);
-        dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(227, 245, 241);
-        dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(15, 23, 42);
-        dataGridViewCellStyle5.WrapMode = DataGridViewTriState.False;
-        username.DefaultCellStyle = dataGridViewCellStyle5;
+        dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle2.BackColor = Color.White;
+        dataGridViewCellStyle2.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        dataGridViewCellStyle2.ForeColor = Color.FromArgb(15, 23, 42);
+        dataGridViewCellStyle2.Padding = new Padding(15);
+        dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(227, 245, 241);
+        dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(15, 23, 42);
+        dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+        username.DefaultCellStyle = dataGridViewCellStyle2;
         username.HeaderText = "TÊN";
         username.Name = "username";
         username.ReadOnly = true;
@@ -163,6 +163,7 @@ partial class AdminUserPanel
         // 
         // cardPanel1
         // 
+        cardPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         cardPanel1.BackColor = Color.White;
         cardPanel1.Controls.Add(userGrid);
         cardPanel1.Location = new Point(54, 37);
