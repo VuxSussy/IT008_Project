@@ -30,6 +30,7 @@ public partial class LeaderboardScreen : UserControl
         detail.DefaultCellStyle.ForeColor = Color.FromArgb(148, 163, 184);
         detail.DefaultCellStyle.SelectionForeColor = Color.FromArgb(148, 163, 184);
         detail.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, FontStyle.Regular);
+        detail.DefaultCellStyle.Format = "hh/mm";
 
         // ===== Vẽ hình tròn vàng - bạc - đồng cho hạng 1, 2, 3 =====
         rankGrid.CellPainting -= RankGrid_CellPainting;
@@ -38,6 +39,7 @@ public partial class LeaderboardScreen : UserControl
 
     private void RankGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
     {
+
         // Chỉ xử lý cột rank, bỏ qua header
         if (e.RowIndex < 0 || e.ColumnIndex != rank.Index) return;
 
@@ -100,19 +102,27 @@ public partial class LeaderboardScreen : UserControl
     public void ShowTab(string tab)
     {
         List<RankRow> rows;
+        formatButton(todayButton);
+        formatButton(weekButton);
+        formatButton(rushButton);
+        formatButton(streakButton);
         switch (tab)
         {
             case TodayTab:
                 rows = ChallengeStore.GetRanking(DateTime.Today);
+                formatButton_activate(todayButton);
                 break;
             case WeekTab:
                 rows = ChallengeStore.GetWeekRanking();
+                formatButton_activate(weekButton);
                 break;
             case RushTab:
                 rows = RushStore.GetRanking();
+                formatButton_activate(rushButton);
                 break;
             default:
                 rows = ActivityStore.GetStreakRanking();
+                formatButton_activate(streakButton);
                 break;
         }
 
@@ -122,30 +132,59 @@ public partial class LeaderboardScreen : UserControl
         //     Dòng có IsMe nền StudyTheme.SoftTeal
         //   - người đang đăng nhập ngoài top 10 thì myRankLabel ghi "Bạn đang hạng 14", không thì ẩn
         //   Làm tab Chuỗi ngày trước vì hàm đã có từ #38
-    }
 
-    private void userGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        rankGrid.Rows.Clear();
+        for (int i = 0; i < 10 && i < rows.Count(); i++)
+        {
+            rankGrid.Rows.Add(
+                    rows[i].Rank,
+                    rows[i].Username,
+                    rows[i].Score,
+                    rows[i].Detail
+                );
+
+
+            if (rows[i].IsMe)
+            {
+                rankGrid.Rows[i].DefaultCellStyle.BackColor = StudyTheme.SoftTeal;
+            }
+        }
+        rankGrid.ClearSelection();
+    }
+    //Tô màu button đang chọn
+    private void formatButton_activate(System.Windows.Forms.Button button)
     {
-
+        button.BackColor = StudyTheme.Ink;
+        button.ForeColor = Color.White;
     }
-
+    //Reset màu button đang chọn
+    private void formatButton(System.Windows.Forms.Button button)
+    {
+        button.BackColor = Color.White;
+        button.ForeColor = StudyTheme.Ink;
+    }
     private void todayButton_Click(object sender, EventArgs e)
     {
-
+        ShowTab(TodayTab);
     }
 
     private void weekButton_Click(object sender, EventArgs e)
     {
-
+        ShowTab(WeekTab);
     }
 
     private void rushButton_Click(object sender, EventArgs e)
     {
-
+        ShowTab(RushTab);
     }
 
     private void streakButton_Click(object sender, EventArgs e)
     {
+        ShowTab(StreakTab);
+    }
 
+    private void LeaderboardScreen_Load(object sender, EventArgs e)
+    {
+        ShowTab(TodayTab);
     }
 }
