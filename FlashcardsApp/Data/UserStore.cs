@@ -1,10 +1,5 @@
 using System.Data;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
-using Microsoft.VisualBasic.ApplicationServices;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace FlashcardsApp;
 
@@ -13,93 +8,102 @@ namespace FlashcardsApp;
 // Các chỗ ghi "TODO (#số)" là phần còn phải viết. Trong Visual Studio mở View → Task List để thấy hết.
 public static class UserStore
 {
-    // Đúng tên và mật khẩu thì gán Session.CurrentUser rồi trả về User; sai thì trả về null.
-    // Ai gọi: LoginDialog, nút Đăng nhập.
+    // Tìm không phân biệt hoa thường. Ưu tiên tên đúng từng ký tự nếu DB cũ có tên chỉ khác hoa/thường.
     public static User? Login(string username, string password)
     {
-        // TODO (#36): SELECT Id, Username, Role, Rating, CreatedAt FROM Users
-        //     WHERE Username = @username AND PasswordHash = @hash
-        // với @hash = HashPassword(username, password). Có dòng thì tạo User, gán Session.CurrentUser = user, trả về user.
-        User? user = null;
-        using (SqlConnection conn = new SqlConnection(Database.ConnectionString))
-        {
-            conn.Open();
-            string sql = @"SELECT Id, Username, Role, Rating, CreatedAt FROM Users
-                        WHERE Username = @username AND PasswordHash = @hash";
-            using (SqlCommand cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@username", username);
-                cmd.Parameters.AddWithValue("@hash", HashPassword(username, password));
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        user = new User();
-                        user.Id = int.Parse(reader["Id"].ToString());
-                        user.Username = reader["Username"].ToString();
-                        user.Role = reader["Role"].ToString();
-                        user.Rating = int.Parse(reader["Rating"].ToString());
-                        user.CreatedAt = DateTime.Parse(reader["CreatedAt"].ToString());
-                    }
-                }
-            }
+        username = username.Trim();
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT TOP (2) Id, Username, Role, Rating, CreatedAt, PasswordHash
+            FROM dbo.Users
+            WHERE Username COLLATE Latin1_General_100_CI_AS = @username
+            ORDER BY CASE WHEN Username COLLATE Latin1_General_100_BIN2 = @username THEN 0 ELSE 1 END, Id
+            """, conn);
+        cmd.Parameters.Add("@username", SqlDbType.NVarChar, 50).Value = username;
+        conn.Open();
 
-        }
-        if (user != null)
+        User user;
+        string stored;
+        using (var reader = cmd.ExecuteReader())
         {
-            Session.CurrentUser = user;
-            return user;
+            if (!reader.Read()) return null;
+            user = ReadUser(reader);
+            stored = reader.GetString(5);
+
+            if (!string.Equals(username, user.Username, StringComparison.Ordinal) && reader.Read())
+                return null;
         }
-        return null;
+
+        if (!PasswordHash.Verify(stored, user.Username, password)) return null;
+
+        // Chỉ nâng cấp nếu mật khẩu chưa bị đổi trong lúc xác thực.
+        if (PasswordHash.IsLegacy(stored) && !UpdatePassword(conn, user.Id, PasswordHash.Create(password), stored))
+        {
+            using var read = new SqlCommand("SELECT PasswordHash FROM dbo.Users WHERE Id = @id;", conn);
+            read.Parameters.Add("@id", SqlDbType.Int).Value = user.Id;
+            if (read.ExecuteScalar() is not string current || !PasswordHash.Verify(current, user.Username, password))
+                return null;
+        }
+
+        return user;
     }
 
-    // true nếu đã có tài khoản tên này. SQL Server so chữ không phân biệt hoa thường, nên "Lan" trùng "lan".
-    // Ai gọi: LoginDialog khi đăng ký.
-    public static bool UsernameExists(string username)
+    // Trả về tài khoản mới khi tài khoản và thư mục mặc định đã được ghi, hoặc null nếu tên trùng.
+    public static User? Register(string username, string password)
     {
-        // TODO (#36): SELECT COUNT(*) FROM Users WHERE Username = @username, lớn hơn 0 thì trả về true
-        using (SqlConnection conn = new SqlConnection(Database.ConnectionString))
+        username = username.Trim();
+        if (AccountValidation.UsernameError(username) is { } usernameError)
+            throw new ArgumentException(usernameError, nameof(username));
+        if (AccountValidation.PasswordError(password) is { } passwordError)
+            throw new ArgumentException(passwordError, nameof(password));
+
+        string hash = PasswordHash.Create(password);
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction(IsolationLevel.Serializable);
+
+        using var cmd = new SqlCommand("""
+            IF NOT EXISTS (
+                SELECT 1 FROM dbo.Users WITH (UPDLOCK, HOLDLOCK)
+                WHERE Username COLLATE Latin1_General_100_CI_AS = @username
+            )
+                INSERT INTO dbo.Users (Username, PasswordHash, Role)
+                OUTPUT INSERTED.Id, INSERTED.Username, INSERTED.Role, INSERTED.Rating, INSERTED.CreatedAt
+                VALUES (@username, @hash, 'User');
+            """, conn, transaction);
+        cmd.Parameters.Add("@username", SqlDbType.NVarChar, 50).Value = username;
+        cmd.Parameters.Add("@hash", SqlDbType.VarChar, PasswordHash.ColumnSize).Value = hash;
+
+        User user;
+        try
         {
-            conn.Open();
-            string sql = @"SELECT COUNT(*) FROM Users WHERE Username = @username";
-            using (SqlCommand cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@username", username);
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    if (reader.Read() && reader.GetInt32(0) > 0)
-                    {
-                        return true;
-                    }
-                }
-            }
+            using var reader = cmd.ExecuteReader();
+            if (!reader.Read()) return null;
+            user = ReadUser(reader);
         }
-        return false;
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            return null;
+        }
+
+        using var createFolder = new SqlCommand("""
+            INSERT INTO dbo.Folders (Name, OwnerId, IsDefault)
+            VALUES (N'Chưa phân loại', @id, 1);
+            """, conn, transaction);
+        createFolder.Parameters.Add("@id", SqlDbType.Int).Value = user.Id;
+        createFolder.ExecuteNonQuery();
+        transaction.Commit();
+        return user;
     }
 
-    // Tạo tài khoản quyền User và một thư mục "Chưa phân loại" (IsDefault = 1) cho người đó.
-    // Ai gọi: LoginDialog, nút Đăng ký (sau khi đã kiểm tra ô nhập).
-    public static void Register(string username, string password)
+    private static User ReadUser(SqlDataReader reader) => new()
     {
-        // TODO (#36): INSERT INTO Users (Username, PasswordHash, Role) VALUES (@username, @hash, 'User');
-        // lấy Id vừa tạo bằng SCOPE_IDENTITY(), rồi INSERT INTO Folders (Name, OwnerId, IsDefault) VALUES (N'Chưa phân loại', @id, 1)
-        using (SqlConnection conn = new SqlConnection(Database.ConnectionString))
-        {
-            conn.Open();
-            string sql = @"INSERT INTO Users (Username, PasswordHash, Role)
-                        VALUES (@username, @hash, 'User');
-                        DECLARE @id INT = SCOPE_IDENTITY();
-                        INSERT INTO Folders (Name, OwnerId, IsDefault)
-                        VALUES (N'Chưa phân loại', @id, 1);";
-            using (SqlCommand cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@username", username);
-                cmd.Parameters.AddWithValue("@hash", HashPassword(username, password));
-
-                cmd.ExecuteNonQuery();
-            }        
-        }
-    }
+        Id = reader.GetInt32(0),
+        Username = reader.GetString(1),
+        Role = reader.GetString(2),
+        Rating = reader.GetInt32(3),
+        CreatedAt = reader.GetDateTime(4)
+    };
 
     // Mọi tài khoản User kèm số liệu học, cho tab Quản trị · Người dùng.
     public static List<UserSummary> GetAllUsers()
@@ -155,33 +159,49 @@ public static class UserStore
         return users;
     }
 
-    // Đặt mật khẩu về 123456. Ai gọi: AdminUserPanel, nút Đặt lại mật khẩu (sau khi hỏi lại).
-    public static void ResetPassword(int userId)
+    // Ai gọi: AdminUserPanel. Chỉ đặt lại mật khẩu cho tài khoản User.
+    public static bool ResetPassword(int userId)
     {
-        // TODO (#44): đọc Username của userId, rồi UPDATE Users SET PasswordHash = @hash WHERE Id = @userId
-        // với @hash = HashPassword(username, "123456")
+        if (Session.CurrentUser?.IsAdmin != true) throw new UnauthorizedAccessException();
+
+        string hash = PasswordHash.Create("123456");
         using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            UPDATE dbo.Users SET PasswordHash = @hash WHERE Id = @id AND Role = 'User';
+            """, conn);
+        cmd.Parameters.Add("@id", SqlDbType.Int).Value = userId;
+        cmd.Parameters.Add("@hash", SqlDbType.VarChar, PasswordHash.ColumnSize).Value = hash;
+        conn.Open();
+        return cmd.ExecuteNonQuery() == 1;
+    }
+
+    public static bool ChangePassword(User user, string currentPassword, string newPassword)
+    {
+        if (Session.CurrentUser?.Id != user.Id) throw new UnauthorizedAccessException();
+        if (AccountValidation.PasswordError(newPassword) is { } error)
+            throw new ArgumentException(error, nameof(newPassword));
+
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var read = new SqlCommand("SELECT PasswordHash FROM dbo.Users WHERE Id = @id;", conn);
+        read.Parameters.Add("@id", SqlDbType.Int).Value = user.Id;
         conn.Open();
 
-        using var cmdRead = new SqlCommand("""
-            SELECT Username
-            FROM Users WHERE Id = @id
+        if (read.ExecuteScalar() is not string stored || !PasswordHash.Verify(stored, user.Username, currentPassword))
+            return false;
+
+        return UpdatePassword(conn, user.Id, PasswordHash.Create(newPassword), stored);
+    }
+
+    private static bool UpdatePassword(SqlConnection conn, int userId, string hash, string previousHash)
+    {
+        using var cmd = new SqlCommand("""
+            UPDATE dbo.Users SET PasswordHash = @hash
+            WHERE Id = @id AND PasswordHash COLLATE Latin1_General_100_BIN2 = @previousHash;
             """, conn);
-
-        cmdRead.Parameters.AddWithValue("@id", userId);
-
-        if (cmdRead.ExecuteScalar() is not string username)
-            return; // không tìm thấy user
-
-        using var cmdUpdate = new SqlCommand("""
-            UPDATE Users
-            SET PasswordHash = @hash
-            WHERE Id = @id
-            """, conn);
-        cmdUpdate.Parameters.AddWithValue("@id", userId);
-        cmdUpdate.Parameters.AddWithValue("@hash", HashPassword(username, "123456"));
-
-        cmdUpdate.ExecuteNonQuery();
+        cmd.Parameters.Add("@id", SqlDbType.Int).Value = userId;
+        cmd.Parameters.Add("@hash", SqlDbType.VarChar, PasswordHash.ColumnSize).Value = hash;
+        cmd.Parameters.Add("@previousHash", SqlDbType.VarChar, PasswordHash.ColumnSize).Value = previousHash;
+        return cmd.ExecuteNonQuery() == 1;
     }
 
     // Cộng, trừ điểm trình độ sau mỗi từ trong Thử thách hằng ngày. Tùy chọn.
@@ -213,14 +233,4 @@ public static class UserStore
         cmd.ExecuteNonQuery();
     }
 
-    // Mã hóa mật khẩu: SHA-256 của "tên viết thường:mật khẩu", ra chuỗi chữ hoa và số.
-    // Phải khớp với HASHBYTES('SHA2_256', 'lan:123456') trong dữ liệu mẫu của #4.
-    private static string HashPassword(string username, string password)
-    {
-        // TODO (#36): thêm "using System.Security.Cryptography;" và "using System.Text;" ở đầu file, rồi
-        //     var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(username.ToLower() + ":" + password));
-        //     return Convert.ToHexString(bytes);
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(username.ToLower() + ":" + password));
-        return Convert.ToHexString(bytes);
-    }
 }

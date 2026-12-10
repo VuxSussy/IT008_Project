@@ -20,31 +20,65 @@ public static class Database
     // Gọi một lần trong Program.cs, trước khi mở hộp đăng nhập
     public static void EnsureCreated()
     {
-        bool isNew;
         using (var master = new SqlConnection(MasterConnectionString))
         {
             master.Open();
             using var check = new SqlCommand("SELECT DB_ID('Flashcards')", master);
-            isNew = check.ExecuteScalar() is DBNull;
-            if (isNew)
+            if (check.ExecuteScalar() is DBNull)
             {
                 using var create = new SqlCommand("CREATE DATABASE Flashcards", master);
-                create.ExecuteNonQuery();
+                try { create.ExecuteNonQuery(); }
+                catch (SqlException ex) when (ex.Number == 1801)
+                {
+                    // Một phiên khác vừa tạo cùng cơ sở dữ liệu.
+                }
             }
         }
 
         using var conn = new SqlConnection(ConnectionString);
         conn.Open();
         using var transaction = conn.BeginTransaction();
-        if (isNew)
+        using var lockSchema = new SqlCommand("""
+            DECLARE @result INT;
+            EXEC @result = sys.sp_getapplock @Resource = 'Flashcards.Schema', @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction', @LockTimeout = 10000;
+            IF @result < 0 THROW 51000, 'Could not lock Flashcards schema for initialization.', 1;
+            """, conn, transaction);
+        lockSchema.ExecuteNonQuery();
+
+        using var checkTables = new SqlCommand("SELECT OBJECT_ID('dbo.Users', 'U');", conn, transaction);
+        if (checkTables.ExecuteScalar() is DBNull)
         {
             using var createTables = new SqlCommand(CreateTablesSql + SampleDataSql, conn, transaction);
+            createTables.Parameters.Add("@adminHash", System.Data.SqlDbType.VarChar, PasswordHash.ColumnSize).Value = PasswordHash.Create("admin123");
+            createTables.Parameters.Add("@lanHash", System.Data.SqlDbType.VarChar, PasswordHash.ColumnSize).Value = PasswordHash.Create("123456");
+            createTables.Parameters.Add("@minhHash", System.Data.SqlDbType.VarChar, PasswordHash.ColumnSize).Value = PasswordHash.Create("123456");
             createTables.ExecuteNonQuery();
         }
+        using var migrateAccounts = new SqlCommand(AccountUpgradeSql, conn, transaction);
+        migrateAccounts.ExecuteNonQuery();
         using var migrate = new SqlCommand(ChallengeAnswersSql, conn, transaction);
         migrate.ExecuteNonQuery();
         transaction.Commit();
     }
+
+    // Cơ sở dữ liệu cũ giữ mật khẩu hiện tại và bổ sung thư mục mặc định nếu lần đăng ký trước bị gián đoạn.
+    const string AccountUpgradeSql = """
+        IF COL_LENGTH('dbo.Users', 'PasswordHash') = 64
+        BEGIN
+            ALTER TABLE dbo.Users ALTER COLUMN PasswordHash VARCHAR(128) NOT NULL;
+
+            UPDATE f SET IsDefault = 1
+            FROM dbo.Folders f
+            WHERE f.Name = N'Chưa phân loại'
+              AND NOT EXISTS (SELECT 1 FROM dbo.Folders d WHERE d.OwnerId = f.OwnerId AND d.IsDefault = 1);
+
+            INSERT INTO dbo.Folders (Name, OwnerId, IsDefault)
+            SELECT N'Chưa phân loại', u.Id, 1
+            FROM dbo.Users u
+            WHERE NOT EXISTS (SELECT 1 FROM dbo.Folders d WHERE d.OwnerId = u.Id AND d.IsDefault = 1);
+        END
+        """;
 
     // Bổ sung chi tiết thử thách cho cả cơ sở dữ liệu đã cài, không đổi điểm cũ.
     const string ChallengeAnswersSql = """
@@ -65,7 +99,7 @@ public static class Database
         CREATE TABLE Users (
             Id           INT IDENTITY PRIMARY KEY,           -- máy tự đánh số
             Username     NVARCHAR(50)  NOT NULL UNIQUE,
-            PasswordHash VARCHAR(64)   NOT NULL,
+            PasswordHash VARCHAR(128)  NOT NULL,
             Role         VARCHAR(10)   NOT NULL DEFAULT 'User' CHECK (Role IN ('Admin', 'User')),
             Rating       INT           NOT NULL DEFAULT 0,
             CreatedAt    DATETIME2     NOT NULL DEFAULT SYSDATETIME()
@@ -139,16 +173,14 @@ public static class Database
 
     // 3 tài khoản mẫu: admin mật khẩu admin123 (docs/04), lan và minh mật khẩu 123456
     //   Id 1 admin (Admin), Id 2 lan (User), Id 3 minh (User)
-    // Mã hóa bằng HASHBYTES cho khớp với UserStore.HashPassword
+    // Mật khẩu mẫu được băm trong .NET trước khi chạy dữ liệu mẫu.
     const string SampleDataSql = """
     DECLARE @today     DATE = CAST(GETDATE() AS DATE);
     DECLARE @yesterday DATE = DATEADD(DAY, -1, CAST(GETDATE() AS DATE));
 
     -- Tài khoản
     INSERT INTO Users (Username, PasswordHash, Role) VALUES
-        ('admin', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'admin:admin123'), 2), 'Admin'),
-        ('lan',   CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'lan:123456'),   2), 'User'),
-        ('minh',  CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'minh:123456'),  2), 'User');
+        ('admin', @adminHash, 'Admin'), ('lan', @lanHash, 'User'), ('minh', @minhHash, 'User');
     DECLARE @admin INT = (SELECT Id FROM Users WHERE Username = 'admin');
     DECLARE @lan   INT = (SELECT Id FROM Users WHERE Username = 'lan');
     DECLARE @minh  INT = (SELECT Id FROM Users WHERE Username = 'minh');

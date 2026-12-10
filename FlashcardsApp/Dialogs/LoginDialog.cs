@@ -1,124 +1,158 @@
-using System.Text.RegularExpressions;
+using System.Diagnostics;
+using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
 
-// Hộp đăng nhập và đăng ký, mở trước MainWindow. Hộp trống từ #35, phần bên trong làm ở #36. Xem docs/04-gui.md.
-// Kéo vào Designer: LogoBox, titleLabel, usernameTextBox (MaxLength 20), passwordTextBox (che chữ, MaxLength 50),
-// confirmPasswordTextBox (chỉ hiện khi đăng ký), errorLabel nền cam nhạt, loginButton (AcceptButton), modeLinkLabel, exitButton.
 public partial class LoginDialog : Form
 {
-    // true khi đang ở chế độ đăng ký; modeLinkLabel đổi qua lại
-    private bool isRegisterMode = true;
+    private bool isRegisterMode;
+    private bool submitting;
 
     public LoginDialog()
     {
         InitializeComponent();
-        this.StartPosition = FormStartPosition.CenterScreen;
-        ToggleMode();
+        CancelButton = exitButton;
+        Icon = StudyTheme.AppIcon;
+        SetMode(register: false);
+        StudyTheme.Observe(this);
     }
 
-    // Nút Đăng nhập / Đăng ký
-    private void SubmitForm(string username, string password, string confirmPassword)
+    private void SetMode(bool register)
     {
-        // TODO (#36):
-        //   Đăng nhập: UserStore.Login(username, password) khác null thì DialogResult = DialogResult.OK;
-        //              null thì errorLabel "Sai tên đăng nhập hoặc mật khẩu"
-        //   Đăng ký: GetRegisterError(...) khác null thì hiện vào errorLabel; không thì UserStore.Register rồi Login
-        //   Bọc trong try/catch, lỗi kết nối thì báo bằng câu tiếng Việt (docs/02 quy tắc 3)
-        try
-        {
-            if (!isRegisterMode)
-            {
-                User? user = UserStore.Login(username, password);
-                if (user != null)
-                {
-                    DialogResult = DialogResult.OK;
-
-                }
-                else
-                {
-                    errorLabel.Text = "Sai tên đăng nhập hoặc mật khẩu";
-                    errorLabel.Show();
-                }
-            }
-            else
-            {
-                string? error = GetRegisterError(username, password, confirmPassword);
-                if (error != null)
-                {
-                    errorLabel.Text = error;
-                    errorLabel.Show();
-                }
-                else
-                {
-                    UserStore.Register(username, password);
-                    UserStore.Login(username, password);
-                    DialogResult = DialogResult.OK;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show("Không thể đăng ký tài khoản. Vui lòng kiểm tra SQL Server đã chạy chưa và thử lại.\n\nChi tiết: " + ex.Message,
-                        "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-
-    // Kiểm tra ô nhập khi đăng ký. Trả về câu báo lỗi, hoặc null nếu hợp lệ.
-    private static string? GetRegisterError(string username, string password, string confirmPassword)
-    {
-        // TODO (#36): mỗi lỗi một câu riêng
-        //   - tên dài 3 đến 20 ký tự, chỉ có chữ cái không dấu và số: Regex.IsMatch(username, "^[a-zA-Z0-9]{3,20}$")
-        //   - tên chưa có ai dùng: UserStore.UsernameExists(username)
-        //   - mật khẩu ít nhất 6 ký tự: "Mật khẩu cần ít nhất 6 ký tự."
-        //   - hai ô mật khẩu giống nhau
-
-        if (username.Length < 3 || username.Length > 20) { return "Tên đăng nhập phải từ 3 đến 20 ký tự!"; }
-        if (!Regex.IsMatch(username, "^[a-zA-Z0-9]{3,20}$")) { return "Tên đăng nhập chỉ nhận số và chữ cái!"; }
-        if (UserStore.UsernameExists(username)) { return "Tên đăng nhập đã tồn tại!"; }
-        if (password.Length < 6) { return "Mật khẩu cần ít nhất 6 kí tự!"; }
-        if (password != confirmPassword) { return "Mật khẩu xác nhận chưa khớp!"; }
-        return null;
-    }
-
-    // modeLinkLabel: "Chưa có tài khoản? Đăng ký" ↔ "Đã có tài khoản? Đăng nhập"
-    private void ToggleMode()
-    {
-        isRegisterMode = !isRegisterMode;
-
+        isRegisterMode = register;
         formLayout.SuspendLayout();
-        confirmPasswordLabel.Visible = isRegisterMode;
-        confirmPasswordTextBox.Visible = isRegisterMode;
-        errorLabel.Hide();
-        errorLabel.Text = string.Empty;
+        confirmPasswordLabel.Visible = register;
+        confirmPasswordPanel.Visible = register;
 
-        titleLabel.Text = isRegisterMode ? "Tạo tài khoản" : "Đăng nhập";
-        loginButton.Text = isRegisterMode ? "Đăng ký" : "Đăng nhập";
+        string action = register ? "Đăng ký" : "Đăng nhập";
+        titleLabel.Text = register ? "Tạo tài khoản" : action;
+        loginButton.Text = action;
+        Text = $"Flashcards · {action}";
+        usernameTextBox.MaxLength = register ? AccountValidation.UsernameMaxLength : 50;
 
-        string prompt = isRegisterMode ? "Đã có tài khoản? " : "Chưa có tài khoản? ";
-        string action = isRegisterMode ? "Đăng nhập" : "Đăng ký";
-        modeLinkLabel.Text = prompt + action;
-        modeLinkLabel.LinkArea = new LinkArea(prompt.Length, action.Length);
+        string prompt = register ? "Đã có tài khoản? " : "Chưa có tài khoản? ";
+        string link = register ? "Đăng nhập" : "Đăng ký";
+        modeLinkLabel.Text = prompt + link;
+        modeLinkLabel.LinkArea = new LinkArea(prompt.Length, link.Length);
+        modeLinkLabel.LinkColor = StudyTheme.AccentText;
+        modeLinkLabel.ActiveLinkColor = StudyTheme.DarkTeal;
 
         passwordTextBox.Clear();
         confirmPasswordTextBox.Clear();
+        errorLabel.Hide();
         formLayout.ResumeLayout(true);
+        ActiveControl = usernameTextBox;
     }
 
-    private void modeLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+    private void ShowError(string error, Control? field = null)
     {
-        ToggleMode();
+        errorLabel.Text = error;
+        errorLabel.Show();
+        field?.Focus();
     }
 
-    private void exitButton_Click(object sender, EventArgs e)
+    private bool ValidateForm(string username, string password)
     {
-        this.DialogResult = DialogResult.Cancel;
+        if (username.Length == 0)
+        {
+            ShowError("Nhập tên đăng nhập.", usernameTextBox);
+            return false;
+        }
+
+        if (isRegisterMode && AccountValidation.UsernameError(username) is { } usernameError)
+        {
+            ShowError(usernameError, usernameTextBox);
+            return false;
+        }
+
+        if (password.Length == 0)
+        {
+            ShowError("Nhập mật khẩu.", passwordTextBox);
+            return false;
+        }
+
+        if (isRegisterMode && AccountValidation.PasswordError(password) is { } passwordError)
+        {
+            ShowError(passwordError, passwordTextBox);
+            return false;
+        }
+
+        if (isRegisterMode && password != confirmPasswordTextBox.Text)
+        {
+            ShowError("Mật khẩu xác nhận chưa khớp.", confirmPasswordTextBox);
+            return false;
+        }
+
+        return true;
     }
 
-    private void loginButton_Click(object sender, EventArgs e)
+    private void SetSubmitting(bool value)
     {
-        SubmitForm(usernameTextBox.Text.ToString(),
-                   passwordTextBox.Text.ToString(),
-                   confirmPasswordTextBox.Text.ToString());
+        submitting = value;
+        UseWaitCursor = value;
+        loginButton.Enabled = modeLinkLabel.Enabled = exitButton.Enabled = !value;
+        usernameTextBox.ReadOnly = passwordTextBox.ReadOnly = confirmPasswordTextBox.ReadOnly = value;
+    }
+
+    private async void loginButton_Click(object? sender, EventArgs e)
+    {
+        if (submitting) return;
+        errorLabel.Hide();
+        string username = usernameTextBox.Text.Trim();
+        string password = passwordTextBox.Text;
+        if (!ValidateForm(username, password)) return;
+
+        bool register = isRegisterMode;
+        User? user = null;
+        string? error = null;
+
+        SetSubmitting(true);
+        try
+        {
+            user = await Task.Run(() => register
+                ? UserStore.Register(username, password)
+                : UserStore.Login(username, password));
+        }
+        catch (SqlException ex)
+        {
+            Debug.WriteLine(ex);
+            error = "Chưa kết nối hoặc lưu được dữ liệu. Hãy kiểm tra SQL Server rồi thử lại.";
+        }
+        finally
+        {
+            SetSubmitting(false);
+        }
+
+        if (user is not null)
+        {
+            Session.CurrentUser = user;
+            DialogResult = DialogResult.OK;
+            return;
+        }
+
+        if (error is not null)
+        {
+            ShowError(error);
+            return;
+        }
+
+        ShowError(register ? "Tên đăng nhập này đã được dùng." : "Sai tên đăng nhập hoặc mật khẩu.",
+            register ? usernameTextBox : passwordTextBox);
+    }
+
+    private void modeLinkLabel_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
+    {
+        if (!submitting) SetMode(!isRegisterMode);
+    }
+
+    private void exitButton_Click(object? sender, EventArgs e)
+    {
+        if (!submitting) DialogResult = DialogResult.Cancel;
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (submitting && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+        base.OnFormClosing(e);
     }
 }
