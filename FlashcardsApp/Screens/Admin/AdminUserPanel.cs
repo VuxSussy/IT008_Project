@@ -13,17 +13,6 @@ public partial class AdminUserPanel : UserControl
 
         ApplyColumnFormats();
 
-        //RoundGrid
-        StyleTableBorder();
-
-        pnlTable.Resize += (s, e) => StyleTableBorder();
-
-        //Round_Button
-        RoundButton(button_ResetPassword, 10);
-
-        button_ResetPassword.Resize += (s, e) => RoundButton(button_ResetPassword, 10);
-
-        //LoadGrid
         userGrid.AutoGenerateColumns = false;
         LoadUsers();
 
@@ -66,58 +55,22 @@ public partial class AdminUserPanel : UserControl
     {
         column.DefaultCellStyle.Format = $"0' {unit}'";
     }
-
     private void ApplyColumnFormats()
     {
         createdAt.DefaultCellStyle.Format = "dd/MM/yy"; // MM là tháng, mm là phút
         SetUnitFormat(score, "từ");
         SetUnitFormat(streak, "ngày");
     }
-    //RoundDataGridView
-    private void StyleTableBorder()
-    {
-        // Bo góc khung ngoài
-        using var path = StudyTheme.RoundedRectangle(
-            new RectangleF(0, 0, pnlTable.Width, pnlTable.Height),
-            StudyTheme.Scale(pnlTable, 12)
-        );
-
-        var oldRegion = pnlTable.Region;
-        pnlTable.Region = new Region(path);
-        oldRegion?.Dispose();
-
-        // Bo góc phần DataGridView bên trong
-        using var innerPath = StudyTheme.RoundedRectangle(
-            new RectangleF(
-                0, 0,
-                userGrid.Width,
-                userGrid.Height
-            ),
-            StudyTheme.Scale(userGrid, 11)
-        );
-
-        var oldGridRegion = userGrid.Region;
-        userGrid.Region = new Region(innerPath);
-        oldGridRegion?.Dispose();
-    }
-    //RoundButton
-    private void RoundButton(Button btn, float radius)
-    {
-        using var path = StudyTheme.RoundedRectangle(
-            new RectangleF(0, 0, btn.Width, btn.Height),
-            StudyTheme.Scale(btn, radius)
-        );
-
-        var oldRegion = btn.Region;
-        btn.Region = new Region(path);
-        oldRegion?.Dispose();
-    }
-
     private void button_ResetPassword_Click(object sender, EventArgs e)
     {
         if (userGrid.CurrentRow?.DataBoundItem is UserSummary user)
         {
             ResetPassword(user); // user.UserId vẫn dùng được
         }
+    }
+
+    private void AdminUserPanel_Load(object sender, EventArgs e)
+    {
+
     }
 }
