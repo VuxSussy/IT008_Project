@@ -1,8 +1,10 @@
+using System.Data;
+using System.Security.Cryptography;
+using System.Text;
 using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
 using Microsoft.VisualBasic.ApplicationServices;
-using System.Security.Cryptography;
-using System.Text;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace FlashcardsApp;
 
@@ -106,7 +108,50 @@ public static class UserStore
 
         // TODO (#44): đọc các dòng Role = 'User', kèm số từ đã nhớ (CardProgress, LastRating >= 3),
         // chuỗi ngày (ActivityStore.GetStreakRanking), kỷ lục đua từ (MAX của RushResults) và điểm thử thách hôm nay
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT u.Id, u.Username, u.CreatedAt,
+                COUNT(  DISTINCT CASE WHEN cp.LastRating >= 3 THEN cp.CardId END),
+                ISNULL( MAX( r.Score ), 0),
+                cr.Score,
+                cr.Total
+            FROM Users u 
+                LEFT JOIN CardProgress cp ON u.Id = cp.UserId
+                LEFT JOIN RushResults r ON u.Id = r.UserId
+                LEFT JOIN ChallengeResults cr ON cr.UserId = u.Id AND cr.Day = CAST(GETDATE() AS date)
+            WHERE u.Role = 'User'
+            GROUP BY u.Id, u.Username, u.CreatedAt, cr.Score, cr.Total
+            ORDER BY u.Id
+            """, conn);
 
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+
+        List<RankRow> rows = ActivityStore.GetStreakRanking();
+
+        while (reader.Read())
+        {
+            users.Add(new UserSummary
+            {
+                UserId = reader.GetInt32(0),
+                Username = reader.GetString(1),
+                CreatedAt = reader.GetDateTime(2),
+                LearnedCount = reader.GetInt32(3),
+                BestRush = reader.GetInt32(4),
+                TodayScore = reader.IsDBNull(5) ? "-"
+                : reader.GetInt32(5).ToString() + "/" + reader.GetInt32(6).ToString(),
+            });
+        }
+        foreach (var row in rows)
+        {
+            foreach (var user in users)
+            {
+                if (row.Username == user.Username)
+                {
+                    user.Streak = row.Score;
+                }
+            }
+        }
         return users;
     }
 
@@ -115,6 +160,28 @@ public static class UserStore
     {
         // TODO (#44): đọc Username của userId, rồi UPDATE Users SET PasswordHash = @hash WHERE Id = @userId
         // với @hash = HashPassword(username, "123456")
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+
+        using var cmdRead = new SqlCommand("""
+            SELECT Username
+            FROM Users WHERE Id = @id
+            """, conn);
+
+        cmdRead.Parameters.AddWithValue("@id", userId);
+
+        if (cmdRead.ExecuteScalar() is not string username)
+            return; // không tìm thấy user
+
+        using var cmdUpdate = new SqlCommand("""
+            UPDATE Users
+            SET PasswordHash = @hash
+            WHERE Id = @id
+            """, conn);
+        cmdUpdate.Parameters.AddWithValue("@id", userId);
+        cmdUpdate.Parameters.AddWithValue("@hash", HashPassword(username, "123456"));
+
+        cmdUpdate.ExecuteNonQuery();
     }
 
     // Cộng, trừ điểm trình độ sau mỗi từ trong Thử thách hằng ngày. Tùy chọn.
