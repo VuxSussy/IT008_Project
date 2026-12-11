@@ -30,7 +30,6 @@ public partial class LeaderboardScreen : UserControl
         detail.DefaultCellStyle.ForeColor = Color.FromArgb(148, 163, 184);
         detail.DefaultCellStyle.SelectionForeColor = Color.FromArgb(148, 163, 184);
         detail.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, FontStyle.Regular);
-        detail.DefaultCellStyle.Format = "hh/mm";
 
         // ===== Vẽ hình tròn vàng - bạc - đồng cho hạng 1, 2, 3 =====
         rankGrid.CellPainting -= RankGrid_CellPainting;
@@ -134,14 +133,13 @@ public partial class LeaderboardScreen : UserControl
         //   Làm tab Chuỗi ngày trước vì hàm đã có từ #38
 
         rankGrid.Rows.Clear();
-        for (int i = 0; i < 10 && i < rows.Count(); i++)
+        HideUserRank();
+        for (int i = 0;i < rows.Count(); i++)
         {
-            rankGrid.Rows.Add(
-                    rows[i].Rank,
-                    rows[i].Username,
-                    rows[i].Score,
-                    rows[i].Detail
-                );
+            if (i < 10 || Session.CurrentUser!.IsAdmin)
+            {
+                rankGrid.Rows.Add(rows[i].Rank, rows[i].Username, rows[i].Score, rows[i].Detail);
+            }
             if (rows[i].Rank > 0 && rows[i].Rank < 4)
             {
                 rankGrid.Rows[i].DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0); ;
@@ -149,7 +147,10 @@ public partial class LeaderboardScreen : UserControl
 
             if (rows[i].IsMe)
             {
-                rankGrid.Rows[i].DefaultCellStyle.BackColor = StudyTheme.SoftTeal;
+                if(rows[i].Rank <= 10)
+                    rankGrid.Rows[i].DefaultCellStyle.BackColor = StudyTheme.SoftTeal;
+                else
+                    ShowUserRank(rows[i].Rank);
             }
         }
         rankGrid.ClearSelection();
@@ -165,6 +166,20 @@ public partial class LeaderboardScreen : UserControl
     {
         button.BackColor = Color.White;
         button.ForeColor = StudyTheme.Ink;
+    }
+    //Ẩn/Hiện rank người đăng nhập
+    private void HideUserRank()
+    {
+        yourRankpanel.Visible = false;
+        labelYourRank.Visible = false;
+        labelRankNumber.Visible = false;
+    }
+    private void ShowUserRank(int rank)
+    {
+        labelRankNumber.Text = rank.ToString();
+        yourRankpanel.Visible = true;
+        labelYourRank.Visible = true;
+        labelRankNumber.Visible = true;
     }
     private void todayButton_Click(object sender, EventArgs e)
     {
@@ -189,6 +204,6 @@ public partial class LeaderboardScreen : UserControl
     private void LeaderboardScreen_Load(object sender, EventArgs e)
     {
         ShowTab(TodayTab);
+        rankGrid.Enabled = Session.CurrentUser!.IsAdmin;
     }
-
 }

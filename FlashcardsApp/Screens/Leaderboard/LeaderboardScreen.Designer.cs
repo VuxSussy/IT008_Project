@@ -30,9 +30,15 @@ partial class LeaderboardScreen
         weekButton = new StudyButton();
         rushButton = new StudyButton();
         streakButton = new StudyButton();
-        cardPanel1 = new CardPanel();
+        gridPanel = new CardPanel();
+        yourRankpanel = new CardPanel();
+        flowLayoutPanel1 = new FlowLayoutPanel();
+        labelYourRank = new ChipLabel();
+        labelRankNumber = new Label();
         ((System.ComponentModel.ISupportInitialize)rankGrid).BeginInit();
-        cardPanel1.SuspendLayout();
+        gridPanel.SuspendLayout();
+        yourRankpanel.SuspendLayout();
+        flowLayoutPanel1.SuspendLayout();
         SuspendLayout();
         // 
         // label_tittle
@@ -40,7 +46,7 @@ partial class LeaderboardScreen
         label_tittle.AutoSize = true;
         label_tittle.Font = new Font("Segoe UI", 28.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
         label_tittle.ForeColor = SystemColors.ControlText;
-        label_tittle.Location = new Point(55, 30);
+        label_tittle.Location = new Point(61, 36);
         label_tittle.Margin = new Padding(0);
         label_tittle.Name = "label_tittle";
         label_tittle.Size = new Size(299, 51);
@@ -73,7 +79,7 @@ partial class LeaderboardScreen
         rankGrid.Columns.AddRange(new DataGridViewColumn[] { rank, username, score, detail });
         dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
         dataGridViewCellStyle3.BackColor = Color.White;
-        dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
         dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
         dataGridViewCellStyle3.Padding = new Padding(10);
         dataGridViewCellStyle3.SelectionBackColor = Color.White;
@@ -88,7 +94,7 @@ partial class LeaderboardScreen
         rankGrid.ReadOnly = true;
         rankGrid.RowHeadersVisible = false;
         rankGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        rankGrid.Size = new Size(912, 404);
+        rankGrid.Size = new Size(900, 404);
         rankGrid.TabIndex = 0;
         // 
         // rank
@@ -97,7 +103,6 @@ partial class LeaderboardScreen
         rank.DataPropertyName = "Rank";
         dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
         rank.DefaultCellStyle = dataGridViewCellStyle2;
-        rank.FillWeight = 150F;
         rank.HeaderText = "HẠNG";
         rank.Name = "rank";
         rank.ReadOnly = true;
@@ -195,33 +200,94 @@ partial class LeaderboardScreen
         streakButton.UseVisualStyleBackColor = false;
         streakButton.Click += streakButton_Click;
         // 
-        // cardPanel1
+        // gridPanel
         // 
-        cardPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        cardPanel1.BackColor = Color.White;
-        cardPanel1.Controls.Add(rankGrid);
-        cardPanel1.Location = new Point(57, 188);
-        cardPanel1.Name = "cardPanel1";
-        cardPanel1.Padding = new Padding(6);
-        cardPanel1.Size = new Size(924, 416);
-        cardPanel1.TabIndex = 10;
+        gridPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        gridPanel.BackColor = Color.White;
+        gridPanel.Controls.Add(rankGrid);
+        gridPanel.Location = new Point(63, 194);
+        gridPanel.Name = "gridPanel";
+        gridPanel.Padding = new Padding(6);
+        gridPanel.Size = new Size(912, 416);
+        gridPanel.TabIndex = 10;
+        // 
+        // yourRankpanel
+        // 
+        yourRankpanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        yourRankpanel.BackColor = Color.White;
+        yourRankpanel.Controls.Add(flowLayoutPanel1);
+        yourRankpanel.Location = new Point(63, 625);
+        yourRankpanel.Name = "yourRankpanel";
+        yourRankpanel.Padding = new Padding(10);
+        yourRankpanel.Size = new Size(912, 53);
+        yourRankpanel.TabIndex = 11;
+        // 
+        // flowLayoutPanel1
+        // 
+        flowLayoutPanel1.AutoSize = true;
+        flowLayoutPanel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        flowLayoutPanel1.BackColor = Color.White;
+        flowLayoutPanel1.Controls.Add(labelYourRank);
+        flowLayoutPanel1.Controls.Add(labelRankNumber);
+        flowLayoutPanel1.Dock = DockStyle.Left;
+        flowLayoutPanel1.ForeColor = SystemColors.ControlText;
+        flowLayoutPanel1.Location = new Point(10, 10);
+        flowLayoutPanel1.Name = "flowLayoutPanel1";
+        flowLayoutPanel1.Size = new Size(213, 33);
+        flowLayoutPanel1.TabIndex = 14;
+        flowLayoutPanel1.WrapContents = false;
+        // 
+        // labelYourRank
+        // 
+        labelYourRank.BackColor = Color.White;
+        labelYourRank.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        labelYourRank.ForeColor = Color.FromArgb(15, 23, 42);
+        labelYourRank.IconColor = Color.FromArgb(55, 73, 92);
+        labelYourRank.IconName = "trophy";
+        labelYourRank.Location = new Point(3, 3);
+        labelYourRank.Margin = new Padding(3);
+        labelYourRank.Name = "labelYourRank";
+        labelYourRank.Size = new Size(167, 27);
+        labelYourRank.TabIndex = 13;
+        labelYourRank.Text = "Bạn đang ở Hạng";
+        labelYourRank.TextAlign = ContentAlignment.MiddleLeft;
+        // 
+        // labelRankNumber
+        // 
+        labelRankNumber.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+        labelRankNumber.AutoSize = true;
+        labelRankNumber.BackColor = Color.White;
+        labelRankNumber.Font = new Font("Segoe UI", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        labelRankNumber.ForeColor = Color.FromArgb(15, 23, 42);
+        labelRankNumber.Location = new Point(176, 5);
+        labelRankNumber.Margin = new Padding(3, 5, 3, 6);
+        labelRankNumber.Name = "labelRankNumber";
+        labelRankNumber.Size = new Size(34, 25);
+        labelRankNumber.TabIndex = 1;
+        labelRankNumber.Text = "10";
         // 
         // LeaderboardScreen
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(247, 249, 250);
-        Controls.Add(cardPanel1);
+        Controls.Add(yourRankpanel);
+        Controls.Add(gridPanel);
         Controls.Add(streakButton);
         Controls.Add(rushButton);
         Controls.Add(weekButton);
         Controls.Add(todayButton);
         Controls.Add(label_tittle);
         Name = "LeaderboardScreen";
+        Padding = new Padding(6);
         Size = new Size(1040, 800);
         Load += LeaderboardScreen_Load;
         ((System.ComponentModel.ISupportInitialize)rankGrid).EndInit();
-        cardPanel1.ResumeLayout(false);
+        gridPanel.ResumeLayout(false);
+        yourRankpanel.ResumeLayout(false);
+        yourRankpanel.PerformLayout();
+        flowLayoutPanel1.ResumeLayout(false);
+        flowLayoutPanel1.PerformLayout();
         ResumeLayout(false);
         PerformLayout();
     }
@@ -233,9 +299,13 @@ partial class LeaderboardScreen
     private StudyButton weekButton;
     private StudyButton rushButton;
     private StudyButton streakButton;
-    private CardPanel cardPanel1;
+    private CardPanel gridPanel;
     private DataGridViewTextBoxColumn rank;
     private DataGridViewTextBoxColumn username;
     private DataGridViewTextBoxColumn score;
     private DataGridViewTextBoxColumn detail;
+    private CardPanel yourRankpanel;
+    private Label labelRankNumber;
+    private ChipLabel labelYourRank;
+    private FlowLayoutPanel flowLayoutPanel1;
 }
