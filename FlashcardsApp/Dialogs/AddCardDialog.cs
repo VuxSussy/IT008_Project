@@ -29,6 +29,7 @@ public partial class AddCardDialog : Form
     public AddCardDialog(IReadOnlyList<Flashcard> existingCards, Flashcard? cardToEdit, int? folderId)
     {
         InitializeComponent();
+        StudyTheme.Observe(this);
         this.existingCards = existingCards;
         this.editingCard = cardToEdit;
 

@@ -12,6 +12,7 @@ public partial class FolderScreen : UserControl
     private List<Flashcard> allCardsInFolder = new();
     private Folder? selectedFolder;
     private Dictionary<int, string> courseTitles = new();
+    private Point hoveredCell = new(-1, -1); // X là cột, Y là dòng; (-1, -1) là không có
     public event Action<bool>? OverlayRequested; // Sự kiện để làm mờ main screen
 
     public FolderScreen()
@@ -25,6 +26,11 @@ public partial class FolderScreen : UserControl
         this.searchTextBox.TextChanged += searchTextBox_TextChanged;
         this.wordGrid.CellContentClick += wordGrid_CellContentClick;
         this.wordGrid.CellPainting += wordGrid_CellPainting;
+        this.wordGrid.CellMouseEnter += (_, e) => HoverCell(e.ColumnIndex, e.RowIndex);
+        this.wordGrid.CellMouseLeave += (_, _) => HoverCell(-1, -1);
+
+        this.renameFolderButton.Paint += (_, e) => DrawCenteredIcon(e.Graphics, "edit", renameFolderButton.ClientRectangle, StudyTheme.Slate);
+        this.deleteFolderButton.Paint += (_, e) => DrawCenteredIcon(e.Graphics, "trash", deleteFolderButton.ClientRectangle, StudyTheme.Slate);
 
         this.addWordButton.Click += addWordButton_Click;
         this.newFolderButton.Click += newFolderButton_Click;
@@ -32,6 +38,7 @@ public partial class FolderScreen : UserControl
         this.deleteFolderButton.Click += deleteFolderButton_Click;
         this.studyFolderButton.Click += studyFolderButton_Click;
         this.importButton.Click += importButton_Click;
+        this.Load += (_, _) => wordGrid.ClearSelection(); // bảng tự chọn dòng đầu khi vừa hiện
         this.leftPanel.Resize += (_, _) => UpdateFolderLayout();
 
         if (!DesignMode) LoadFolders();
@@ -79,6 +86,15 @@ public partial class FolderScreen : UserControl
     // Đổi số đo trên màn 100% sang màn đang dùng, để phần tự vẽ không bị nhỏ trên màn nét
     private int S(float value) => (int)StudyTheme.Scale(this, value);
 
+    private void DrawCenteredIcon(Graphics g, string iconName, Rectangle bounds, Color color)
+    {
+        int size = S(17);
+        var smoothing = g.SmoothingMode;
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        Icons.Draw(g, iconName, new Rectangle(bounds.X + (bounds.Width - size) / 2, bounds.Y + (bounds.Height - size) / 2, size, size), color);
+        g.SmoothingMode = smoothing; // để nguyên AntiAlias thì các ô vẽ sau bị hở viền
+    }
+
     private void ShowLoadError(SqlException ex)
     {
         MessageBox.Show(this, "Không đọc được dữ liệu. Hãy tắt app, mở lại rồi thử lần nữa.\n\n" + ex.Message,
@@ -88,11 +104,12 @@ public partial class FolderScreen : UserControl
     private void UpdateFolderLayout()
     {
         int count = folders.Count;
+        folderListBox.ItemHeight = S(48); // ListBox không tự phóng chiều cao dòng trên màn nét
         int itemHeight = folderListBox.ItemHeight;
         int contentHeight = count * itemHeight;
 
-        // Vị trí tối đa cho phép trước khi đụng noteLabel ở đáy cột
-        int maxBottom = noteLabel.Top - S(16) - newFolderButton.Height - S(12);
+        // Danh sách dài thì dừng lại để nút "+ Thư mục mới" vẫn nằm trong cột
+        int maxBottom = leftPanel.Height - S(24) - newFolderButton.Height - S(12);
         int availableHeight = Math.Max(itemHeight, maxBottom - folderListBox.Top);
 
         // Chiều cao ListBox ôm khít số lượng thư mục (không vượt quá vùng cho phép)
@@ -165,17 +182,24 @@ public partial class FolderScreen : UserControl
 
         if (isSelected)
         {
-            // Thư mục được chọn: Card trắng bo góc có viền xanh Teal #0F766E
-            using var whiteBrush = new SolidBrush(Color.White);
+            // Thư mục được chọn: nền xanh nhạt, viền xanh, giống cột bên trái của màn Khóa học
+            using var selectedBrush = new SolidBrush(StudyTheme.SoftTeal);
             using var tealPen = new Pen(StudyTheme.Teal, StudyTheme.Scale(this, 1.5f));
             using var path = StudyTheme.RoundedRectangle(cardBounds, S(8));
-            e.Graphics.FillPath(whiteBrush, path);
+            e.Graphics.FillPath(selectedBrush, path);
             e.Graphics.DrawPath(tealPen, path);
         }
 
         // Tên thư mục
-        string displayName = item.IsDefault ? $"🔒  {item.Name}" : item.Name;
-        using var font = new Font("Segoe UI", 10F, isSelected ? FontStyle.Bold : FontStyle.Regular);
+        string displayName = item.Name;
+        int textLeft = cardBounds.Left + S(12);
+        if (item.IsDefault)
+        {
+            DrawCenteredIcon(e.Graphics, "lock", new Rectangle(textLeft, cardBounds.Top, S(17), cardBounds.Height), StudyTheme.Slate);
+            textLeft += S(25);
+        }
+        int textWidth = cardBounds.Right - S(73) - textLeft;
+        using var font = StudyTheme.CreateFont(10F, isSelected ? FontStyle.Bold : FontStyle.Regular);
         Color textColor = isSelected ? StudyTheme.Ink : StudyTheme.Slate;
 
         string? subtitle = null;
@@ -194,26 +218,26 @@ public partial class FolderScreen : UserControl
 
         if (!string.IsNullOrEmpty(subtitle))
         {
-            var titleRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top + S(2), cardBounds.Width - S(85), S(18));
+            var titleRect = new Rectangle(textLeft, cardBounds.Top + S(2), textWidth, S(18));
             TextRenderer.DrawText(e.Graphics, displayName, font, titleRect, textColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
-            using var subFont = new Font("Segoe UI", 8F);
-            Color subColor = isSelected ? StudyTheme.Teal : StudyTheme.Muted;
-            var subRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top + S(20), cardBounds.Width - S(85), S(14));
+            using var subFont = StudyTheme.CreateFont(8F);
+            Color subColor = isSelected ? StudyTheme.AccentText : StudyTheme.Muted;
+            var subRect = new Rectangle(textLeft, cardBounds.Top + S(20), textWidth, S(14));
             TextRenderer.DrawText(e.Graphics, subtitle, subFont, subRect, subColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
         else
         {
-            var textRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top, cardBounds.Width - S(85), cardBounds.Height);
+            var textRect = new Rectangle(textLeft, cardBounds.Top, textWidth, cardBounds.Height);
             TextRenderer.DrawText(e.Graphics, displayName, font, textRect, textColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 
         // Số lượng từ ở mép phải
-        using var countFont = new Font("Segoe UI", 9.5F, isSelected ? FontStyle.Bold : FontStyle.Regular);
-        Color countColor = isSelected ? StudyTheme.Teal : StudyTheme.Muted;
+        using var countFont = StudyTheme.CreateFont(9.5F, isSelected ? FontStyle.Bold : FontStyle.Regular);
+        Color countColor = isSelected ? StudyTheme.AccentText : StudyTheme.Muted;
         var countRect = new Rectangle(cardBounds.Right - S(40), cardBounds.Top, S(32), cardBounds.Height);
         TextRenderer.DrawText(e.Graphics, cardCounts.GetValueOrDefault(item.Id).ToString(), countFont, countRect, countColor,
             TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
@@ -256,16 +280,41 @@ public partial class FolderScreen : UserControl
                 _ => "Chưa học"
             };
 
-            int rowIndex = wordGrid.Rows.Add(c.Word, c.Meaning, c.Pronunciation, ratingText, "✏", "🗑");
-            wordGrid.Rows[rowIndex].Tag = c;
+            int rowIndex = wordGrid.Rows.Add(c.Word, c.Meaning, c.Pronunciation, ratingText, "Sửa", "Xóa");
+            var row = wordGrid.Rows[rowIndex];
+            row.Tag = c;
+            row.Cells[editColumn.Index].ToolTipText = "Sửa từ";
+            row.Cells[deleteColumn.Index].ToolTipText = "Xóa từ";
         }
+        wordGrid.ClearSelection();
 
-        countLabel.Text = $"Hiện {filtered.Count} / {allCardsInFolder.Count} từ";
+        countLabel.Text = $"{filtered.Count} / {allCardsInFolder.Count} từ";
+        countLabel.Visible = keyword.Length > 0;
+        studyFolderButton.Enabled = allCardsInFolder.Count > 0;
+
+        // Bảng trống thì nói cần làm gì tiếp, thay vì để một khung trắng
+        emptyLabel.Text = allCardsInFolder.Count == 0
+            ? "Thư mục chưa có từ nào.\nBấm Thêm từ để thêm từng từ, hoặc Nhập nhiều từ để dán cả danh sách."
+            : $"Không có từ nào khớp “{searchTextBox.Text.Trim()}”.";
+        emptyLabel.Visible = filtered.Count == 0;
+        wordGrid.Visible = filtered.Count > 0;
     }
 
     private void wordGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
         if (e.RowIndex < 0 || e.Graphics is null) return;
+
+        // Hai cột cuối là biểu tượng bút chì và thùng rác, rê chuột vào thì đậm lên
+        if (e.ColumnIndex == editColumn.Index || e.ColumnIndex == deleteColumn.Index)
+        {
+            e.PaintBackground(e.ClipBounds, true);
+            bool isDelete = e.ColumnIndex == deleteColumn.Index;
+            bool isHovered = hoveredCell == new Point(e.ColumnIndex, e.RowIndex);
+            Color hoverColor = isDelete ? StudyTheme.Error : StudyTheme.Ink;
+            DrawCenteredIcon(e.Graphics, isDelete ? "trash" : "edit", e.CellBounds, isHovered ? hoverColor : StudyTheme.Muted);
+            e.Handled = true;
+            return;
+        }
 
         // Vẽ cột Mức nhớ dạng Pill badge bo góc
         if (e.ColumnIndex == colRating.Index && e.Value != null)
@@ -283,23 +332,38 @@ public partial class FolderScreen : UserControl
                 _ => (StudyTheme.Divider, StudyTheme.Slate)          // Chưa học
             };
 
-            int pillWidth = S(68);
+            // Nhãn ôm vừa chữ và thẳng hàng với tiêu đề cột
+            using var font = StudyTheme.CreateFont(8.5F, FontStyle.Bold);
+            int pillWidth = TextRenderer.MeasureText(e.Graphics, text, font, Size.Empty, TextFormatFlags.NoPadding).Width + S(20);
             int pillHeight = S(24);
-            int pillX = e.CellBounds.X + (e.CellBounds.Width - pillWidth) / 2;
+            int pillX = e.CellBounds.X + S(8);
             int pillY = e.CellBounds.Y + (e.CellBounds.Height - pillHeight) / 2;
             var pillRect = new Rectangle(pillX, pillY, pillWidth, pillHeight);
 
+            var smoothing = e.Graphics.SmoothingMode;
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             using var brush = new SolidBrush(bg);
             using var path = StudyTheme.RoundedRectangle(pillRect, S(12));
             e.Graphics.FillPath(brush, path);
+            e.Graphics.SmoothingMode = smoothing;
 
-            using var font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             TextRenderer.DrawText(e.Graphics, text, font, pillRect, fg,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
             e.Handled = true;
         }
+    }
+
+    // Ghi lại ô đang rê chuột để vẽ biểu tượng đậm hơn và đổi con trỏ thành bàn tay
+    private void HoverCell(int column, int row)
+    {
+        var previous = hoveredCell;
+        bool isAction = row >= 0 && (column == editColumn.Index || column == deleteColumn.Index);
+        hoveredCell = isAction ? new Point(column, row) : new Point(-1, -1);
+        wordGrid.Cursor = isAction ? Cursors.Hand : Cursors.Default;
+
+        foreach (var cell in new[] { previous, hoveredCell })
+            if (cell.Y >= 0 && cell.Y < wordGrid.RowCount) wordGrid.InvalidateCell(cell.X, cell.Y);
     }
 
     private void searchTextBox_TextChanged(object? sender, EventArgs e)
@@ -521,7 +585,7 @@ public partial class FolderScreen : UserControl
             MinimizeBox = false,
             ShowInTaskbar = false,
             ClientSize = new Size(S(360), S(150)),
-            BackColor = Color.White,
+            BackColor = StudyTheme.Surface,
             Font = new Font("Segoe UI", 10F)
         };
 
@@ -569,6 +633,7 @@ public partial class FolderScreen : UserControl
         prompt.AcceptButton = okButton;
         prompt.CancelButton = cancelButton;
 
+        StudyTheme.Observe(prompt);
         return prompt.ShowDialog(this) == DialogResult.OK ? textBox.Text.Trim() : null;
     }
 
@@ -608,4 +673,3 @@ public partial class FolderScreen : UserControl
         }
     }
 }
-

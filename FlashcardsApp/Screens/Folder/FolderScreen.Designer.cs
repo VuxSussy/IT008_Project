@@ -21,18 +21,19 @@ partial class FolderScreen
         DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-        DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
         leftPanel = new Panel();
         deleteFolderButton = new Button();
         renameFolderButton = new Button();
-        newFolderButton = new Button();
+        newFolderButton = new StudyButton();
         folderListBox = new ListBox();
-        noteLabel = new Label();
         labelFolder = new Label();
         rightPanel = new Panel();
-        cardPanel = new Panel();
+        cardPanel = new CardPanel();
+        searchPanel = new InputPanel();
+        emptyLabel = new Label();
         wordGrid = new DataGridView();
         colWord = new DataGridViewTextBoxColumn();
         colMean = new DataGridViewTextBoxColumn();
@@ -41,18 +42,17 @@ partial class FolderScreen
         editColumn = new DataGridViewButtonColumn();
         deleteColumn = new DataGridViewButtonColumn();
         searchTextBox = new TextBox();
-        addWordButton = new Button();
-        importButton = new Button();
+        addWordButton = new StudyButton();
+        importButton = new StudyButton();
         folderInfoLabel = new Label();
         folderTitleLabel = new Label();
-        bottomPanel = new Panel();
         countLabel = new Label();
-        studyFolderButton = new Button();
+        studyFolderButton = new StudyButton();
         leftPanel.SuspendLayout();
         rightPanel.SuspendLayout();
         cardPanel.SuspendLayout();
+        searchPanel.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)wordGrid).BeginInit();
-        bottomPanel.SuspendLayout();
         SuspendLayout();
         // 
         // leftPanel
@@ -62,7 +62,6 @@ partial class FolderScreen
         leftPanel.Controls.Add(renameFolderButton);
         leftPanel.Controls.Add(newFolderButton);
         leftPanel.Controls.Add(folderListBox);
-        leftPanel.Controls.Add(noteLabel);
         leftPanel.Controls.Add(labelFolder);
         leftPanel.Dock = DockStyle.Left;
         leftPanel.Location = new Point(0, 0);
@@ -73,33 +72,33 @@ partial class FolderScreen
         // 
         // deleteFolderButton
         // 
-        deleteFolderButton.BackColor = Color.Transparent;
+        deleteFolderButton.AccessibleName = "Xóa thư mục";
+        deleteFolderButton.BackColor = Color.FromArgb(227, 245, 241);
         deleteFolderButton.Cursor = Cursors.Hand;
         deleteFolderButton.FlatAppearance.BorderSize = 0;
         deleteFolderButton.FlatStyle = FlatStyle.Flat;
         deleteFolderButton.Font = new Font("Segoe UI", 9F);
         deleteFolderButton.ForeColor = Color.FromArgb(220, 38, 38);
-        deleteFolderButton.Location = new Point(176, 48);
+        deleteFolderButton.Location = new Point(176, 62);
         deleteFolderButton.Name = "deleteFolderButton";
         deleteFolderButton.Size = new Size(24, 24);
         deleteFolderButton.TabIndex = 6;
-        deleteFolderButton.Text = "🗑";
         deleteFolderButton.UseVisualStyleBackColor = false;
         deleteFolderButton.Visible = false;
         // 
         // renameFolderButton
         // 
-        renameFolderButton.BackColor = Color.Transparent;
+        renameFolderButton.AccessibleName = "Đổi tên thư mục";
+        renameFolderButton.BackColor = Color.FromArgb(227, 245, 241);
         renameFolderButton.Cursor = Cursors.Hand;
         renameFolderButton.FlatAppearance.BorderSize = 0;
         renameFolderButton.FlatStyle = FlatStyle.Flat;
         renameFolderButton.Font = new Font("Segoe UI", 9F);
         renameFolderButton.ForeColor = Color.FromArgb(71, 85, 105);
-        renameFolderButton.Location = new Point(150, 48);
+        renameFolderButton.Location = new Point(150, 62);
         renameFolderButton.Name = "renameFolderButton";
         renameFolderButton.Size = new Size(24, 24);
         renameFolderButton.TabIndex = 5;
-        renameFolderButton.Text = "✏";
         renameFolderButton.UseVisualStyleBackColor = false;
         renameFolderButton.Visible = false;
         // 
@@ -107,9 +106,6 @@ partial class FolderScreen
         // 
         newFolderButton.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         newFolderButton.BackColor = Color.White;
-        newFolderButton.Cursor = Cursors.Hand;
-        newFolderButton.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-        newFolderButton.FlatStyle = FlatStyle.Flat;
         newFolderButton.Font = new Font("Segoe UI", 9.5F);
         newFolderButton.ForeColor = Color.FromArgb(51, 65, 85);
         newFolderButton.Location = new Point(16, 450);
@@ -117,7 +113,6 @@ partial class FolderScreen
         newFolderButton.Size = new Size(228, 40);
         newFolderButton.TabIndex = 3;
         newFolderButton.Text = "+ Thư mục mới";
-        newFolderButton.UseVisualStyleBackColor = false;
         // 
         // folderListBox
         // 
@@ -128,28 +123,17 @@ partial class FolderScreen
         folderListBox.Font = new Font("Segoe UI", 10F);
         folderListBox.FormattingEnabled = true;
         folderListBox.ItemHeight = 48;
-        folderListBox.Location = new Point(16, 44);
+        folderListBox.Location = new Point(16, 58);
         folderListBox.Name = "folderListBox";
-        folderListBox.Size = new Size(228, 384);
+        folderListBox.Size = new Size(228, 370);
         folderListBox.TabIndex = 2;
-        // 
-        // noteLabel
-        // 
-        noteLabel.Dock = DockStyle.Bottom;
-        noteLabel.Font = new Font("Segoe UI", 8F);
-        noteLabel.ForeColor = Color.FromArgb(100, 116, 139);
-        noteLabel.Location = new Point(16, 576);
-        noteLabel.Name = "noteLabel";
-        noteLabel.Size = new Size(228, 48);
-        noteLabel.TabIndex = 4;
-        noteLabel.Text = "Xóa thư mục còn từ: app hỏi rồi chuyển các từ về \"Chưa phân loại\". Không bao giờ mất từ.";
         // 
         // labelFolder
         // 
         labelFolder.AutoSize = true;
         labelFolder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         labelFolder.ForeColor = Color.FromArgb(100, 116, 139);
-        labelFolder.Location = new Point(16, 18);
+        labelFolder.Location = new Point(16, 34);
         labelFolder.Name = "labelFolder";
         labelFolder.Size = new Size(62, 15);
         labelFolder.TabIndex = 1;
@@ -158,12 +142,16 @@ partial class FolderScreen
         // rightPanel
         // 
         rightPanel.BackColor = Color.FromArgb(247, 249, 250);
+        rightPanel.Controls.Add(folderTitleLabel);
+        rightPanel.Controls.Add(folderInfoLabel);
+        rightPanel.Controls.Add(studyFolderButton);
+        rightPanel.Controls.Add(searchPanel);
+        rightPanel.Controls.Add(importButton);
+        rightPanel.Controls.Add(addWordButton);
         rightPanel.Controls.Add(cardPanel);
-        rightPanel.Controls.Add(bottomPanel);
         rightPanel.Dock = DockStyle.Fill;
         rightPanel.Location = new Point(260, 0);
         rightPanel.Name = "rightPanel";
-        rightPanel.Padding = new Padding(20, 16, 24, 16);
         rightPanel.Size = new Size(640, 640);
         rightPanel.TabIndex = 1;
         // 
@@ -172,22 +160,18 @@ partial class FolderScreen
         cardPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         cardPanel.BackColor = Color.White;
         cardPanel.Controls.Add(wordGrid);
-        cardPanel.Controls.Add(searchTextBox);
-        cardPanel.Controls.Add(addWordButton);
-        cardPanel.Controls.Add(importButton);
-        cardPanel.Controls.Add(folderInfoLabel);
-        cardPanel.Controls.Add(folderTitleLabel);
-        cardPanel.Location = new Point(20, 16);
+        cardPanel.Controls.Add(emptyLabel);
+        cardPanel.Location = new Point(32, 152);
         cardPanel.Name = "cardPanel";
-        cardPanel.Padding = new Padding(20);
-        cardPanel.Size = new Size(596, 542);
+        cardPanel.Padding = new Padding(10, 8, 10, 10);
+        cardPanel.Size = new Size(576, 464);
         cardPanel.TabIndex = 0;
         // 
         // wordGrid
         // 
         wordGrid.AllowUserToAddRows = false;
         wordGrid.AllowUserToDeleteRows = false;
-        wordGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        wordGrid.Dock = DockStyle.Fill;
         wordGrid.BackgroundColor = Color.White;
         wordGrid.BorderStyle = BorderStyle.None;
         wordGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
@@ -196,37 +180,40 @@ partial class FolderScreen
         dataGridViewCellStyle1.BackColor = Color.White;
         dataGridViewCellStyle1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         dataGridViewCellStyle1.ForeColor = Color.FromArgb(100, 116, 139);
+        dataGridViewCellStyle1.Padding = new Padding(8, 0, 8, 0);
         dataGridViewCellStyle1.SelectionBackColor = Color.White;
         dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(100, 116, 139);
-        dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+        dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
         wordGrid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
         wordGrid.ColumnHeadersHeight = 38;
         wordGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         wordGrid.Columns.AddRange(new DataGridViewColumn[] { colWord, colMean, colPronunciation, colRating, editColumn, deleteColumn });
         wordGrid.EnableHeadersVisualStyles = false;
         wordGrid.GridColor = Color.FromArgb(241, 245, 249);
-        wordGrid.Location = new Point(20, 124);
+        wordGrid.Location = new Point(10, 8);
         wordGrid.Name = "wordGrid";
         wordGrid.ReadOnly = true;
         wordGrid.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         wordGrid.RowHeadersVisible = false;
+        dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleLeft;
         dataGridViewCellStyle7.BackColor = Color.White;
         dataGridViewCellStyle7.Font = new Font("Segoe UI", 9.5F);
         dataGridViewCellStyle7.ForeColor = Color.FromArgb(30, 41, 59);
         dataGridViewCellStyle7.SelectionBackColor = Color.FromArgb(248, 250, 252);
         dataGridViewCellStyle7.SelectionForeColor = Color.FromArgb(15, 23, 42);
-        wordGrid.RowsDefaultCellStyle = dataGridViewCellStyle7;
+        wordGrid.DefaultCellStyle = dataGridViewCellStyle7;
         wordGrid.RowTemplate.Height = 44;
         wordGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        wordGrid.Size = new Size(556, 398);
+        wordGrid.Size = new Size(556, 446);
         wordGrid.TabIndex = 6;
         // 
         // colWord
         // 
         colWord.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         dataGridViewCellStyle2.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        dataGridViewCellStyle2.Padding = new Padding(8, 0, 8, 0);
         colWord.DefaultCellStyle = dataGridViewCellStyle2;
-        colWord.FillWeight = 26F;
+        colWord.FillWeight = 30F;
         colWord.HeaderText = "TỪ";
         colWord.Name = "colWord";
         colWord.ReadOnly = true;
@@ -234,6 +221,8 @@ partial class FolderScreen
         // colMean
         // 
         colMean.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+        dataGridViewCellStyle8.Padding = new Padding(8, 0, 8, 0);
+        colMean.DefaultCellStyle = dataGridViewCellStyle8;
         colMean.FillWeight = 28F;
         colMean.HeaderText = "NGHĨA";
         colMean.Name = "colMean";
@@ -243,18 +232,18 @@ partial class FolderScreen
         // 
         colPronunciation.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         dataGridViewCellStyle3.ForeColor = Color.FromArgb(100, 116, 139);
+        dataGridViewCellStyle3.Padding = new Padding(8, 0, 8, 0);
         colPronunciation.DefaultCellStyle = dataGridViewCellStyle3;
-        colPronunciation.FillWeight = 22F;
+        colPronunciation.FillWeight = 24F;
         colPronunciation.HeaderText = "PHIÊN ÂM";
         colPronunciation.Name = "colPronunciation";
         colPronunciation.ReadOnly = true;
         // 
         // colRating
         // 
-        colRating.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-        dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        colRating.DefaultCellStyle = dataGridViewCellStyle4;
-        colRating.FillWeight = 16F;
+        colRating.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        colRating.MinimumWidth = 104;
+        colRating.Width = 104;
         colRating.HeaderText = "MỨC NHỚ";
         colRating.Name = "colRating";
         colRating.ReadOnly = true;
@@ -267,13 +256,13 @@ partial class FolderScreen
         dataGridViewCellStyle5.ForeColor = Color.FromArgb(71, 85, 105);
         editColumn.DefaultCellStyle = dataGridViewCellStyle5;
         editColumn.FlatStyle = FlatStyle.Flat;
-        editColumn.HeaderText = "THAO";
-        editColumn.MinimumWidth = 50;
+        editColumn.HeaderText = "";
+        editColumn.MinimumWidth = 44;
         editColumn.Name = "editColumn";
         editColumn.ReadOnly = true;
-        editColumn.Text = "✏";
+        editColumn.Text = "Sửa";
         editColumn.UseColumnTextForButtonValue = true;
-        editColumn.Width = 50;
+        editColumn.Width = 44;
         // 
         // deleteColumn
         // 
@@ -283,63 +272,82 @@ partial class FolderScreen
         dataGridViewCellStyle6.ForeColor = Color.FromArgb(220, 38, 38);
         deleteColumn.DefaultCellStyle = dataGridViewCellStyle6;
         deleteColumn.FlatStyle = FlatStyle.Flat;
-        deleteColumn.HeaderText = "TÁC";
+        deleteColumn.HeaderText = "";
         deleteColumn.MinimumWidth = 44;
         deleteColumn.Name = "deleteColumn";
         deleteColumn.ReadOnly = true;
-        deleteColumn.Text = "🗑";
+        deleteColumn.Text = "Xóa";
         deleteColumn.UseColumnTextForButtonValue = true;
         deleteColumn.Width = 44;
         // 
+        // emptyLabel
+        // 
+        emptyLabel.Dock = DockStyle.Fill;
+        emptyLabel.Font = new Font("Segoe UI", 10.5F);
+        emptyLabel.ForeColor = Color.FromArgb(100, 116, 139);
+        emptyLabel.Location = new Point(12, 12);
+        emptyLabel.Name = "emptyLabel";
+        emptyLabel.Size = new Size(552, 440);
+        emptyLabel.TabIndex = 7;
+        emptyLabel.TextAlign = ContentAlignment.MiddleCenter;
+        emptyLabel.UseMnemonic = false;
+        emptyLabel.Visible = false;
+        // 
+        // searchPanel
+        // 
+        searchPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        searchPanel.BackColor = Color.White;
+        searchPanel.Controls.Add(searchTextBox);
+        searchPanel.Controls.Add(countLabel);
+        searchPanel.IconName = "search";
+        searchPanel.Padding = new Padding(4, 4, 14, 4);
+        searchPanel.Location = new Point(32, 98);
+        searchPanel.Name = "searchPanel";
+        searchPanel.Size = new Size(318, 40);
+        searchPanel.TabIndex = 5;
+        // 
         // searchTextBox
         // 
-        searchTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        searchTextBox.BorderStyle = BorderStyle.FixedSingle;
+        searchTextBox.AccessibleName = "Tìm từ";
+        searchTextBox.BackColor = Color.White;
+        searchTextBox.BorderStyle = BorderStyle.None;
         searchTextBox.Font = new Font("Segoe UI", 10F);
-        searchTextBox.Location = new Point(20, 84);
+        searchTextBox.Location = new Point(40, 10);
         searchTextBox.Name = "searchTextBox";
-        searchTextBox.PlaceholderText = "🔍  Tìm theo từ hoặc nghĩa, ví dụ: tò mò";
-        searchTextBox.Size = new Size(556, 25);
-        searchTextBox.TabIndex = 5;
+        searchTextBox.PlaceholderText = "Tìm theo từ hoặc nghĩa, ví dụ: tò mò";
+        searchTextBox.Size = new Size(262, 18);
+        searchTextBox.TabIndex = 0;
         // 
         // addWordButton
         // 
         addWordButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        addWordButton.BackColor = Color.FromArgb(15, 118, 110);
-        addWordButton.Cursor = Cursors.Hand;
-        addWordButton.FlatAppearance.BorderSize = 0;
-        addWordButton.FlatStyle = FlatStyle.Flat;
-        addWordButton.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        addWordButton.ForeColor = Color.White;
-        addWordButton.Location = new Point(472, 16);
+        addWordButton.BackColor = Color.White;
+        addWordButton.Font = new Font("Segoe UI", 9.5F);
+        addWordButton.ForeColor = Color.FromArgb(51, 65, 85);
+        addWordButton.Location = new Point(502, 98);
         addWordButton.Name = "addWordButton";
-        addWordButton.Size = new Size(104, 36);
+        addWordButton.Size = new Size(106, 40);
         addWordButton.TabIndex = 4;
         addWordButton.Text = "+ Thêm từ";
-        addWordButton.UseVisualStyleBackColor = false;
         // 
         // importButton
         // 
         importButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         importButton.BackColor = Color.White;
-        importButton.Cursor = Cursors.Hand;
-        importButton.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-        importButton.FlatStyle = FlatStyle.Flat;
         importButton.Font = new Font("Segoe UI", 9.5F);
         importButton.ForeColor = Color.FromArgb(51, 65, 85);
-        importButton.Location = new Point(346, 16);
+        importButton.Location = new Point(362, 98);
         importButton.Name = "importButton";
-        importButton.Size = new Size(118, 36);
+        importButton.Size = new Size(128, 40);
         importButton.TabIndex = 3;
         importButton.Text = "Nhập nhiều từ";
-        importButton.UseVisualStyleBackColor = false;
         // 
         // folderInfoLabel
         // 
         folderInfoLabel.AutoSize = true;
         folderInfoLabel.Font = new Font("Segoe UI", 9.5F);
         folderInfoLabel.ForeColor = Color.FromArgb(100, 116, 139);
-        folderInfoLabel.Location = new Point(22, 52);
+        folderInfoLabel.Location = new Point(30, 60);
         folderInfoLabel.Name = "folderInfoLabel";
         folderInfoLabel.Size = new Size(218, 17);
         folderInfoLabel.TabIndex = 2;
@@ -347,53 +355,43 @@ partial class FolderScreen
         // 
         // folderTitleLabel
         // 
-        folderTitleLabel.AutoSize = true;
-        folderTitleLabel.Dock = DockStyle.Left;
-        folderTitleLabel.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+        folderTitleLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        folderTitleLabel.AutoEllipsis = true;
+        folderTitleLabel.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
         folderTitleLabel.ForeColor = Color.FromArgb(15, 23, 42);
-        folderTitleLabel.Location = new Point(20, 20);
+        folderTitleLabel.Location = new Point(27, 22);
         folderTitleLabel.Name = "folderTitleLabel";
-        folderTitleLabel.Size = new Size(156, 32);
+        folderTitleLabel.Size = new Size(400, 36);
+        folderTitleLabel.UseMnemonic = false;
         folderTitleLabel.TabIndex = 0;
         folderTitleLabel.Text = "Tên thư mục";
         // 
-        // bottomPanel
-        // 
-        bottomPanel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        bottomPanel.BackColor = Color.FromArgb(247, 249, 250);
-        bottomPanel.Controls.Add(countLabel);
-        bottomPanel.Controls.Add(studyFolderButton);
-        bottomPanel.Location = new Point(20, 568);
-        bottomPanel.Name = "bottomPanel";
-        bottomPanel.Size = new Size(596, 52);
-        bottomPanel.TabIndex = 1;
-        // 
         // countLabel
         // 
-        countLabel.AutoSize = true;
+        countLabel.Dock = DockStyle.Right;
         countLabel.Font = new Font("Segoe UI", 9.5F);
         countLabel.ForeColor = Color.FromArgb(100, 116, 139);
-        countLabel.Location = new Point(4, 16);
+        countLabel.Location = new Point(234, 0);
+        countLabel.Padding = new Padding(8, 0, 0, 0);
+        countLabel.TextAlign = ContentAlignment.MiddleRight;
         countLabel.Name = "countLabel";
-        countLabel.Size = new Size(81, 17);
+        countLabel.Size = new Size(96, 32);
         countLabel.TabIndex = 0;
-        countLabel.Text = "Hiện 0 / 0 từ";
+        countLabel.Text = "8 / 24 từ";
+        countLabel.Visible = false;
         // 
         // studyFolderButton
         // 
         studyFolderButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         studyFolderButton.BackColor = Color.FromArgb(15, 118, 110);
-        studyFolderButton.Cursor = Cursors.Hand;
-        studyFolderButton.FlatAppearance.BorderSize = 0;
-        studyFolderButton.FlatStyle = FlatStyle.Flat;
+        studyFolderButton.BorderVisible = false;
         studyFolderButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         studyFolderButton.ForeColor = Color.White;
-        studyFolderButton.Location = new Point(432, 4);
+        studyFolderButton.Location = new Point(440, 28);
         studyFolderButton.Name = "studyFolderButton";
-        studyFolderButton.Size = new Size(164, 42);
+        studyFolderButton.Size = new Size(168, 42);
         studyFolderButton.TabIndex = 1;
         studyFolderButton.Text = "Học thư mục này";
-        studyFolderButton.UseVisualStyleBackColor = false;
         // 
         // FolderScreen
         // 
@@ -407,11 +405,11 @@ partial class FolderScreen
         leftPanel.ResumeLayout(false);
         leftPanel.PerformLayout();
         rightPanel.ResumeLayout(false);
+        rightPanel.PerformLayout();
+        searchPanel.ResumeLayout(false);
+        searchPanel.PerformLayout();
         cardPanel.ResumeLayout(false);
-        cardPanel.PerformLayout();
         ((System.ComponentModel.ISupportInitialize)wordGrid).EndInit();
-        bottomPanel.ResumeLayout(false);
-        bottomPanel.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -419,22 +417,22 @@ partial class FolderScreen
 
     private Panel leftPanel;
     private Panel rightPanel;
-    private Panel cardPanel;
-    private Panel bottomPanel;
+    private CardPanel cardPanel;
+    private InputPanel searchPanel;
+    private Label emptyLabel;
     private Label labelFolder;
     private ListBox folderListBox;
-    private Button newFolderButton;
+    private StudyButton newFolderButton;
     private Button renameFolderButton;
     private Button deleteFolderButton;
-    private Label noteLabel;
     private Label folderTitleLabel;
     private Label folderInfoLabel;
-    private Button addWordButton;
-    private Button importButton;
+    private StudyButton addWordButton;
+    private StudyButton importButton;
     private TextBox searchTextBox;
     private DataGridView wordGrid;
     private Label countLabel;
-    private Button studyFolderButton;
+    private StudyButton studyFolderButton;
     private DataGridViewTextBoxColumn colWord;
     private DataGridViewTextBoxColumn colMean;
     private DataGridViewTextBoxColumn colPronunciation;
@@ -442,4 +440,3 @@ partial class FolderScreen
     private DataGridViewButtonColumn editColumn;
     private DataGridViewButtonColumn deleteColumn;
 }
-

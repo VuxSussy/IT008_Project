@@ -34,14 +34,14 @@ partial class CourseScreen
         // 
         // panel1
         // 
-        panel1.BackColor = Color.White;
+        panel1.BackColor = Color.FromArgb(247, 249, 250);
         panel1.Controls.Add(lessonPanel);
         panel1.Controls.Add(headerPanel);
         panel1.Controls.Add(eventPanel);
         panel1.Dock = DockStyle.Fill;
         panel1.Location = new Point(260, 0);
         panel1.Name = "panel1";
-        panel1.Padding = new Padding(28, 20, 28, 20);
+        panel1.Padding = new Padding(32, 22, 24, 16);
         panel1.Size = new Size(780, 800);
         panel1.TabIndex = 0;
         // 
@@ -64,7 +64,7 @@ partial class CourseScreen
         headerPanel.Dock = DockStyle.Top;
         headerPanel.Location = new Point(28, 20);
         headerPanel.Name = "headerPanel";
-        headerPanel.Size = new Size(724, 72);
+        headerPanel.Size = new Size(724, 68);
         headerPanel.TabIndex = 1;
         // 
         // courseInfoLabel
@@ -72,7 +72,7 @@ partial class CourseScreen
         courseInfoLabel.AutoSize = true;
         courseInfoLabel.Font = new Font("Segoe UI", 9.5F);
         courseInfoLabel.ForeColor = Color.FromArgb(93, 105, 125);
-        courseInfoLabel.Location = new Point(0, 42);
+        courseInfoLabel.Location = new Point(-2, 38);
         courseInfoLabel.Name = "courseInfoLabel";
         courseInfoLabel.Size = new Size(0, 17);
         courseInfoLabel.TabIndex = 1;
@@ -80,9 +80,9 @@ partial class CourseScreen
         // courseTitleLabel
         // 
         courseTitleLabel.AutoSize = true;
-        courseTitleLabel.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+        courseTitleLabel.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
         courseTitleLabel.ForeColor = Color.FromArgb(15, 23, 42);
-        courseTitleLabel.Location = new Point(0, 4);
+        courseTitleLabel.Location = new Point(-5, 0);
         courseTitleLabel.Name = "courseTitleLabel";
         courseTitleLabel.Size = new Size(0, 32);
         courseTitleLabel.TabIndex = 0;
@@ -105,13 +105,13 @@ partial class CourseScreen
         panel2.Dock = DockStyle.Left;
         panel2.Location = new Point(0, 0);
         panel2.Name = "panel2";
-        panel2.Padding = new Padding(16);
+        panel2.Padding = new Padding(16, 32, 16, 16);
         panel2.Size = new Size(260, 800);
         panel2.TabIndex = 4;
         // 
         // courseListBox
         // 
-        courseListBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        courseListBox.Dock = DockStyle.Fill;
         courseListBox.BackColor = Color.FromArgb(247, 249, 250);
         courseListBox.BorderStyle = BorderStyle.None;
         courseListBox.DrawMode = DrawMode.OwnerDrawFixed;
@@ -119,9 +119,9 @@ partial class CourseScreen
         courseListBox.FormattingEnabled = true;
         courseListBox.IntegralHeight = false;
         courseListBox.ItemHeight = 68;
-        courseListBox.Location = new Point(12, 46);
+        courseListBox.Location = new Point(16, 46);
         courseListBox.Name = "courseListBox";
-        courseListBox.Size = new Size(236, 660);
+        courseListBox.Size = new Size(228, 682);
         courseListBox.TabIndex = 3;
         // 
         // noteLabel
@@ -138,6 +138,8 @@ partial class CourseScreen
         // labelFolder
         // 
         labelFolder.AutoSize = true;
+        labelFolder.Dock = DockStyle.Top;
+        labelFolder.Padding = new Padding(0, 2, 0, 9);
         labelFolder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         labelFolder.ForeColor = Color.FromArgb(100, 116, 139);
         labelFolder.Location = new Point(16, 18);

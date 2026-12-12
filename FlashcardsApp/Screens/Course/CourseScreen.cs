@@ -34,8 +34,8 @@ public partial class CourseScreen : UserControl
 
     private void UpdateCourseListItemHeight()
     {
-        using var titleFont = new Font("Segoe UI", 10F, FontStyle.Bold);
-        using var subFont = new Font("Segoe UI", 9F);
+        using var titleFont = StudyTheme.CreateFont(10F, FontStyle.Bold);
+        using var subFont = StudyTheme.CreateFont(9F);
         int titleHeight = TextRenderer.MeasureText("Ag", titleFont).Height;
         int subHeight = TextRenderer.MeasureText("Ag", subFont).Height;
         courseListBox.ItemHeight = titleHeight + subHeight + S(26);
@@ -102,7 +102,7 @@ public partial class CourseScreen : UserControl
 
         courseTitleLabel.Text = course?.Title ?? "";
         int totalWords = lessons.Sum(l => l.WordCount);
-        courseInfoLabel.Text = $"{lessons.Count} bài · {totalWords} từ · nhớ 80% số từ của bài trước thì mở bài sau";
+        courseInfoLabel.Text = $"{lessons.Count} bài · {totalWords} từ";
 
         lessonPanel.SuspendLayout();
         ClearLessonPanel();
@@ -170,8 +170,8 @@ public partial class CourseScreen : UserControl
         int totalCount = lessons?.Count ?? 0;
         int doneCount = lessons?.Count(l => l.IsDone) ?? 0;
 
-        using var titleFont = new Font("Segoe UI", 10F, FontStyle.Bold);
-        using var subFont = new Font("Segoe UI", 9F);
+        using var titleFont = StudyTheme.CreateFont(10F, FontStyle.Bold);
+        using var subFont = StudyTheme.CreateFont(9F);
         int titleHeight = TextRenderer.MeasureText(e.Graphics, "Ag", titleFont).Height;
         int subHeight = TextRenderer.MeasureText(e.Graphics, "Ag", subFont).Height;
         int padX = S(12);
@@ -183,7 +183,7 @@ public partial class CourseScreen : UserControl
         TextRenderer.DrawText(e.Graphics, course.Title, titleFont, titleRect, titleColor,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
-        Color subColor = isSelected ? StudyTheme.Teal : StudyTheme.Muted;
+        Color subColor = isSelected ? StudyTheme.AccentText : StudyTheme.Muted;
         var subRect = new Rectangle(cardBounds.Left + padX, titleRect.Bottom + gap, cardBounds.Width - padX * 2, subHeight);
         TextRenderer.DrawText(e.Graphics, $"{doneCount}/{totalCount} bài", subFont, subRect, subColor,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
@@ -200,7 +200,7 @@ public partial class CourseScreen : UserControl
 
         var card = new CardPanel
         {
-            BackColor = isLocked ? StudyTheme.Canvas : Color.White,
+            BackColor = isLocked ? StudyTheme.Canvas : StudyTheme.Surface,
             Margin = new Padding(0, 0, 0, S(14)),
             Size = new Size(cardWidth, cardHeight)
         };
@@ -292,7 +292,7 @@ public partial class CourseScreen : UserControl
             var actionButton = new StudyButton
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = isDone ? Color.White : StudyTheme.Teal,
+                BackColor = isDone ? StudyTheme.Surface : StudyTheme.Teal,
                 BorderVisible = isDone,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = isDone ? StudyTheme.Ink : Color.White,
@@ -320,7 +320,7 @@ public partial class CourseScreen : UserControl
 
         if (isDone)
         {
-            using var font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            using var font = StudyTheme.CreateFont(13F, FontStyle.Bold);
             TextRenderer.DrawText(g, "✓", font, bounds, Color.White,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
@@ -330,7 +330,7 @@ public partial class CourseScreen : UserControl
         }
         else
         {
-            using var font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            using var font = StudyTheme.CreateFont(11F, FontStyle.Bold);
             TextRenderer.DrawText(g, order.ToString(), font, bounds, StudyTheme.DarkTeal,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
@@ -377,7 +377,8 @@ public partial class CourseScreen : UserControl
     private int GetLessonCardWidth()
     {
         int scrollbarReserve = lessonPanel.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0;
-        return Math.Max(S(420), lessonPanel.ClientSize.Width - scrollbarReserve - S(8));
+        // Rộng quá thì nút Học nằm xa tên bài, khó nhìn cùng một hàng
+        return Math.Clamp(lessonPanel.ClientSize.Width - scrollbarReserve - S(8), S(420), S(860));
     }
 
     private void ResizeLessonCards()
@@ -389,6 +390,13 @@ public partial class CourseScreen : UserControl
             {
                 card.Width = cardWidth;
             }
+        }
+
+        // Khung nhớ bề ngang cũ của thẻ nên vẫn hiện thanh cuộn ngang; tắt bật lại để nó tính lại
+        if (lessonPanel.HorizontalScroll.Visible)
+        {
+            lessonPanel.AutoScroll = false;
+            lessonPanel.AutoScroll = true;
         }
     }
 

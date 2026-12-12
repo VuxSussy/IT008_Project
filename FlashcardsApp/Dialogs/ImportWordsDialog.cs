@@ -12,6 +12,7 @@ public partial class ImportWordsDialog : Form
     public ImportWordsDialog(int folderId)
     {
         InitializeComponent();
+        StudyTheme.Observe(this);
         this.folderId = folderId;
 
         inputTextBox.TextChanged += inputTextBox_TextChanged;
@@ -149,7 +150,7 @@ public partial class ImportWordsDialog : Form
 
         var item = previewLines[e.Index];
 
-        using var bgBrush = new SolidBrush(Color.White);
+        using var bgBrush = new SolidBrush(StudyTheme.Surface);
         e.Graphics.FillRectangle(bgBrush, e.Bounds);
 
         using var dividerPen = new Pen(StudyTheme.Divider);
@@ -161,12 +162,12 @@ public partial class ImportWordsDialog : Form
 
         if (item.IsValid)
         {
-            using var badgeFont = new Font("Segoe UI", 9F, FontStyle.Bold);
-            TextRenderer.DrawText(e.Graphics, "Hợp lệ", badgeFont, badgeRect, StudyTheme.Teal,
+            using var badgeFont = StudyTheme.CreateFont(9F, FontStyle.Bold);
+            TextRenderer.DrawText(e.Graphics, "Hợp lệ", badgeFont, badgeRect, StudyTheme.AccentText,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
-            using var wordFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            using var meanFont = new Font("Segoe UI", 9.5F);
+            using var wordFont = StudyTheme.CreateFont(9.5F, FontStyle.Bold);
+            using var meanFont = StudyTheme.CreateFont(9.5F);
             int maxWordWidth = Math.Max(S(60), (e.Bounds.Width - badgeWidth - S(24)) / 2);
             int measuredWordWidth = TextRenderer.MeasureText(e.Graphics, item.Word, wordFont, new Size(maxWordWidth, e.Bounds.Height), TextFormatFlags.NoPadding).Width;
             int wordWidth = Math.Min(maxWordWidth, measuredWordWidth + S(8));
@@ -184,11 +185,11 @@ public partial class ImportWordsDialog : Form
         }
         else
         {
-            using var badgeFont = new Font("Segoe UI", 9F, FontStyle.Bold);
+            using var badgeFont = StudyTheme.CreateFont(9F, FontStyle.Bold);
             TextRenderer.DrawText(e.Graphics, "Lỗi", badgeFont, badgeRect, StudyTheme.Error,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
-            using var errFont = new Font("Segoe UI", 9.5F);
+            using var errFont = StudyTheme.CreateFont(9.5F);
             int msgX = leftX + badgeWidth + S(4);
             int msgWidth = Math.Max(S(60), e.Bounds.Right - msgX - S(6));
             var msgRect = new Rectangle(msgX, e.Bounds.Top, msgWidth, e.Bounds.Height);
