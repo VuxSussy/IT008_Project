@@ -24,7 +24,6 @@ public static class ActivityStore
 
         conn.Open();
         cmd.ExecuteNonQuery();
-
     }
 
 

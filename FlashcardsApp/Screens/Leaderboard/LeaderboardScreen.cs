@@ -139,15 +139,15 @@ public partial class LeaderboardScreen : UserControl
             if (i < 10 || Session.CurrentUser!.IsAdmin)
             {
                 rankGrid.Rows.Add(rows[i].Rank, rows[i].Username, rows[i].Score, rows[i].Detail);
-            }
-            if (rows[i].Rank > 0 && rows[i].Rank < 4)
-            {
-                rankGrid.Rows[i].DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0); ;
+                if (rows[i].Rank > 0 && rows[i].Rank < 4)
+                {
+                    rankGrid.Rows[i].DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0); ;
+                }
             }
 
             if (rows[i].IsMe)
             {
-                if(rows[i].Rank <= 10)
+                if(i < 10)
                     rankGrid.Rows[i].DefaultCellStyle.BackColor = StudyTheme.SoftTeal;
                 else
                     ShowUserRank(rows[i].Rank);
