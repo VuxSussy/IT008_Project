@@ -12,6 +12,19 @@ public static class ActivityStore
     {
         // TODO (#12): IF NOT EXISTS (SELECT 1 FROM StudyDays WHERE UserId = @userId AND Day = CAST(GETDATE() AS DATE))
         //     INSERT INTO StudyDays (UserId, Day) VALUES (@userId, CAST(GETDATE() AS DATE))
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            IF NOT EXISTS ( SELECT 1 FROM StudyDays
+                            WHERE UserId = @userId
+                              AND Day = CAST(GETDATE() AS DATE))
+                    INSERT INTO StudyDays (UserId, Day)
+                           VALUES (@userId, CAST(GETDATE() AS DATE)
+            """, conn);
+        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
+
+        conn.Open();
+        cmd.ExecuteNonQuery();
+
     }
 
 
@@ -26,7 +39,7 @@ public static class ActivityStore
             WHERE UserId = @userId
             ORDER BY Day DESC
             """, conn);
-        cmd.Parameters.AddWithValue("userId", ID);
+        cmd.Parameters.AddWithValue("@userId", ID);
 
         conn.Open();
         using var reader = cmd.ExecuteReader();
