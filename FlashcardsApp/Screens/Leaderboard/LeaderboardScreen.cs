@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Windows.Forms.AxHost;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -105,26 +106,34 @@ public partial class LeaderboardScreen : UserControl
         formatButton(weekButton);
         formatButton(rushButton);
         formatButton(streakButton);
-        switch (tab)
+        try
         {
-            case TodayTab:
-                rows = ChallengeStore.GetRanking(DateTime.Today);
-                formatButton_activate(todayButton);
-                break;
-            case WeekTab:
-                rows = ChallengeStore.GetWeekRanking();
-                formatButton_activate(weekButton);
-                break;
-            case RushTab:
-                rows = RushStore.GetRanking();
-                formatButton_activate(rushButton);
-                break;
-            default:
-                rows = ActivityStore.GetStreakRanking();
-                formatButton_activate(streakButton);
-                break;
+            switch (tab)
+            {
+                case TodayTab:
+                    rows = ChallengeStore.GetRanking(DateTime.Today);
+                    formatButton_activate(todayButton);
+                    break;
+                case WeekTab:
+                    rows = ChallengeStore.GetWeekRanking();
+                    formatButton_activate(weekButton);
+                    break;
+                case RushTab:
+                    rows = RushStore.GetRanking();
+                    formatButton_activate(rushButton);
+                    break;
+                default:
+                    rows = ActivityStore.GetStreakRanking();
+                    formatButton_activate(streakButton);
+                    break;
+            }
         }
-
+        catch (SqlException ex)
+        {
+            MessageBox.Show(this, "Lỗi khi đọc dữ liệu\n\n" + ex.Message,
+                "Bảng xếp hạng", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
         // TODO (#45):
         //   - tô nút tab đang chọn (Selected = true như nút menu)
         //   - đổ 10 dòng đầu của rows vào rankGrid: Hạng, Tên, Điểm, Chi tiết. Hạng 1 đến 3 chữ đậm.
