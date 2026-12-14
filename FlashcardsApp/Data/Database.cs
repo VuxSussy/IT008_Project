@@ -20,20 +20,46 @@ public static class Database
     // Gọi một lần trong Program.cs, trước khi mở hộp đăng nhập
     public static void EnsureCreated()
     {
+        bool isNew;
         using (var master = new SqlConnection(MasterConnectionString))
         {
             master.Open();
             using var check = new SqlCommand("SELECT DB_ID('Flashcards')", master);
-            if (check.ExecuteScalar() is not DBNull) return; // đã có thì thôi
-            using var create = new SqlCommand("CREATE DATABASE Flashcards", master);
-            create.ExecuteNonQuery();
+            isNew = check.ExecuteScalar() is DBNull;
+            if (isNew)
+            {
+                using var create = new SqlCommand("CREATE DATABASE Flashcards", master);
+                create.ExecuteNonQuery();
+            }
         }
 
         using var conn = new SqlConnection(ConnectionString);
         conn.Open();
-        using var cmd = new SqlCommand(CreateTablesSql + SampleDataSql, conn);
-        cmd.ExecuteNonQuery();
+        using var transaction = conn.BeginTransaction();
+        if (isNew)
+        {
+            using var createTables = new SqlCommand(CreateTablesSql + SampleDataSql, conn, transaction);
+            createTables.ExecuteNonQuery();
+        }
+        using var migrate = new SqlCommand(ChallengeAnswersSql, conn, transaction);
+        migrate.ExecuteNonQuery();
+        transaction.Commit();
     }
+
+    // Bổ sung chi tiết thử thách cho cả cơ sở dữ liệu đã cài, không đổi điểm cũ.
+    const string ChallengeAnswersSql = """
+        IF OBJECT_ID('dbo.ChallengeAnswers', 'U') IS NULL
+            CREATE TABLE dbo.ChallengeAnswers (
+                UserId    INT NOT NULL,
+                Day       DATE NOT NULL,
+                Position  INT NOT NULL,
+                CardId    INT NOT NULL,
+                Word      NVARCHAR(100) NOT NULL,
+                IsCorrect BIT NULL,
+                PRIMARY KEY (UserId, Day, Position),
+                FOREIGN KEY (UserId, Day) REFERENCES dbo.ChallengeResults(UserId, Day) ON DELETE CASCADE
+            );
+        """;
 
     const string CreateTablesSql = """
         CREATE TABLE Users (

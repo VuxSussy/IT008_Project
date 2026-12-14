@@ -1,51 +1,188 @@
+using System.Diagnostics;
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
-// Màn Thử thách hằng ngày. Màn trống từ #35, phần bên trong làm ở #15. Xem docs/04-gui.md.
-// Ba phần chung một chỗ, chỉ hiện một phần: startPanel (trước khi làm), phần làm bài, donePanel (làm xong).
 public partial class ChallengeScreen : UserControl
 {
-    // TODO (#15): thêm biến cho lượt làm: cards (10 từ), index (từ đang hỏi), score (số từ đúng),
-    // seconds (thời gian đã làm, timeLabel đếm lên)
+    private readonly Stopwatch elapsed = new();
+    private List<Flashcard> cards = [];
+    private readonly List<bool> outcomes = [];
+    private DateTime attemptDay;
+    private int score;
 
     public ChallengeScreen()
     {
         InitializeComponent();
     }
 
-    // Gọi khi mở màn: hôm nay đã làm thì mở thẳng donePanel, chưa làm thì hiện startPanel.
-    private void ShowToday()
+    private void ChallengeScreen_Load(object? sender, EventArgs e)
     {
-        // TODO (#15): ChallengeStore.GetMyResult(DateTime.Today) khác null thì ShowDone(); không thì hiện startPanel.
-        // GetTodayCards() rỗng thì báo "Hôm nay chưa có thử thách".
+        if (!DesignMode) LoadToday();
     }
 
-    // Nút Bắt đầu
-    private void StartChallenge()
+    private void LoadToday()
     {
-        // TODO (#15): cards = ChallengeStore.GetTodayCards(); ChallengeStore.Begin(cards.Count);
-        // index = 0, score = 0, seconds = 0, bật Timer, hiện từ đầu tiên vào meaningLabel
+        try
+        {
+            attemptDay = DateTime.Today;
+            var result = ChallengeStore.GetMyResult(attemptDay);
+            if (result != null)
+            {
+                ShowDone(result);
+                return;
+            }
+
+            cards = ChallengeStore.GetCards(attemptDay);
+            dateLabel.Text = attemptDay.ToString("dd/MM/yyyy");
+            rulesLabel.Text = cards.Count >= 5
+                ? $"{cards.Count} từ chung cho cả lớp. Mỗi người chỉ có một lượt. Bằng điểm thì người nhanh hơn xếp trên."
+                : "Hôm nay chưa có thử thách. Bộ từ cần có ít nhất 5 từ.";
+            startButton.Enabled = cards.Count >= 5;
+        }
+        catch (SqlException)
+        {
+            startButton.Enabled = false;
+            rulesLabel.Text = "Chưa tải được thử thách. Hãy mở lại màn hình để thử lại.";
+        }
     }
 
-    // Nút Kiểm tra và phím Enter. Không có nút gợi ý.
-    private void CheckCurrent()
+    private void StartChallenge(object? sender, EventArgs e)
     {
-        // TODO (#15):
-        //   - đúng: score + 1   (chấm bằng TypeAnswerScreen.CheckAnswer(typed, cards[index].Word))
-        //   - sai: StudyStore.SaveResult(cards[index].Id, 1, typed) để từ vào sổ lỗi
-        //   - ChallengeStore.UpdateScore(score, seconds); sang từ tiếp; hết 10 từ thì ShowDone()
+        try
+        {
+            // Đọc lại để không bắt đầu bằng bộ từ cũ khi lịch vừa đổi hoặc đã qua ngày.
+            attemptDay = DateTime.Today;
+            cards = ChallengeStore.GetCards(attemptDay);
+            if (cards.Count < 5 || !ChallengeStore.Begin(attemptDay, cards))
+            {
+                LoadToday();
+                return;
+            }
+            progressBar.Maximum = cards.Count;
+            elapsed.Restart();
+            ShowPanel(playPanel);
+            ShowCard();
+            challengeTimer.Start();
+        }
+        catch (SqlException)
+        {
+            rulesLabel.Text = "Chưa bắt đầu được thử thách. Hãy thử lại.";
+        }
     }
 
-    // donePanel: điểm, thời gian, hạng, 10 từ đánh dấu đúng sai, nút Xem bảng xếp hạng
-    private void ShowDone()
+    private void ShowCard()
     {
-        // TODO (#15): hạng lấy từ ChallengeStore.GetRanking(DateTime.Today), dòng có IsMe
+        int index = outcomes.Count;
+        var card = cards[index];
+        progressBar.Value = index;
+        progressLabel.Text = $"Từ {index + 1}/{cards.Count} · Đúng {score} · Sai {index - score}";
+        markersLabel.Text = string.Join("   ", Enumerable.Range(0, cards.Count)
+            .Select(i => i < index ? (outcomes[i] ? "✓" : "✗") : i == index ? "●" : "○"));
+        meaningLabel.Text = card.Meaning;
+        exampleLabel.Text = card.ExampleTranslation;
+        feedbackLabel.Text = "";
+        answerTextBox.Clear();
+        answerTextBox.Focus();
     }
 
-    // Nút Xem bảng xếp hạng
-    private void OpenLeaderboard()
+    private void CheckCurrent(object? sender, EventArgs e)
     {
-        var leaderboard = new LeaderboardScreen();
-        (FindForm() as MainWindow)?.ShowScreen(leaderboard);
-        leaderboard.ShowTab(LeaderboardScreen.TodayTab);
+        int index = outcomes.Count;
+        if (!elapsed.IsRunning || index >= cards.Count) return;
+        string typed = answerTextBox.Text.Trim();
+        if (typed.Length == 0)
+        {
+            feedbackLabel.Text = "Hãy nhập đáp án trước khi kiểm tra.";
+            answerTextBox.Focus();
+            return;
+        }
+
+        bool correct = TypeAnswerScreen.CheckAnswer(typed, cards[index].Word);
+        int nextScore = score + (correct ? 1 : 0);
+        int seconds = (int)elapsed.Elapsed.TotalSeconds;
+        try
+        {
+            if (!ChallengeStore.RecordAnswer(attemptDay, index, nextScore, seconds, correct, typed))
+            {
+                challengeTimer.Stop();
+                elapsed.Stop();
+                if (ChallengeStore.GetMyResult(attemptDay) is { } existing) ShowDone(existing);
+                return;
+            }
+        }
+        catch (SqlException)
+        {
+            feedbackLabel.Text = "Chưa lưu được đáp án. Hãy thử lại.";
+            return;
+        }
+
+        outcomes.Add(correct);
+        score = nextScore;
+        if (outcomes.Count == cards.Count)
+        {
+            challengeTimer.Stop();
+            elapsed.Stop();
+            ShowDone(new ChallengeResult { Date = attemptDay, Score = score, Total = cards.Count, Seconds = seconds });
+        }
+        else
+        {
+            ShowCard();
+        }
+    }
+
+    private void ShowDone(ChallengeResult result)
+    {
+        ShowPanel(donePanel);
+        resultLabel.Text = $"{result.Score}/{result.Total}";
+        summaryLabel.Text = $"Thời gian {ChallengeStore.FormatTime(result.Seconds)}";
+        try
+        {
+            var me = ChallengeStore.GetRanking(result.Date).FirstOrDefault(row => row.IsMe);
+            if (me != null) summaryLabel.Text += $" · Hạng {me.Rank}";
+            else if (Session.CurrentUser?.IsAdmin == true) summaryLabel.Text += " · Admin không xếp hạng";
+
+            answerList.Items.Clear();
+            var answers = ChallengeStore.GetAnswers(result.Date);
+            foreach (var (word, correct) in answers)
+                answerList.Items.Add(new ListViewItem([word, correct switch
+                {
+                    true => "✓ Đúng", false => "✗ Sai", null => "Chưa trả lời"
+                }]));
+
+            resultDetailLabel.Text = answers.Count == 0
+                ? "Lượt cũ không có chi tiết từng từ."
+                : answers.Any(answer => answer.Correct == false)
+                    ? "Từ sai đã vào Sổ lỗi. Mỗi ngày chỉ có một lượt."
+                    : "Mỗi ngày chỉ có một lượt.";
+        }
+        catch (SqlException)
+        {
+            resultDetailLabel.Text = "Điểm đã lưu. Chưa tải được hạng hoặc chi tiết; hãy mở lại để thử.";
+        }
+    }
+
+    private void ShowPanel(Panel panel)
+    {
+        startPanel.Visible = panel == startPanel;
+        playPanel.Visible = panel == playPanel;
+        donePanel.Visible = panel == donePanel;
+    }
+
+    private void AnswerTextBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter) return;
+        e.SuppressKeyPress = true;
+        CheckCurrent(sender, e);
+    }
+
+    private void ChallengeTimer_Tick(object? sender, EventArgs e)
+    {
+        timeLabel.Text = ChallengeStore.FormatTime((int)elapsed.Elapsed.TotalSeconds);
+    }
+
+    private void OpenLeaderboard(object? sender, EventArgs e)
+    {
+        (FindForm() as MainWindow)?.ShowScreen(new LeaderboardScreen());
     }
 }

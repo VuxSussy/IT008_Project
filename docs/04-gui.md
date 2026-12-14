@@ -256,7 +256,13 @@ Mượn bố cục màn Gõ đáp án nhưng bỏ nút gợi ý và khung so t�
 
 Mỗi lần chấm thì gọi `ChallengeStore.UpdateScore(score, seconds)`, nên thoát giữa chừng vẫn giữ điểm lúc thoát.
 
-**Xong khi:** lan và minh nhận cùng 10 từ, cùng thứ tự; làm xong mở lại thì thấy ngay `donePanel`; thoát giữa chừng giữ điểm lúc thoát; admin làm được nhưng không có trong bảng xếp hạng.
+**Kiểm thử #15 trên Windows (SQL Server Express, dùng DB thử nghiệm):**
+
+1. Trên ngày chưa có lượt của hai tài khoản thử, mở Tổng quan → Làm ngay bằng lan và minh. Đối chiếu thứ tự các từ khi dùng cùng bộ từ. Nếu seed đã tạo lượt hôm nay thì dùng hai tài khoản User thử mới.
+2. Thử Enter khi ô trống (không mất câu), gõ đúng có chữ hoa, rồi gõ sai. Sau đó mở Sổ lỗi và Tổng quan: từ sai xuất hiện và chuỗi ngày được ghi.
+3. Rời màn hình giữa chừng và quay lại (thử thêm sau khi đóng app): điểm/thời gian câu cuối đã chấm không đổi; danh sách có đúng/sai/chưa trả lời và không có nút làm lại.
+4. Dùng admin thử cùng bộ từ: vẫn xem được điểm, không xuất hiện ở bảng Hôm nay hoặc 7 ngày. Với hai User cùng điểm, lượt tốn ít giây đứng trước. Tab 7 ngày không cộng lượt cũ hơn 6 ngày.
+5. Trên DB thử đã có lịch, xác nhận bộ từ lấy đúng thư mục Admin chỉ định; thư mục được chọn có dưới 5 từ thì không thể bắt đầu. Kiểm tra ba panel ở kích thước cửa sổ nhỏ nhất và mức DPI 150%.
 
 ## 10. Đua từ · `RushScreen` (#41)
 

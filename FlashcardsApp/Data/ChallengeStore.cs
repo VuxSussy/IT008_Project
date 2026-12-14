@@ -1,60 +1,196 @@
+using System.Data;
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
-// Thử thách hằng ngày: 10 từ chung cho mọi người, mỗi người một lượt (bảng DailyChallenges, ChallengeResults).
 public static class ChallengeStore
 {
-    // 10 từ của hôm nay, mọi người nhận cùng từ, cùng thứ tự. Dưới 5 từ thì trả về danh sách rỗng.
-    // Ai gọi: ChallengeScreen, OverviewScreen (challengePanel).
-    public static List<Flashcard> GetTodayCards()
+    public static List<Flashcard> GetTodayCards() => GetCards(DateTime.Today);
+
+    internal static List<Flashcard> GetCards(DateTime date)
     {
-        var cards = new List<Flashcard>();
-
-        // TODO (#15):
-        //   1. Hôm nay có dòng trong DailyChallenges thì lấy từ của thư mục đó; không có thì lấy từ mọi bài
-        //      trong khóa học và thư mục theo mùa đang diễn ra
-        //   2. Xếp theo Id, xáo bằng new Random(số của ngày hôm nay, ví dụ 20261214), lấy 10 từ đầu
-
-        return cards;
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            DECLARE @folderId INT = (
+                SELECT d.FolderId FROM DailyChallenges d
+                JOIN Folders fo ON fo.Id = d.FolderId
+                JOIN Users u ON u.Id = fo.OwnerId AND u.Role = 'Admin'
+                WHERE d.Day = @day
+            );
+            SELECT f.Id, f.FolderId, f.Word, f.Meaning, f.Pronunciation, f.Example,
+                   f.ExampleTranslation, f.MemoryNote, 0, 0, N''
+            FROM Flashcards f JOIN Folders fo ON fo.Id = f.FolderId
+            WHERE fo.Id = @folderId
+               OR (@folderId IS NULL AND (fo.CourseId IS NOT NULL
+                   OR @day BETWEEN fo.StartDate AND fo.EndDate))
+            ORDER BY f.Id
+            """, conn);
+        cmd.Parameters.Add("@day", SqlDbType.Date).Value = date.Date;
+        return SelectCards(FlashcardStore.Read(cmd), date);
     }
 
-    // Kết quả của người đang đăng nhập trong ngày date; chưa làm thì null.
+    internal static List<Flashcard> SelectCards(IEnumerable<Flashcard> cards, DateTime date)
+    {
+        var ordered = cards.OrderBy(card => card.Id).ToArray();
+        if (ordered.Length < 5) return [];
+        var random = new Random(date.Year * 10000 + date.Month * 100 + date.Day);
+        random.Shuffle(ordered);
+        return ordered.Take(10).ToList();
+    }
+
     public static ChallengeResult? GetMyResult(DateTime date)
     {
-        // TODO (#15)
-        return null;
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = AttemptCommand(conn, date, """
+            SELECT Score, Total, Seconds FROM ChallengeResults WHERE UserId = @userId AND Day = @day
+            """);
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        return reader.Read() ? new ChallengeResult
+        {
+            Date = date.Date, Score = reader.GetInt32(0), Total = reader.GetInt32(1), Seconds = reader.GetInt32(2)
+        } : null;
     }
 
-    // Bấm Bắt đầu: tạo dòng điểm 0, để thoát giữa chừng thì vẫn tính là đã làm.
     public static void Begin(int total)
     {
-        // TODO (#15): INSERT INTO ChallengeResults (UserId, Day, Score, Total, Seconds) VALUES (@userId, @today, 0, @total, 0)
+        var date = DateTime.Today;
+        var cards = GetCards(date);
+        if (cards.Count == total && total >= 5) Begin(date, cards);
     }
 
-    // Sau mỗi từ: ghi điểm và thời gian hiện tại.
+    // Chỉ lượt đầu tiên tạo được kết quả; giữ cả từ chưa trả lời để xem lại sau.
+    internal static bool Begin(DateTime date, IReadOnlyList<Flashcard> cards)
+    {
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        using var cmd = AttemptCommand(conn, date, """
+            INSERT INTO ChallengeResults (UserId, Day, Score, Total, Seconds)
+            SELECT @userId, @day, 0, @total, 0
+            WHERE NOT EXISTS (SELECT 1 FROM ChallengeResults WITH (UPDLOCK, HOLDLOCK)
+                              WHERE UserId = @userId AND Day = @day);
+            """, transaction);
+        cmd.Parameters.AddWithValue("@total", cards.Count);
+        if (cmd.ExecuteNonQuery() == 0) return false;
+
+        using var insert = AttemptCommand(conn, date, """
+            INSERT INTO ChallengeAnswers (UserId, Day, Position, CardId, Word)
+            VALUES (@userId, @day, @position, @cardId, @word)
+            """, transaction);
+        var position = insert.Parameters.Add("@position", SqlDbType.Int);
+        var cardId = insert.Parameters.Add("@cardId", SqlDbType.Int);
+        var word = insert.Parameters.Add("@word", SqlDbType.NVarChar, 100);
+        for (int i = 0; i < cards.Count; i++)
+        {
+            position.Value = i;
+            cardId.Value = cards[i].Id;
+            word.Value = cards[i].Word;
+            insert.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        return true;
+    }
+
     public static void UpdateScore(int score, int seconds)
     {
-        // TODO (#15): UPDATE dòng của hôm nay, rồi gọi ActivityStore.MarkToday()
+        var date = DateTime.Today;
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        UpdateScore(conn, transaction, date, score, seconds);
+        transaction.Commit();
     }
 
-    // Bảng xếp hạng một ngày: chỉ tài khoản User; bằng điểm thì ai ít giây hơn đứng trên.
-    // Ai gọi: LeaderboardScreen (tab Hôm nay), ChallengeScreen (hạng), AdminChallengePanel.
-    public static List<RankRow> GetRanking(DateTime date)
+    private static void UpdateScore(SqlConnection conn, SqlTransaction transaction, DateTime date, int score, int seconds)
     {
-        var rows = new List<RankRow>();
-
-        // TODO (#15): ORDER BY Score DESC, Seconds ASC; Detail ghi thời gian dạng "1:52"
-
-        return rows;
+        using var cmd = AttemptCommand(conn, date, """
+            UPDATE ChallengeResults SET Score = @score, Seconds = @seconds
+            WHERE UserId = @userId AND Day = @day
+            """, transaction);
+        cmd.Parameters.AddWithValue("@score", score);
+        cmd.Parameters.AddWithValue("@seconds", seconds);
+        if (cmd.ExecuteNonQuery() == 1) ActivityStore.MarkToday(conn, transaction, date);
     }
 
-    // Tổng điểm thử thách 7 ngày gần nhất. Ai gọi: LeaderboardScreen (tab 7 ngày).
+    internal static bool RecordAnswer(DateTime date, int position, int score, int seconds, bool correct, string typed)
+    {
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        using var cmd = AttemptCommand(conn, date, """
+            UPDATE ChallengeAnswers SET IsCorrect = @correct
+            OUTPUT inserted.CardId
+            WHERE UserId = @userId AND Day = @day AND Position = @position AND IsCorrect IS NULL
+            """, transaction);
+        cmd.Parameters.AddWithValue("@position", position);
+        cmd.Parameters.AddWithValue("@correct", correct);
+        if (cmd.ExecuteScalar() is not int cardId) return false;
+
+        if (!correct)
+            StudyStore.SaveResult(conn, transaction, cardId, 1, typed);
+
+        UpdateScore(conn, transaction, date, score, seconds);
+        transaction.Commit();
+        return true;
+    }
+
+    internal static List<(string Word, bool? Correct)> GetAnswers(DateTime date)
+    {
+        var answers = new List<(string, bool?)>();
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = AttemptCommand(conn, date, """
+            SELECT Word, IsCorrect FROM ChallengeAnswers
+            WHERE UserId = @userId AND Day = @day ORDER BY Position
+            """);
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+            answers.Add((reader.GetString(0), reader.IsDBNull(1) ? (bool?)null : reader.GetBoolean(1)));
+        return answers;
+    }
+
+    public static List<RankRow> GetRanking(DateTime date) => ReadRanking(date.Date, date.Date);
     public static List<RankRow> GetWeekRanking()
     {
+        var today = DateTime.Today;
+        return ReadRanking(today.AddDays(-6), today);
+    }
+
+    private static List<RankRow> ReadRanking(DateTime from, DateTime to)
+    {
         var rows = new List<RankRow>();
-
-        // TODO (#15)
-
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT u.Id, u.Username, SUM(r.Score), SUM(r.Seconds),
+                   CAST(RANK() OVER (ORDER BY SUM(r.Score) DESC, SUM(r.Seconds)) AS INT)
+            FROM ChallengeResults r JOIN Users u ON u.Id = r.UserId
+            WHERE u.Role = 'User' AND r.Day BETWEEN @from AND @to
+            GROUP BY u.Id, u.Username
+            ORDER BY SUM(r.Score) DESC, SUM(r.Seconds), u.Username
+            """, conn);
+        cmd.Parameters.Add("@from", SqlDbType.Date).Value = from;
+        cmd.Parameters.Add("@to", SqlDbType.Date).Value = to;
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        int? currentId = Session.CurrentUser?.Id;
+        while (reader.Read())
+            rows.Add(new RankRow
+            {
+                IsMe = reader.GetInt32(0) == currentId, Username = reader.GetString(1),
+                Score = reader.GetInt32(2), Detail = FormatTime(reader.GetInt32(3)), Rank = reader.GetInt32(4)
+            });
         return rows;
+    }
+
+    internal static string FormatTime(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
+    private static SqlCommand AttemptCommand(SqlConnection conn, DateTime date, string sql, SqlTransaction? transaction = null)
+    {
+        var cmd = new SqlCommand(sql, conn, transaction);
+        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
+        cmd.Parameters.Add("@day", SqlDbType.Date).Value = date.Date;
+        return cmd;
     }
 
     // ===== Admin soạn lịch (#42) =====
