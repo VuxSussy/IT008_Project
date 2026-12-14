@@ -14,7 +14,11 @@ partial class TypeAnswerScreen
 
     private void InitializeComponent()
     {
-        topPanel = new Panel();
+        topPanel = new TableLayoutPanel();
+        folderComboBox = new ComboBox();
+        progressLayout = new TableLayoutPanel();
+        finishButton = new StudyButton();
+        answerPanel = new InputPanel();
         sourceLabel = new Label();
         progressLabel = new Label();
         scoreLabel = new Label();
@@ -24,7 +28,6 @@ partial class TypeAnswerScreen
         promptLabel = new Label();
         meaningLabel = new Label();
         translationLabel = new Label();
-        answerCaptionLabel = new Label();
         answerTextBox = new TextBox();
         checkButton = new StudyButton();
         hintButton = new StudyButton();
@@ -33,90 +36,133 @@ partial class TypeAnswerScreen
         resultTitleLabel = new Label();
         resultDetailLabel = new Label();
         nextButton = new StudyButton();
-        rulesPanel = new CardPanel();
-        rulesTitleLabel = new Label();
-        rulesLabel = new Label();
         topPanel.SuspendLayout();
         contentLayout.SuspendLayout();
         practicePanel.SuspendLayout();
         resultPanel.SuspendLayout();
-        rulesPanel.SuspendLayout();
         SuspendLayout();
         //
         // topPanel
         //
         topPanel.BackColor = Color.White;
-        topPanel.Controls.Add(sourceLabel);
-        topPanel.Controls.Add(progressLabel);
-        topPanel.Controls.Add(scoreLabel);
-        topPanel.Controls.Add(progressBar);
+        topPanel.ColumnCount = 3;
+        topPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 194F));
+        topPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        topPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128F));
+        topPanel.Controls.Add(sourceLabel, 0, 0);
+        topPanel.Controls.Add(folderComboBox, 0, 1);
+        topPanel.Controls.Add(progressLayout, 1, 0);
+        topPanel.Controls.Add(finishButton, 2, 0);
+        topPanel.SetRowSpan(progressLayout, 2);
+        topPanel.SetRowSpan(finishButton, 2);
         topPanel.Dock = DockStyle.Top;
         topPanel.Location = new Point(0, 0);
         topPanel.Name = "topPanel";
-        topPanel.Padding = new Padding(28, 12, 28, 10);
-        topPanel.Size = new Size(1040, 82);
-        topPanel.TabIndex = 0;
+        topPanel.Padding = new Padding(24, 9, 24, 9);
+        topPanel.RowCount = 2;
+        topPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+        topPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        topPanel.Size = new Size(1040, 74);
+        topPanel.TabIndex = 1;
         //
         // sourceLabel
         //
-        sourceLabel.AutoEllipsis = true;
-        sourceLabel.Font = new Font("Segoe UI", 10F);
+        sourceLabel.Dock = DockStyle.Fill;
         sourceLabel.ForeColor = StudyTheme.Muted;
-        sourceLabel.Location = new Point(28, 10);
+        sourceLabel.Margin = new Padding(0);
         sourceLabel.Name = "sourceLabel";
-        sourceLabel.Size = new Size(340, 24);
         sourceLabel.TabIndex = 0;
-        sourceLabel.Text = "Đang luyện · Tất cả";
+        sourceLabel.Text = "Đang luyện";
         sourceLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // folderComboBox
+        //
+        folderComboBox.AccessibleName = "Thư mục để luyện";
+        folderComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        folderComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        folderComboBox.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        folderComboBox.Margin = new Padding(0, 0, 16, 0);
+        folderComboBox.Name = "folderComboBox";
+        folderComboBox.TabIndex = 1;
+        folderComboBox.SelectionChangeCommitted += folderComboBox_SelectionChangeCommitted;
+        //
+        // progressLayout
+        //
+        progressLayout.ColumnCount = 2;
+        progressLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+        progressLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+        progressLayout.Controls.Add(progressLabel, 0, 0);
+        progressLayout.Controls.Add(scoreLabel, 1, 0);
+        progressLayout.Controls.Add(progressBar, 0, 1);
+        progressLayout.SetColumnSpan(progressBar, 2);
+        progressLayout.Dock = DockStyle.Fill;
+        progressLayout.Margin = new Padding(0, 0, 4, 0);
+        progressLayout.Name = "progressLayout";
+        progressLayout.Padding = new Padding(0, 4, 0, 0);
+        progressLayout.RowCount = 2;
+        progressLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
+        progressLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        progressLayout.TabIndex = 2;
         //
         // progressLabel
         //
-        progressLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        progressLabel.Dock = DockStyle.Fill;
+        progressLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         progressLabel.ForeColor = StudyTheme.Ink;
-        progressLabel.Location = new Point(28, 34);
+        progressLabel.Margin = new Padding(0);
         progressLabel.Name = "progressLabel";
-        progressLabel.Size = new Size(260, 25);
-        progressLabel.TabIndex = 1;
+        progressLabel.TabIndex = 0;
         progressLabel.Text = "Từ 1/5";
+        progressLabel.TextAlign = ContentAlignment.MiddleLeft;
         //
         // scoreLabel
         //
-        scoreLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        scoreLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        scoreLabel.Dock = DockStyle.Fill;
         scoreLabel.ForeColor = StudyTheme.Slate;
-        scoreLabel.Location = new Point(782, 34);
+        scoreLabel.Margin = new Padding(0);
         scoreLabel.Name = "scoreLabel";
-        scoreLabel.Size = new Size(230, 25);
-        scoreLabel.TabIndex = 2;
+        scoreLabel.TabIndex = 1;
         scoreLabel.Text = "Đúng 0 · Sai 0";
-        scoreLabel.TextAlign = ContentAlignment.TopRight;
+        scoreLabel.TextAlign = ContentAlignment.MiddleRight;
         //
         // progressBar
         //
-        progressBar.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
-        progressBar.Location = new Point(28, 63);
+        progressBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        progressBar.Height = 8;
+        progressBar.Margin = new Padding(0, 4, 0, 0);
         progressBar.Name = "progressBar";
-        progressBar.Size = new Size(984, 7);
         progressBar.Style = ProgressBarStyle.Continuous;
-        progressBar.TabIndex = 3;
+        progressBar.TabIndex = 2;
         progressBar.Value = 1;
+        //
+        // finishButton
+        //
+        finishButton.Anchor = AnchorStyles.Right;
+        finishButton.Font = new Font("Segoe UI", 10F);
+        finishButton.Margin = new Padding(12, 0, 0, 0);
+        finishButton.Name = "finishButton";
+        finishButton.Size = new Size(116, 42);
+        finishButton.TabIndex = 3;
+        finishButton.Text = "Kết thúc";
+        finishButton.Click += finishButton_Click;
         //
         // contentLayout
         //
         contentLayout.BackColor = StudyTheme.Canvas;
-        contentLayout.ColumnCount = 2;
-        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 244F));
-        contentLayout.Controls.Add(practicePanel, 0, 0);
-        contentLayout.Controls.Add(rulesPanel, 1, 0);
+        contentLayout.ColumnCount = 3;
+        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 790F));
+        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        contentLayout.Controls.Add(practicePanel, 1, 0);
         contentLayout.Dock = DockStyle.Fill;
-        contentLayout.Location = new Point(0, 82);
+        contentLayout.Location = new Point(0, 74);
         contentLayout.Name = "contentLayout";
-        contentLayout.Padding = new Padding(28, 26, 28, 26);
-        contentLayout.RowCount = 1;
+        contentLayout.Padding = new Padding(24, 22, 24, 20);
+        contentLayout.RowCount = 2;
+        contentLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 422F));
         contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        contentLayout.Size = new Size(1040, 638);
-        contentLayout.TabIndex = 1;
+        contentLayout.Size = new Size(1040, 646);
+        contentLayout.TabIndex = 0;
         //
         // practicePanel
         //
@@ -125,19 +171,18 @@ partial class TypeAnswerScreen
         practicePanel.Controls.Add(promptLabel);
         practicePanel.Controls.Add(meaningLabel);
         practicePanel.Controls.Add(translationLabel);
-        practicePanel.Controls.Add(answerCaptionLabel);
-        practicePanel.Controls.Add(answerTextBox);
+        practicePanel.Controls.Add(answerPanel);
         practicePanel.Controls.Add(checkButton);
         practicePanel.Controls.Add(hintButton);
         practicePanel.Controls.Add(hintLabel);
         practicePanel.Controls.Add(resultPanel);
         practicePanel.Controls.Add(nextButton);
         practicePanel.Dock = DockStyle.Fill;
-        practicePanel.Location = new Point(28, 26);
-        practicePanel.Margin = new Padding(0, 0, 20, 0);
+        practicePanel.Location = new Point(125, 22);
+        practicePanel.Margin = new Padding(0);
         practicePanel.Name = "practicePanel";
         practicePanel.Padding = new Padding(42, 30, 42, 28);
-        practicePanel.Size = new Size(720, 586);
+        practicePanel.Size = new Size(790, 422);
         practicePanel.TabIndex = 0;
         //
         // promptLabel
@@ -147,7 +192,7 @@ partial class TypeAnswerScreen
         promptLabel.ForeColor = StudyTheme.Teal;
         promptLabel.Location = new Point(42, 34);
         promptLabel.Name = "promptLabel";
-        promptLabel.Size = new Size(636, 22);
+        promptLabel.Size = new Size(706, 22);
         promptLabel.TabIndex = 0;
         promptLabel.Text = "GÕ TỪ TIẾNG ANH CÓ NGHĨA LÀ";
         promptLabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -160,7 +205,7 @@ partial class TypeAnswerScreen
         meaningLabel.ForeColor = StudyTheme.Ink;
         meaningLabel.Location = new Point(42, 66);
         meaningLabel.Name = "meaningLabel";
-        meaningLabel.Size = new Size(636, 66);
+        meaningLabel.Size = new Size(706, 66);
         meaningLabel.TabIndex = 1;
         meaningLabel.Text = "tò mò, ham tìm hiểu";
         meaningLabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -174,33 +219,31 @@ partial class TypeAnswerScreen
         translationLabel.ForeColor = StudyTheme.Slate;
         translationLabel.Location = new Point(62, 132);
         translationLabel.Name = "translationLabel";
-        translationLabel.Size = new Size(596, 28);
+        translationLabel.Size = new Size(666, 28);
         translationLabel.TabIndex = 2;
         translationLabel.Text = "Cô ấy tò mò về thế giới.";
         translationLabel.TextAlign = ContentAlignment.MiddleCenter;
         //
-        // answerCaptionLabel
+        // answerPanel
         //
-        answerCaptionLabel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        answerCaptionLabel.ForeColor = StudyTheme.Slate;
-        answerCaptionLabel.Location = new Point(42, 172);
-        answerCaptionLabel.Name = "answerCaptionLabel";
-        answerCaptionLabel.Size = new Size(220, 22);
-        answerCaptionLabel.TabIndex = 3;
-        answerCaptionLabel.Text = "Đáp án của bạn";
+        answerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        answerPanel.BackColor = Color.White;
+        answerPanel.Controls.Add(answerTextBox);
+        answerPanel.Location = new Point(42, 184);
+        answerPanel.Name = "answerPanel";
+        answerPanel.Size = new Size(706, 52);
+        answerPanel.TabIndex = 4;
         //
         // answerTextBox
         //
         answerTextBox.AccessibleName = "Đáp án của bạn";
-        answerTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        answerTextBox.BorderStyle = BorderStyle.FixedSingle;
+        answerTextBox.BackColor = Color.White;
+        answerTextBox.BorderStyle = BorderStyle.None;
         answerTextBox.Font = new Font("Segoe UI", 15F);
-        answerTextBox.Location = new Point(42, 198);
         answerTextBox.MaxLength = 100;
         answerTextBox.Name = "answerTextBox";
-        answerTextBox.PlaceholderText = "Gõ từ tiếng Anh...";
-        answerTextBox.Size = new Size(636, 34);
-        answerTextBox.TabIndex = 4;
+        answerTextBox.PlaceholderText = "Gõ từ tiếng Anh";
+        answerTextBox.TabIndex = 0;
         answerTextBox.KeyDown += answerTextBox_KeyDown;
         //
         // checkButton
@@ -208,26 +251,25 @@ partial class TypeAnswerScreen
         checkButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         checkButton.BackColor = StudyTheme.Teal;
         checkButton.BorderVisible = false;
-        checkButton.CornerRadius = 8;
         checkButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
         checkButton.ForeColor = Color.White;
-        checkButton.Location = new Point(508, 244);
+        checkButton.KeyBadge = "Enter";
+        checkButton.Location = new Point(558, 250);
         checkButton.Name = "checkButton";
-        checkButton.Size = new Size(170, 42);
+        checkButton.Size = new Size(190, 46);
         checkButton.TabIndex = 5;
-        checkButton.Text = "Kiểm tra · Enter";
+        checkButton.Text = "Kiểm tra";
         checkButton.Click += checkButton_Click;
         //
         // hintButton
         //
         hintButton.BackColor = Color.White;
-        hintButton.CornerRadius = 8;
-        hintButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        hintButton.ForeColor = StudyTheme.Teal;
-        hintButton.Location = new Point(42, 244);
+        hintButton.Font = new Font("Segoe UI", 10F);
+        hintButton.ForeColor = StudyTheme.Slate;
+        hintButton.Location = new Point(42, 250);
         hintButton.Name = "hintButton";
-        hintButton.Size = new Size(190, 42);
-        hintButton.TabIndex = 6;
+        hintButton.Size = new Size(170, 46);
+        hintButton.TabIndex = 7;
         hintButton.Text = "Gợi ý chữ cái đầu";
         hintButton.Click += hintButton_Click;
         //
@@ -237,9 +279,9 @@ partial class TypeAnswerScreen
         hintLabel.ForeColor = StudyTheme.Teal;
         hintLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         hintLabel.AutoEllipsis = true;
-        hintLabel.Location = new Point(42, 290);
+        hintLabel.Location = new Point(224, 250);
         hintLabel.Name = "hintLabel";
-        hintLabel.Size = new Size(636, 26);
+        hintLabel.Size = new Size(322, 46);
         hintLabel.TabIndex = 7;
         hintLabel.TextAlign = ContentAlignment.MiddleCenter;
         //
@@ -250,9 +292,9 @@ partial class TypeAnswerScreen
         resultPanel.BorderVisible = false;
         resultPanel.Controls.Add(resultTitleLabel);
         resultPanel.Controls.Add(resultDetailLabel);
-        resultPanel.Location = new Point(42, 320);
+        resultPanel.Location = new Point(42, 314);
         resultPanel.Name = "resultPanel";
-        resultPanel.Size = new Size(636, 78);
+        resultPanel.Size = new Size(706, 78);
         resultPanel.TabIndex = 8;
         resultPanel.Visible = false;
         //
@@ -263,7 +305,7 @@ partial class TypeAnswerScreen
         resultTitleLabel.ForeColor = StudyTheme.Teal;
         resultTitleLabel.Location = new Point(18, 10);
         resultTitleLabel.Name = "resultTitleLabel";
-        resultTitleLabel.Size = new Size(600, 28);
+        resultTitleLabel.Size = new Size(670, 28);
         resultTitleLabel.TabIndex = 0;
         resultTitleLabel.Text = "✓ Đúng";
         //
@@ -276,56 +318,25 @@ partial class TypeAnswerScreen
         resultDetailLabel.ForeColor = StudyTheme.DarkTeal;
         resultDetailLabel.Location = new Point(18, 37);
         resultDetailLabel.Name = "resultDetailLabel";
-        resultDetailLabel.Size = new Size(600, 33);
+        resultDetailLabel.Size = new Size(670, 33);
         resultDetailLabel.TabIndex = 1;
         resultDetailLabel.Text = "curious · từ này đã được ghi nhận là Nhớ.";
+        //
         // nextButton
         //
         nextButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        nextButton.BackColor = Color.White;
-        nextButton.CornerRadius = 8;
-        nextButton.Enabled = false;
+        nextButton.BackColor = StudyTheme.Teal;
+        nextButton.BorderVisible = false;
         nextButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        nextButton.ForeColor = StudyTheme.Teal;
-        nextButton.Location = new Point(508, 410);
+        nextButton.ForeColor = Color.White;
+        nextButton.KeyBadge = "Enter";
+        nextButton.Location = new Point(558, 250);
         nextButton.Name = "nextButton";
-        nextButton.Size = new Size(170, 44);
-        nextButton.TabIndex = 10;
+        nextButton.Size = new Size(190, 46);
+        nextButton.TabIndex = 6;
         nextButton.Text = "Từ tiếp theo";
+        nextButton.Visible = false;
         nextButton.Click += nextButton_Click;
-        //
-        // rulesPanel
-        //
-        rulesPanel.BackColor = Color.White;
-        rulesPanel.Controls.Add(rulesTitleLabel);
-        rulesPanel.Controls.Add(rulesLabel);
-        rulesPanel.Dock = DockStyle.Fill;
-        rulesPanel.Location = new Point(768, 26);
-        rulesPanel.Margin = new Padding(0);
-        rulesPanel.Name = "rulesPanel";
-        rulesPanel.Padding = new Padding(22);
-        rulesPanel.Size = new Size(244, 586);
-        rulesPanel.TabIndex = 1;
-        //
-        // rulesTitleLabel
-        //
-        rulesTitleLabel.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-        rulesTitleLabel.ForeColor = StudyTheme.Ink;
-        rulesTitleLabel.Location = new Point(22, 24);
-        rulesTitleLabel.Name = "rulesTitleLabel";
-        rulesTitleLabel.Size = new Size(200, 30);
-        rulesTitleLabel.TabIndex = 0;
-        rulesTitleLabel.Text = "Cách app chấm";
-        //
-        // rulesLabel
-        //
-        rulesLabel.Font = new Font("Segoe UI", 10F);
-        rulesLabel.ForeColor = StudyTheme.Slate;
-        rulesLabel.Location = new Point(22, 72);
-        rulesLabel.Name = "rulesLabel";
-        rulesLabel.Size = new Size(200, 286);
-        rulesLabel.TabIndex = 1;
-        rulesLabel.Text = "✓ Không phân biệt chữ hoa, chữ thường\r\n\r\n✓ Tự bỏ khoảng trắng ở đầu và cuối\r\n\r\n✓ Sai chính tả vẫn tính là sai\r\n\r\n✓ Bỏ trống không bị tính sai\r\n\r\n✓ Trả lời đúng sẽ đưa từ ra khỏi sổ lỗi";
         //
         // TypeAnswerScreen
         //
@@ -341,13 +352,16 @@ partial class TypeAnswerScreen
         practicePanel.ResumeLayout(false);
         practicePanel.PerformLayout();
         resultPanel.ResumeLayout(false);
-        rulesPanel.ResumeLayout(false);
         ResumeLayout(false);
     }
 
     #endregion
 
-    private Panel topPanel;
+    private TableLayoutPanel topPanel;
+    private ComboBox folderComboBox;
+    private TableLayoutPanel progressLayout;
+    private StudyButton finishButton;
+    private InputPanel answerPanel;
     private Label sourceLabel;
     private Label progressLabel;
     private Label scoreLabel;
@@ -357,7 +371,6 @@ partial class TypeAnswerScreen
     private Label promptLabel;
     private Label meaningLabel;
     private Label translationLabel;
-    private Label answerCaptionLabel;
     private TextBox answerTextBox;
     private StudyButton checkButton;
     private StudyButton hintButton;
@@ -366,7 +379,4 @@ partial class TypeAnswerScreen
     private Label resultTitleLabel;
     private Label resultDetailLabel;
     private StudyButton nextButton;
-    private CardPanel rulesPanel;
-    private Label rulesTitleLabel;
-    private Label rulesLabel;
 }

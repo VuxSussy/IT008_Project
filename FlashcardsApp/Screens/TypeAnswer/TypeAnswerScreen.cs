@@ -12,20 +12,54 @@ public partial class TypeAnswerScreen : UserControl
     private int wrongCount;
     private bool answered;
     private bool started;
+    private List<Folder> folders = new();
 
     public TypeAnswerScreen()
     {
         InitializeComponent();
         Load += TypeAnswerScreen_Load;
+        contentLayout.Resize += (_, _) => PageLayout.CenterVertically(contentLayout, 22, (int)contentLayout.RowStyles[0].Height);
     }
 
     private void TypeAnswerScreen_Load(object? sender, EventArgs e)
     {
-        if (DesignMode || started) return;
+        if (DesignMode) return;
 
+        LoadFolders();
+        if (started) // mở từ Sổ lỗi: đã có sẵn danh sách từ, không thuộc thư mục nào
+        {
+            sourceLabel.Text = "Đang luyện Sổ lỗi";
+            return;
+        }
+
+        folderComboBox.SelectedIndex = 0;
+        StartFolder(0);
+    }
+
+    // Ô chọn thư mục giống màn Học lật thẻ: "Tất cả" rồi tới từng thư mục
+    private void LoadFolders()
+    {
         try
         {
-            Start(FlashcardStore.GetAll());
+            folders = FolderStore.GetAll();
+        }
+        catch (SqlException)
+        {
+            folders = []; // vẫn còn mục "Tất cả", StartFolder sẽ báo lỗi nếu cũng không đọc được từ
+        }
+
+        folderComboBox.Items.Clear();
+        folderComboBox.Items.Add("Tất cả");
+        foreach (var folder in folders)
+            folderComboBox.Items.Add(folder.Name);
+    }
+
+    // Luyện các từ của một thư mục, 0 là tất cả
+    private void StartFolder(int folderId)
+    {
+        try
+        {
+            Start(folderId == 0 ? FlashcardStore.GetAll() : FlashcardStore.GetByFolder(folderId));
         }
         catch (SqlException)
         {
@@ -33,6 +67,18 @@ public partial class TypeAnswerScreen : UserControl
             progressLabel.Text = "Chưa tải được từ";
             meaningLabel.Text = "Hãy mở lại màn hình để thử lại.";
         }
+    }
+
+    private void folderComboBox_SelectionChangeCommitted(object? sender, EventArgs e)
+    {
+        int selected = folderComboBox.SelectedIndex;
+        sourceLabel.Text = "Đang luyện";
+        StartFolder(selected <= 0 ? 0 : folders[selected - 1].Id);
+    }
+
+    private void finishButton_Click(object? sender, EventArgs e)
+    {
+        (FindForm() as MainWindow)?.ShowScreen(new OverviewScreen());
     }
 
     // Bắt đầu luyện gõ với danh sách từ được đưa vào. Ai gọi: khi mở màn (tất cả từ), nút Luyện lại ở Sổ lỗi.
@@ -78,8 +124,7 @@ public partial class TypeAnswerScreen : UserControl
             progressBar.Value = 0;
             meaningLabel.Text = "Hãy thêm từ trước khi bắt đầu luyện.";
             translationLabel.Text = "";
-            SetAnswerControls(false);
-            nextButton.Enabled = false;
+            ShowControls(answering: false, next: false);
             return;
         }
 
@@ -91,8 +136,8 @@ public partial class TypeAnswerScreen : UserControl
         meaningLabel.Text = card.Meaning;
         translationLabel.Text = card.ExampleTranslation;
         nextButton.Text = currentIndex == cards.Count - 1 ? "Xem kết quả" : "Từ tiếp theo";
-        nextButton.Enabled = false;
-        SetAnswerControls(true);
+        answerTextBox.ReadOnly = false;
+        ShowControls(answering: true, next: false);
         answerTextBox.Focus();
     }
 
@@ -122,6 +167,7 @@ public partial class TypeAnswerScreen : UserControl
         }
 
         answered = true;
+        hintLabel.Text = "";
         if (isCorrect)
         {
             correctCount++;
@@ -135,8 +181,8 @@ public partial class TypeAnswerScreen : UserControl
 
         (FindForm() as MainWindow)?.RefreshMistakeBadge();
         scoreLabel.Text = $"Đúng {correctCount} · Sai {wrongCount}";
-        SetAnswerControls(false);
-        nextButton.Enabled = true;
+        answerTextBox.ReadOnly = true; // vẫn thấy chữ mình vừa gõ để so với đáp án
+        ShowControls(answering: true, next: true);
         nextButton.Focus();
     }
 
@@ -144,6 +190,7 @@ public partial class TypeAnswerScreen : UserControl
     {
         resultPanel.BackColor = correct ? StudyTheme.SoftTeal : StudyTheme.SoftWarning;
         resultTitleLabel.ForeColor = correct ? StudyTheme.DarkTeal : StudyTheme.DarkWarning;
+        resultDetailLabel.ForeColor = resultTitleLabel.ForeColor;
         resultTitleLabel.Text = title;
         resultDetailLabel.Text = detail;
         resultPanel.Visible = true;
@@ -184,17 +231,19 @@ public partial class TypeAnswerScreen : UserControl
         resultPanel.Visible = false;
         hintLabel.Text = "";
         answerTextBox.Clear();
-        SetAnswerControls(false);
         nextButton.Text = "Luyện lại";
-        nextButton.Enabled = true;
+        ShowControls(answering: false, next: true);
+        nextButton.Focus();
         answered = false;
     }
 
-    private void SetAnswerControls(bool enabled)
+    // Nút Kiểm tra và nút Từ tiếp theo nằm cùng một chỗ, mỗi lúc chỉ hiện nút bấm được
+    private void ShowControls(bool answering, bool next)
     {
-        answerTextBox.Enabled = enabled;
-        checkButton.Enabled = enabled;
-        hintButton.Enabled = enabled;
+        answerPanel.Visible = answering;
+        hintButton.Visible = answering && !next;
+        nextButton.Visible = next;
+        checkButton.Visible = answering && !next;
     }
 
     private void checkButton_Click(object? sender, EventArgs e) => CheckCurrentAnswer();
@@ -208,6 +257,7 @@ public partial class TypeAnswerScreen : UserControl
         if (e.KeyCode != Keys.Enter) return;
 
         e.SuppressKeyPress = true;
-        CheckCurrentAnswer();
+        if (answered) ShowNextCard();
+        else CheckCurrentAnswer();
     }
 }

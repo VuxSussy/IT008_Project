@@ -27,7 +27,6 @@ public partial class StudyScreen : UserControl
     private bool loadingFolders;       // đang đổ ô chọn thư mục, bỏ qua SelectedIndexChanged
 
     // Phiên học này
-    private int reviewedCount;
     private int rememberedCount;
     private int mistakeCount;
 
@@ -168,9 +167,9 @@ public partial class StudyScreen : UserControl
 
     private void RenderAnswer(Flashcard card)
     {
-        using var meaningFont = new Font(Font.FontFamily, 20F, FontStyle.Bold);
-        using var exampleFont = new Font(Font.FontFamily, 11F);
-        using var detailFont = new Font(Font.FontFamily, 10F);
+        using var meaningFont = StudyTheme.CreateFont(20F, FontStyle.Bold);
+        using var exampleFont = StudyTheme.CreateFont(11F);
+        using var detailFont = StudyTheme.CreateFont(10F);
 
         answerTextBox.Clear();
         AppendAnswerLine(card.Meaning, meaningFont, StudyTheme.DarkTeal);
@@ -209,6 +208,15 @@ public partial class StudyScreen : UserControl
     private void AppendAnswerLine(string text, Font font, Color color)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
+
+        if (answerTextBox.TextLength > 0)
+        {
+            // Một dòng trống thật thấp để các dòng không dính nhau
+            using var gapFont = StudyTheme.CreateFont(4F);
+            answerTextBox.Select(answerTextBox.TextLength, 0);
+            answerTextBox.SelectionFont = gapFont;
+            answerTextBox.SelectedText = "\n";
+        }
 
         answerTextBox.Select(answerTextBox.TextLength, 0);
         answerTextBox.SelectionBackColor = answerTextBox.BackColor;
@@ -259,7 +267,6 @@ public partial class StudyScreen : UserControl
         }
 
         card.LastRating = rating;
-        reviewedCount++;
         if (rating >= 3) rememberedCount++;
         else mistakeCount++;
         UpdateSession();
@@ -338,30 +345,35 @@ public partial class StudyScreen : UserControl
         UpdateProgress();
     }
 
-    // "Vòng 2 · 3/10", "Còn 7 thẻ trong vòng" và thanh tiến độ
+    // "Vòng 2 · 3/10" và thanh tiến độ
     private void UpdateProgress()
     {
         if (cards.Count == 0)
         {
             roundLabel.Text = "Chưa có thẻ";
-            remainingLabel.Text = "";
             progressBar.Maximum = 1;
             progressBar.Value = 0;
             return;
         }
 
         roundLabel.Text = $"Vòng {round} · {index + 1}/{cards.Count}";
-        remainingLabel.Text = $"Còn {cards.Count - index - 1} thẻ trong vòng";
         progressBar.Maximum = cards.Count;
         progressBar.Value = index + 1;
     }
 
-    // Khung "Phiên học này": Đã học, Nhớ tốt (Nhớ/Dễ), Vào sổ lỗi (Quên/Khó)
+    // Kết quả từ lúc mở màn: Nhớ tốt (Nhớ/Dễ), Vào sổ lỗi (Quên/Khó)
     private void UpdateSession()
     {
-        reviewedValueLabel.Text = reviewedCount.ToString("N0");
-        rememberedValueLabel.Text = rememberedCount.ToString("N0");
-        mistakeValueLabel.Text = mistakeCount.ToString("N0");
+        sessionLabel.Text = $"Nhớ tốt {rememberedCount} · Vào sổ lỗi {mistakeCount}";
+    }
+
+    // Màn cao thì thẻ dừng ở 640, để nút Lật thẻ không trôi xuống tận đáy
+    private void contentLayout_Resize(object? sender, EventArgs e)
+    {
+        int available = contentLayout.ClientSize.Height - (int)StudyTheme.Scale(this, 22) - contentLayout.Padding.Bottom;
+        int height = Math.Clamp(available, 0, (int)StudyTheme.Scale(this, 640));
+        contentLayout.RowStyles[0].Height = height;
+        PageLayout.CenterVertically(contentLayout, 22, height);
     }
 
     private void flipButton_Click(object? sender, EventArgs e) => Flip();
@@ -424,7 +436,7 @@ public partial class StudyScreen : UserControl
             hasEnglishVoice = false;
         }
 
-        speakButton.ForeColor = hasEnglishVoice ? StudyTheme.Teal : StudyTheme.Muted;
+        speakButton.ForeColor = hasEnglishVoice ? StudyTheme.AccentText : StudyTheme.Muted;
         speakToolTip.SetToolTip(speakButton, hasEnglishVoice
             ? "Phát âm từ đang học"
             : "Máy chưa có giọng đọc tiếng Anh");
@@ -479,7 +491,7 @@ public partial class StudyScreen : UserControl
         Font font;
         while (true)
         {
-            font = new Font("Segoe UI", size, FontStyle.Bold);
+            font = StudyTheme.CreateFont(size, FontStyle.Bold);
             var needed = TextRenderer.MeasureText(graphics, wordLabel.Text, font,
                 new Size(width, int.MaxValue), flags);
             if (size <= 14 || (needed.Width <= width && needed.Height <= wordLabel.Height - 4)) break;

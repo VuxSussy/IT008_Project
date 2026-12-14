@@ -11,7 +11,7 @@ partial class StudyScreen
         components = new System.ComponentModel.Container();
         topPanel = new TableLayoutPanel();
         finishButton = new StudyButton();
-        remainingLabel = new Label();
+        sessionLabel = new Label();
         progressLayout = new TableLayoutPanel();
         progressBar = new ProgressBar();
         roundLabel = new Label();
@@ -37,16 +37,6 @@ partial class StudyScreen
         hardButton = new StudyButton();
         goodButton = new StudyButton();
         easyButton = new StudyButton();
-        sideLayout = new TableLayoutPanel();
-        sessionPanel = new CardPanel();
-        sessionLayout = new TableLayoutPanel();
-        sessionTitleLabel = new Label();
-        reviewedNameLabel = new Label();
-        reviewedValueLabel = new Label();
-        rememberedNameLabel = new Label();
-        rememberedValueLabel = new Label();
-        mistakeNameLabel = new Label();
-        mistakeValueLabel = new Label();
         speakToolTip = new ToolTip(components);
         topPanel.SuspendLayout();
         progressLayout.SuspendLayout();
@@ -59,9 +49,6 @@ partial class StudyScreen
         actionPanel.SuspendLayout();
         actionLayout.SuspendLayout();
         ratingLayout.SuspendLayout();
-        sideLayout.SuspendLayout();
-        sessionPanel.SuspendLayout();
-        sessionLayout.SuspendLayout();
         SuspendLayout();
 
         topPanel.BackColor = Color.White;
@@ -94,7 +81,7 @@ partial class StudyScreen
         progressLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
         progressLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
         progressLayout.Controls.Add(roundLabel, 0, 0);
-        progressLayout.Controls.Add(remainingLabel, 1, 0);
+        progressLayout.Controls.Add(sessionLabel, 1, 0);
         progressLayout.Controls.Add(progressBar, 0, 1);
         progressLayout.SetColumnSpan(progressBar, 2);
         progressLayout.Dock = DockStyle.Fill;
@@ -104,11 +91,11 @@ partial class StudyScreen
         progressLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
         progressLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-        remainingLabel.Dock = DockStyle.Fill;
-        remainingLabel.ForeColor = StudyTheme.Slate;
-        remainingLabel.Margin = new Padding(0);
-        remainingLabel.Name = "remainingLabel";
-        remainingLabel.TextAlign = ContentAlignment.MiddleRight;
+        sessionLabel.Dock = DockStyle.Fill;
+        sessionLabel.ForeColor = StudyTheme.Slate;
+        sessionLabel.Margin = new Padding(0);
+        sessionLabel.Name = "sessionLabel";
+        sessionLabel.TextAlign = ContentAlignment.MiddleRight;
 
         progressBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         progressBar.Height = 8;
@@ -137,11 +124,15 @@ partial class StudyScreen
         studyingLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         contentLayout.BackColor = StudyTheme.Canvas;
-        contentLayout.ColumnCount = 2;
-        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 216F));
-        contentLayout.Controls.Add(studyArea, 0, 0);
-        contentLayout.Controls.Add(sideLayout, 1, 0);
+        contentLayout.ColumnCount = 3;
+        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 790F));
+        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        contentLayout.Controls.Add(studyArea, 1, 0);
+        contentLayout.RowCount = 2;
+        contentLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 600F));
+        contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        contentLayout.Resize += contentLayout_Resize;
         contentLayout.Dock = DockStyle.Fill;
         contentLayout.Padding = new Padding(24, 22, 24, 20);
 
@@ -150,7 +141,7 @@ partial class StudyScreen
         studyArea.Controls.Add(cardPanel, 0, 0);
         studyArea.Controls.Add(actionPanel, 0, 1);
         studyArea.Dock = DockStyle.Fill;
-        studyArea.Margin = new Padding(0, 0, 16, 0);
+        studyArea.Margin = new Padding(0);
         studyArea.RowCount = 2;
         studyArea.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         studyArea.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
@@ -172,7 +163,7 @@ partial class StudyScreen
         cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 30F));
         cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
         cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 80F));
-        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
         cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 70F));
 
         categoryLabel.Anchor = AnchorStyles.None;
@@ -278,66 +269,6 @@ partial class StudyScreen
         ConfigureRatingButton(goodButton, "Nhớ", "bỏ khỏi sổ lỗi", StudyTheme.DarkTeal, StudyTheme.SoftTeal, 3);
         ConfigureRatingButton(easyButton, "Dễ", "bỏ khỏi sổ lỗi", StudyTheme.Blue, StudyTheme.SoftBlue, 4);
 
-        sideLayout.ColumnCount = 1;
-        sideLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        sideLayout.Controls.Add(sessionPanel, 0, 0);
-        sideLayout.Dock = DockStyle.Fill;
-        sideLayout.Margin = new Padding(0);
-        sideLayout.RowCount = 2;
-        sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 190F));
-        sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-        sessionPanel.BackColor = Color.White;
-        sessionPanel.Controls.Add(sessionLayout);
-        sessionPanel.Dock = DockStyle.Fill;
-        sessionPanel.Margin = new Padding(0);
-        sessionPanel.Padding = new Padding(16, 14, 16, 14);
-
-        sessionLayout.ColumnCount = 2;
-        sessionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56F));
-        sessionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44F));
-        sessionLayout.Controls.Add(sessionTitleLabel, 0, 0);
-        sessionLayout.SetColumnSpan(sessionTitleLabel, 2);
-        sessionLayout.Controls.Add(reviewedNameLabel, 0, 1);
-        sessionLayout.Controls.Add(reviewedValueLabel, 1, 1);
-        sessionLayout.Controls.Add(rememberedNameLabel, 0, 2);
-        sessionLayout.Controls.Add(rememberedValueLabel, 1, 2);
-        sessionLayout.Controls.Add(mistakeNameLabel, 0, 3);
-        sessionLayout.Controls.Add(mistakeValueLabel, 1, 3);
-        sessionLayout.Dock = DockStyle.Fill;
-        sessionLayout.RowCount = 4;
-        sessionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-        sessionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
-        sessionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
-        sessionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 34F));
-
-        sessionTitleLabel.Dock = DockStyle.Fill;
-        sessionTitleLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        sessionTitleLabel.ForeColor = StudyTheme.Ink;
-        sessionTitleLabel.Text = "Phiên học này";
-        reviewedNameLabel.Text = "Đã học";
-        rememberedNameLabel.Text = "Nhớ tốt";
-        mistakeNameLabel.Text = "Vào sổ lỗi";
-        reviewedValueLabel.Text = "0";
-        reviewedValueLabel.ForeColor = StudyTheme.Ink;
-        rememberedValueLabel.Text = "0";
-        rememberedValueLabel.ForeColor = StudyTheme.Teal;
-        mistakeValueLabel.Text = "0";
-        mistakeValueLabel.ForeColor = StudyTheme.Warning;
-
-        foreach (var label in new[] { reviewedNameLabel, rememberedNameLabel, mistakeNameLabel })
-        {
-            label.Dock = DockStyle.Fill;
-            label.ForeColor = StudyTheme.Slate;
-            label.TextAlign = ContentAlignment.MiddleLeft;
-        }
-        foreach (var label in new[] { reviewedValueLabel, rememberedValueLabel, mistakeValueLabel })
-        {
-            label.Dock = DockStyle.Fill;
-            label.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            label.TextAlign = ContentAlignment.MiddleRight;
-        }
-
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = StudyTheme.Canvas;
@@ -358,9 +289,6 @@ partial class StudyScreen
         actionPanel.ResumeLayout(false);
         actionLayout.ResumeLayout(false);
         ratingLayout.ResumeLayout(false);
-        sideLayout.ResumeLayout(false);
-        sessionPanel.ResumeLayout(false);
-        sessionLayout.ResumeLayout(false);
         ResumeLayout(false);
     }
 
@@ -385,7 +313,7 @@ partial class StudyScreen
     private TableLayoutPanel topPanel;
     private TableLayoutPanel progressLayout;
     private StudyButton finishButton;
-    private Label remainingLabel;
+    private Label sessionLabel;
     private ProgressBar progressBar;
     private Label roundLabel;
     private ComboBox folderComboBox;
@@ -410,15 +338,5 @@ partial class StudyScreen
     private StudyButton hardButton;
     private StudyButton goodButton;
     private StudyButton easyButton;
-    private TableLayoutPanel sideLayout;
-    private CardPanel sessionPanel;
-    private TableLayoutPanel sessionLayout;
-    private Label sessionTitleLabel;
-    private Label reviewedNameLabel;
-    private Label reviewedValueLabel;
-    private Label rememberedNameLabel;
-    private Label rememberedValueLabel;
-    private Label mistakeNameLabel;
-    private Label mistakeValueLabel;
     private ToolTip speakToolTip;
 }

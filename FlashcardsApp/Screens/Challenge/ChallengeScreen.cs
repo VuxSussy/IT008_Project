@@ -14,10 +14,13 @@ public partial class ChallengeScreen : UserControl
     public ChallengeScreen()
     {
         InitializeComponent();
+        layout.Resize += (_, _) => PageLayout.CenterVertically(layout, 22, (int)layout.RowStyles[0].Height);
     }
 
     private void ChallengeScreen_Load(object? sender, EventArgs e)
     {
+        // ListView không cho đặt chiều cao dòng, chỉ cao theo ảnh. Dùng ảnh rỗng sao cho 10 từ vừa khít danh sách.
+        rowHeightImages.ImageSize = new Size(1, Math.Clamp(answerList.Height / 10 - 1, 16, 256));
         if (!DesignMode) LoadToday();
     }
 
@@ -145,10 +148,17 @@ public partial class ChallengeScreen : UserControl
             answerList.Items.Clear();
             var answers = ChallengeStore.GetAnswers(result.Date);
             foreach (var (word, correct) in answers)
-                answerList.Items.Add(new ListViewItem([word, correct switch
+            {
+                var item = new ListViewItem([word, correct switch
                 {
                     true => "✓ Đúng", false => "✗ Sai", null => "Chưa trả lời"
-                }]));
+                }]) { UseItemStyleForSubItems = false };
+                item.SubItems[1].ForeColor = correct switch
+                {
+                    true => StudyTheme.AccentText, false => StudyTheme.Warning, null => StudyTheme.Muted
+                };
+                answerList.Items.Add(item);
+            }
 
             resultDetailLabel.Text = answers.Count == 0
                 ? "Lượt cũ không có chi tiết từng từ."
