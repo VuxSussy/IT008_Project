@@ -11,54 +11,40 @@ public static class StudyStore
     // Ai gọi: StudyScreen.Rate, TypeAnswerScreen, ChallengeScreen.
     public static void SaveResult(int cardId, int rating, string? typedAnswer)
     {
-        // TODO (#12): người học là Session.CurrentUser.Id. Trong CardProgress đã có dòng (UserId, CardId) thì UPDATE, chưa có thì INSERT.
-        //   - rating 1 hoặc 2: WrongCount + 1
-        //   - typedAnswer khác null: LastWrongAnswer = typedAnswer; rating 3, 4 thì LastWrongAnswer = ''
-        // Ghi xong gọi ActivityStore.MarkToday()
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        SaveResult(conn, transaction, cardId, rating, typedAnswer);
+        ActivityStore.MarkToday(conn, transaction, DateTime.Today);
+        transaction.Commit();
+    }
 
+    internal static void SaveResult(SqlConnection conn, SqlTransaction transaction, int cardId, int rating, string? typedAnswer)
+    {
         int wrongDelta = (rating == 1 || rating == 2) ? 1 : 0;
 
-        using var conn = new SqlConnection(Database.ConnectionString);
         using var cmd = new SqlCommand("""
-            
             IF EXISTS (
-                SELECT *
-                FROM CardProgress
+                SELECT 1 FROM CardProgress WITH (UPDLOCK, HOLDLOCK)
                 WHERE UserId = @userId AND CardId = @cardId
             )
-            BEGIN
                 UPDATE CardProgress
-                SET
-                    LastRating = @rating,
-                    WrongCount = WrongCount + @WrongCountDelta,
-                    LastWrongAnswer = CASE
-                                    WHEN @rating IN (3, 4) THEN ''
-                                    ELSE ISNULL(@typedAnswer, '')
-                                    END
-                    END
-                WHERE UserId = @userId AND CardId = @cardId
-            END
-
+                SET LastRating = @rating,
+                    WrongCount = WrongCount + @wrongDelta,
+                    LastWrongAnswer = CASE WHEN @rating IN (3, 4) THEN N'' ELSE ISNULL(@typedAnswer, N'') END
+                WHERE UserId = @userId AND CardId = @cardId;
             ELSE
-            BEGIN
                 INSERT INTO CardProgress (UserId, CardId, LastRating, WrongCount, LastWrongAnswer)
-                VALUES (
-                    @userId, @cardId, @rating, @WrongCountDelta, ISNULL(@typedAnswer, '')
-                    );
-            END
-            
-            """, conn);
+                VALUES (@userId, @cardId, @rating, @wrongDelta, ISNULL(@typedAnswer, N''));
+            """, conn, transaction);
 
         cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
         cmd.Parameters.AddWithValue("@cardId", cardId);
         cmd.Parameters.AddWithValue("@rating", rating);
-        cmd.Parameters.AddWithValue("@WrongCountDelta", wrongDelta);
+        cmd.Parameters.AddWithValue("@wrongDelta", wrongDelta);
         cmd.Parameters.AddWithValue("@typedAnswer", (object?)typedAnswer ?? DBNull.Value);
 
-        conn.Open();
         cmd.ExecuteNonQuery();
-
-        ActivityStore.MarkToday();
     }
 
     // Các từ có LastRating là 1 hoặc 2 của người đang đăng nhập, từ sai nhiều lần đứng đầu.
@@ -77,7 +63,9 @@ public static class StudyStore
 
             WHERE (fo.OwnerId = @userId
                     OR fo.CourseId IS NOT NULL
-                    OR CAST(GETDATE() AS DATE) BETWEEN fo.StartDate AND fo.EndDate)
+                    OR CAST(GETDATE() AS DATE) BETWEEN fo.StartDate AND fo.EndDate
+                    OR EXISTS (SELECT 1 FROM ChallengeAnswers a
+                               WHERE a.UserId = @userId AND a.CardId = f.Id AND a.IsCorrect = 0))
                AND p.LastRating IN (1, 2)
             ORDER BY p.WrongCount DESC
             """, conn);

@@ -23,8 +23,7 @@ public partial class TypeAnswerScreen : UserControl
     // public static để Thử thách (#15) và Đua từ (#41) chấm giống hệt màn này.
     public static bool CheckAnswer(string typed, string answer)
     {
-        // TODO (#10): return string.Equals(typed.Trim(), answer.Trim(), StringComparison.OrdinalIgnoreCase);
-        return false;
+        return string.Equals(typed.Trim(), answer.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     // Tô cam phần gõ sai ở giữa: giống từ đầu, giống từ cuối, còn lại là chỗ sai. Hiện trong diffPanel.

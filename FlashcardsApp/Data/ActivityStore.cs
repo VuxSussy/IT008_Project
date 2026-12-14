@@ -1,4 +1,4 @@
-using System.IO.Pipelines;
+using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
@@ -10,22 +10,23 @@ public static class ActivityStore
     // Ai gọi: StudyStore.SaveResult, ChallengeStore.UpdateScore, RushStore.Save.
     public static void MarkToday()
     {
-        // TODO (#12): IF NOT EXISTS (SELECT 1 FROM StudyDays WHERE UserId = @userId AND Day = CAST(GETDATE() AS DATE))
-        //     INSERT INTO StudyDays (UserId, Day) VALUES (@userId, CAST(GETDATE() AS DATE))
         using var conn = new SqlConnection(Database.ConnectionString);
-        using var cmd = new SqlCommand("""
-            IF NOT EXISTS ( SELECT 1 FROM StudyDays
-                            WHERE UserId = @userId
-                              AND Day = CAST(GETDATE() AS DATE))
-                    INSERT INTO StudyDays (UserId, Day)
-                           VALUES (@userId, CAST(GETDATE() AS DATE)
-            """, conn);
-        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
-
         conn.Open();
-        cmd.ExecuteNonQuery();
+        MarkToday(conn, null, DateTime.Today);
     }
 
+    internal static void MarkToday(SqlConnection conn, SqlTransaction? transaction, DateTime date)
+    {
+        using var cmd = new SqlCommand("""
+            INSERT INTO StudyDays (UserId, Day)
+            SELECT @userId, @day
+            WHERE NOT EXISTS (SELECT 1 FROM StudyDays WITH (UPDLOCK, HOLDLOCK)
+                              WHERE UserId = @userId AND Day = @day)
+            """, conn, transaction);
+        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
+        cmd.Parameters.Add("@day", SqlDbType.Date).Value = date.Date;
+        cmd.ExecuteNonQuery();
+    }
 
     // Trả về List các ngày học
     private static List<DateTime> GetStudyDays(int ID)

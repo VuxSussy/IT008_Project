@@ -124,6 +124,10 @@ Ngày không có dòng là "Tự chọn": app lấy từ mọi bài trong khóa 
 
 Mỗi người mỗi ngày một dòng, nên mỗi người chỉ có một lượt. Bấm Bắt đầu thì tạo dòng điểm 0; sau mỗi từ thì cập nhật, thoát giữa chừng vẫn giữ điểm lúc thoát. Xếp hạng: điểm cao đứng trên, bằng điểm thì ít giây hơn đứng trên, chỉ tính tài khoản User.
 
+## Bảng ChallengeAnswers (chi tiết thử thách)
+
+Thêm tự động khi app mở, kể cả trên cơ sở dữ liệu đã cài. Khóa chính gồm `UserId`, `Day`, `Position`; hai cột đầu trỏ đến lượt tương ứng trong `ChallengeResults`. Mỗi dòng lưu `CardId`, bản sao `Word` lúc bắt đầu và `IsCorrect` (NULL nếu chưa trả lời). Vì vậy sửa hoặc xóa thẻ sau đó không đổi nội dung kết quả cũ. Lượt được tạo trước khi có bảng này vẫn xem được điểm, nhưng không có chi tiết từng từ.
+
 ## Bảng RushResults (điểm Đua từ)
 
 | Cột | Kiểu | Chứa gì |

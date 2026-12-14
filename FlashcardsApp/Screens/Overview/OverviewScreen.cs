@@ -79,8 +79,7 @@ public partial class OverviewScreen : UserControl
         progressRow.Value = $"{percent}%";
         progressRow.Detail = $"{learnedCount}/{totalCount} từ đã nhớ · {folderCount} thư mục";
 
-        // TODO (#12): đổi thành StudyStore.GetMistakes().Count
-        var mistakeCount = cards.Count(card => card.LastRating == 1 || card.LastRating == 2);
+        var mistakeCount = StudyStore.GetMistakes().Count;
         mistakeRow.Value = $"{mistakeCount} từ";
 
         studyNowButton.Text = notLearnedCount > 0 ? $"Học ngay · {notLearnedCount} từ chưa thuộc" : "Học ngay";
@@ -119,9 +118,9 @@ public partial class OverviewScreen : UserControl
         if (result != null)
         {
             var me = ranking.FirstOrDefault(row => row.IsMe);
-            challengeInfoLabel.Text = $"{result.Score}/{result.Total} · {result.Seconds / 60}:{result.Seconds % 60:00}"
+            challengeInfoLabel.Text = $"{result.Score}/{result.Total} · {ChallengeStore.FormatTime(result.Seconds)}"
                 + (me != null ? $" · hạng {me.Rank}" : "");
-            challengeDetailLabel.Text = "Bạn đã làm thử thách hôm nay. Mai có 10 từ mới.";
+            challengeDetailLabel.Text = "Bạn đã dùng lượt thử thách hôm nay.";
             challengeButton.Text = "Xem kết quả";
             return;
         }
@@ -130,7 +129,7 @@ public partial class OverviewScreen : UserControl
         if (cardCount == 0)
         {
             challengeInfoLabel.Text = "Hôm nay chưa có thử thách";
-            challengeDetailLabel.Text = "Cần ít nhất 5 từ trong khóa học hoặc thư mục theo mùa";
+            challengeDetailLabel.Text = "Bộ từ hôm nay cần có ít nhất 5 từ";
             challengeButton.Enabled = false;
             return;
         }
