@@ -1,22 +1,67 @@
+using System.Diagnostics;
+
 namespace FlashcardsApp;
 
-// Màn Quản trị, chỉ Admin thấy. Màn trống từ #35, khung 4 tab làm ở #40. Xem docs/04-gui.md.
-// Mỗi tab là một UserControl riêng trong thư mục này, mỗi người làm một tab nên không đụng file nhau:
-//   AdminCoursePanel (#40), AdminSeasonPanel (#43), AdminChallengePanel (#42), AdminUserPanel (#44)
 public partial class AdminScreen : UserControl
 {
+    private Button? selectedTab;
+
     public AdminScreen()
     {
         InitializeComponent();
     }
 
-    // Bấm nút tab nào thì hiện UserControl của tab đó vào tabContentPanel, giống MainWindow.ShowScreen.
-    private void ShowTab(UserControl panel)
+    protected override void OnLoad(EventArgs e)
     {
-        // TODO (#40): kéo 4 nút tab (Khóa học, Theo mùa, Thử thách, Người dùng) và tabContentPanel vào Designer, rồi:
-        //     panel.Dock = DockStyle.Fill;
-        //     tabContentPanel.Controls.Clear();
-        //     tabContentPanel.Controls.Add(panel);
-        // Mở màn thì hiện tab Khóa học: ShowTab(new AdminCoursePanel());
+        base.OnLoad(e);
+        if (!DesignMode)
+            ShowTab(courseButton, () => new AdminCoursePanel());
     }
+
+    private void ShowTab(Button button, Func<UserControl> createPanel)
+    {
+        if (selectedTab == button) return;
+
+        UserControl panel;
+        try
+        {
+            panel = createPanel();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không thể mở tab quản trị. Vui lòng thử lại.", "Quản trị",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        if (tabContentPanel.Controls.Count > 0)
+            tabContentPanel.Controls[0].Dispose();
+
+        panel.Dock = DockStyle.Fill;
+        tabContentPanel.Controls.Add(panel);
+        if (selectedTab != null)
+        {
+            selectedTab.BackColor = Color.White;
+            selectedTab.ForeColor = StudyTheme.Ink;
+            selectedTab.FlatAppearance.BorderColor = StudyTheme.Line;
+        }
+
+        selectedTab = button;
+        selectedTab.BackColor = StudyTheme.SoftTeal;
+        selectedTab.ForeColor = StudyTheme.DarkTeal;
+        selectedTab.FlatAppearance.BorderColor = StudyTheme.Teal;
+    }
+
+    private void courseButton_Click(object? sender, EventArgs e)
+        => ShowTab(courseButton, () => new AdminCoursePanel());
+
+    private void seasonButton_Click(object? sender, EventArgs e)
+        => ShowTab(seasonButton, () => new AdminSeasonPanel());
+
+    private void challengeButton_Click(object? sender, EventArgs e)
+        => ShowTab(challengeButton, () => new AdminChallengePanel());
+
+    private void usersButton_Click(object? sender, EventArgs e)
+        => ShowTab(usersButton, () => new AdminUserPanel());
 }
