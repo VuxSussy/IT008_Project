@@ -47,7 +47,7 @@ public static class CourseStore
             LEFT JOIN CardProgress p ON p.CardId = f.Id AND p.UserId = @userId
             WHERE d.CourseId = @courseId
             GROUP BY d.Id, d.Name, d.LessonOrder
-            ORDER BY d.LessonOrder
+            ORDER BY d.LessonOrder, d.Id
             """, conn);
         cmd.Parameters.AddWithValue("@userId", Session.CurrentUser?.Id ?? 0);
         cmd.Parameters.AddWithValue("@courseId", courseId);
@@ -111,39 +111,143 @@ public static class CourseStore
         return $" OR {folderIdColumn} IN ({string.Join(", ", paramNames)})";
     }
 
-    // ===== Admin soạn khóa học (#40) =====
-
-    public static void Add(string title, string description)
+    public static int Add(string title, string description)
     {
-        // TODO (#40): INSERT INTO Courses (Title, Description) VALUES (@title, @description)
+        RequireAdmin();
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            INSERT INTO Courses (Title, Description)
+            OUTPUT INSERTED.Id
+            VALUES (@title, @description);
+            """, conn);
+        cmd.Parameters.AddWithValue("@title", title);
+        cmd.Parameters.AddWithValue("@description", description);
+        conn.Open();
+        return (int)cmd.ExecuteScalar()!;
     }
 
     public static void Update(int id, string title, string description)
     {
-        // TODO (#40): UPDATE Courses SET Title = @title, Description = @description WHERE Id = @id
+        RequireAdmin();
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            UPDATE Courses SET Title = @title, Description = @description WHERE Id = @id;
+            """, conn);
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@title", title);
+        cmd.Parameters.AddWithValue("@description", description);
+        conn.Open();
+        if (cmd.ExecuteNonQuery() == 0)
+            throw new InvalidOperationException("Khóa học không còn tồn tại.");
     }
 
-    // Xóa khóa: các bài thành thư mục thường (CourseId về NULL), từ trong bài vẫn còn.
+    // Thư mục và thẻ vẫn thuộc về người tạo sau khi xóa khóa.
     public static void Delete(int id)
     {
-        // TODO (#40): UPDATE Folders SET CourseId = NULL, LessonOrder = NULL WHERE CourseId = @id; rồi DELETE FROM Courses WHERE Id = @id
+        RequireAdmin();
+        ChangeCourseFolders("""
+            UPDATE Folders SET CourseId = NULL, LessonOrder = NULL WHERE CourseId = @id;
+            DELETE FROM Courses WHERE Id = @id;
+            """, new SqlParameter("@id", id));
     }
 
-    // Gắn một thư mục của Admin vào khóa, thành bài cuối. Thư mục đang có ngày theo mùa thì xóa ngày đó.
     public static void AddLesson(int courseId, int folderId)
     {
-        // TODO (#40): LessonOrder = (MAX(LessonOrder) của khóa) + 1, StartDate = NULL, EndDate = NULL
+        int ownerId = RequireAdmin();
+        ChangeCourseFolders("""
+            IF NOT EXISTS (SELECT 1 FROM Courses WHERE Id = @courseId)
+                THROW 50001, N'Khóa học không còn tồn tại.', 1;
+
+            UPDATE Folders
+            SET CourseId = @courseId,
+                LessonOrder = (SELECT ISNULL(MAX(LessonOrder), 0) + 1 FROM Folders WHERE CourseId = @courseId),
+                StartDate = NULL,
+                EndDate = NULL
+            WHERE Id = @folderId AND OwnerId = @ownerId AND CourseId IS NULL;
+
+            IF @@ROWCOUNT = 0
+                THROW 50002, N'Thư mục này không còn chọn được.', 1;
+            """,
+            new SqlParameter("@courseId", courseId), new SqlParameter("@folderId", folderId),
+            new SqlParameter("@ownerId", ownerId));
     }
 
-    // Gỡ bài khỏi khóa, thư mục vẫn còn. Các bài sau dồn lên một số.
     public static void RemoveLesson(int folderId)
     {
-        // TODO (#40)
+        RequireAdmin();
+        ChangeCourseFolders("""
+            DECLARE @courseId INT = (SELECT CourseId FROM Folders WHERE Id = @folderId);
+            IF @courseId IS NULL RETURN;
+
+            UPDATE Folders SET CourseId = NULL, LessonOrder = NULL WHERE Id = @folderId;
+
+            WITH Positions AS (
+                SELECT Id, ROW_NUMBER() OVER (ORDER BY LessonOrder, Id) AS Position
+                FROM Folders WHERE CourseId = @courseId
+            )
+            UPDATE f SET LessonOrder = p.Position
+            FROM Folders f JOIN Positions p ON p.Id = f.Id
+            WHERE f.LessonOrder IS NULL OR f.LessonOrder <> p.Position;
+            """, new SqlParameter("@folderId", folderId));
     }
 
-    // Đổi chỗ bài với bài ngay trên (step = -1) hoặc ngay dưới (step = 1).
     public static void MoveLesson(int folderId, int step)
     {
-        // TODO (#40): tìm bài có LessonOrder = LessonOrder hiện tại + step trong cùng khóa, đổi LessonOrder của hai bài
+        RequireAdmin();
+        if (step != -1 && step != 1)
+            throw new ArgumentOutOfRangeException(nameof(step));
+
+        ChangeCourseFolders("""
+            DECLARE @courseId INT = (SELECT CourseId FROM Folders WHERE Id = @folderId);
+            IF @courseId IS NULL RETURN;
+
+            -- Dùng vị trí thực tế để đổi được cả các bài có thứ tự cũ bị thiếu số.
+            WITH Positions AS (
+                SELECT Id, ROW_NUMBER() OVER (ORDER BY LessonOrder, Id) AS Position
+                FROM Folders WHERE CourseId = @courseId
+            ),
+            Pair AS (
+                SELECT currentLesson.Position AS CurrentPosition, neighbor.Position AS NeighborPosition
+                FROM Positions currentLesson
+                JOIN Positions neighbor ON neighbor.Position = currentLesson.Position + @step
+                WHERE currentLesson.Id = @folderId
+            )
+            UPDATE f SET LessonOrder = CASE p.Position
+                WHEN pair.CurrentPosition THEN pair.NeighborPosition
+                WHEN pair.NeighborPosition THEN pair.CurrentPosition
+                ELSE p.Position
+            END
+            FROM Folders f JOIN Positions p ON p.Id = f.Id CROSS JOIN Pair pair;
+            """, new SqlParameter("@folderId", folderId), new SqlParameter("@step", step));
+    }
+
+    private static int RequireAdmin()
+    {
+        var user = Session.CurrentUser;
+        if (user?.IsAdmin != true)
+            throw new InvalidOperationException("Chỉ Admin được quản lý khóa học.");
+
+        return user.Id;
+    }
+
+    // Khóa tới cuối giao dịch để hai Admin không chèn cùng số bài hoặc đổi bài trong lúc xóa khóa.
+    private static void ChangeCourseFolders(string sql, params SqlParameter[] parameters)
+    {
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        using var lockCommand = new SqlCommand("""
+            DECLARE @result INT;
+            EXEC @result = sys.sp_getapplock @Resource = N'CourseFolders',
+                @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 5000;
+            IF @result < 0
+                THROW 50003, N'Khóa học đang được cập nhật. Vui lòng thử lại.', 1;
+            """, conn, transaction);
+        lockCommand.ExecuteNonQuery();
+
+        using var cmd = new SqlCommand(sql, conn, transaction);
+        cmd.Parameters.AddRange(parameters);
+        cmd.ExecuteNonQuery();
+        transaction.Commit();
     }
 }
