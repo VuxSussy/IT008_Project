@@ -22,18 +22,18 @@ partial class AdminCoursePanel
         coursesTitleLabel = new Label();
         courseListBox = new ListBox();
         courseActions = new FlowLayoutPanel();
-        addCourseButton = new StudyButton();
-        renameCourseButton = new StudyButton();
-        deleteCourseButton = new StudyButton();
+        addCourseButton = new Button();
+        renameCourseButton = new Button();
+        deleteCourseButton = new Button();
         descriptionLabel = new Label();
         descriptionTextBox = new TextBox();
-        saveDescriptionButton = new StudyButton();
+        saveDescriptionButton = new Button();
         lessonsLayout = new TableLayoutPanel();
         lessonsTitleLabel = new Label();
-        lessonPanel = new FlowLayoutPanel();
+        lessonPanel = new Panel();
         addLessonLayout = new TableLayoutPanel();
         folderComboBox = new ComboBox();
-        addLessonButton = new StudyButton();
+        addLessonButton = new Button();
         folderStatusLabel = new Label();
         noteLabel = new Label();
         contentLayout.SuspendLayout();
@@ -141,10 +141,7 @@ partial class AdminCoursePanel
 
         lessonPanel.AutoScroll = true;
         lessonPanel.Dock = DockStyle.Fill;
-        lessonPanel.FlowDirection = FlowDirection.TopDown;
         lessonPanel.Name = "lessonPanel";
-        lessonPanel.WrapContents = false;
-        lessonPanel.ClientSizeChanged += lessonPanel_ClientSizeChanged;
 
         addLessonLayout.Name = "addLessonLayout";
         addLessonLayout.ColumnCount = 2;
@@ -227,18 +224,18 @@ partial class AdminCoursePanel
     private Label coursesTitleLabel;
     private ListBox courseListBox;
     private FlowLayoutPanel courseActions;
-    private StudyButton addCourseButton;
-    private StudyButton renameCourseButton;
-    private StudyButton deleteCourseButton;
+    private Button addCourseButton;
+    private Button renameCourseButton;
+    private Button deleteCourseButton;
     private Label descriptionLabel;
     private TextBox descriptionTextBox;
-    private StudyButton saveDescriptionButton;
+    private Button saveDescriptionButton;
     private TableLayoutPanel lessonsLayout;
     private Label lessonsTitleLabel;
-    private FlowLayoutPanel lessonPanel;
+    private Panel lessonPanel;
     private TableLayoutPanel addLessonLayout;
     private ComboBox folderComboBox;
-    private StudyButton addLessonButton;
+    private Button addLessonButton;
     private Label folderStatusLabel;
     private Label noteLabel;
 }

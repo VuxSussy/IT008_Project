@@ -83,8 +83,8 @@ public partial class AdminCoursePanel : UserControl
                 {
                     BackColor = StudyTheme.Canvas,
                     ColumnCount = 4,
-                    Height = ScaleSize(52),
-                    Margin = new Padding(0, 0, 0, ScaleSize(6)),
+                    Dock = DockStyle.Top,
+                    Height = ScaleSize(54),
                     Padding = new Padding(ScaleSize(8), 0, ScaleSize(4), 0),
                     RowCount = 1
                 };
@@ -101,9 +101,9 @@ public partial class AdminCoursePanel : UserControl
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleLeft
                 };
-                var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0 };
-                var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1 };
-                var removeButton = new StudyButton { Text = "Gỡ", Dock = DockStyle.Fill };
+                var upButton = new Button { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0 };
+                var downButton = new Button { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1 };
+                var removeButton = new Button { Text = "Gỡ", Dock = DockStyle.Fill };
                 upButton.AccessibleName = $"Đưa {lesson.Name} lên";
                 downButton.AccessibleName = $"Đưa {lesson.Name} xuống";
                 removeButton.AccessibleName = $"Gỡ {lesson.Name} khỏi khóa";
@@ -115,6 +115,7 @@ public partial class AdminCoursePanel : UserControl
                 row.Controls.Add(downButton, 2, 0);
                 row.Controls.Add(removeButton, 3, 0);
                 lessonPanel.Controls.Add(row);
+                row.BringToFront();
             }
 
             folderComboBox.DataSource = folders;
@@ -123,7 +124,6 @@ public partial class AdminCoursePanel : UserControl
         }
         finally
         {
-            ResizeLessonRows();
             lessonPanel.ResumeLayout();
         }
     }
@@ -134,19 +134,13 @@ public partial class AdminCoursePanel : UserControl
         {
             Text = message,
             ForeColor = StudyTheme.Muted,
+            Dock = DockStyle.Top,
             Height = ScaleSize(30),
             TextAlign = ContentAlignment.MiddleLeft
         });
     }
 
     private int ScaleSize(int size) => (int)Math.Round(StudyTheme.Scale(this, size));
-
-    private void ResizeLessonRows()
-    {
-        int width = Math.Max(0, lessonPanel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
-        foreach (Control row in lessonPanel.Controls)
-            row.Width = width;
-    }
 
     private void ChangeLessons(Action change)
     {
@@ -173,8 +167,6 @@ public partial class AdminCoursePanel : UserControl
     }
 
     private void courseListBox_SelectedIndexChanged(object? sender, EventArgs e) => Run(ShowSelectedCourse);
-
-    private void lessonPanel_ClientSizeChanged(object? sender, EventArgs e) => ResizeLessonRows();
 
     private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e)
         => addLessonButton.Enabled = SelectedCourse != null && folderComboBox.SelectedItem is Folder;
@@ -237,8 +229,8 @@ public partial class AdminCoursePanel : UserControl
         using var dialog = new Form
         {
             Text = caption,
-            AutoScaleMode = AutoScaleMode.Dpi,
-            ClientSize = new Size(384, 134),
+            AutoScaleMode = AutoScaleMode.None,
+            ClientSize = new Size(ScaleSize(384), ScaleSize(134)),
             FormBorderStyle = FormBorderStyle.FixedDialog,
             StartPosition = FormStartPosition.CenterParent,
             MinimizeBox = false,
@@ -246,19 +238,27 @@ public partial class AdminCoursePanel : UserControl
             ShowInTaskbar = false,
             Font = Font
         };
-        var label = new Label { Text = "Tên khóa học", AutoSize = true, Location = new Point(16, 14) };
+        var label = new Label { Text = "Tên khóa học", AutoSize = true, Location = new Point(ScaleSize(16), ScaleSize(14)) };
         var titleBox = new TextBox
         {
             Text = initialTitle,
             MaxLength = 100,
-            Location = new Point(16, 38),
-            Width = 352,
+            Location = new Point(ScaleSize(16), ScaleSize(38)),
+            Width = ScaleSize(352),
             AccessibleName = "Tên khóa học"
         };
-        var saveButton = new StudyButton { Text = "Lưu", Location = new Point(208, 82), Size = new Size(76, 34) };
-        var cancelButton = new StudyButton
+        var saveButton = new Button
         {
-            Text = "Hủy", DialogResult = DialogResult.Cancel, Location = new Point(292, 82), Size = new Size(76, 34)
+            Text = "Lưu",
+            Location = new Point(ScaleSize(208), ScaleSize(82)),
+            Size = new Size(ScaleSize(76), ScaleSize(34))
+        };
+        var cancelButton = new Button
+        {
+            Text = "Hủy",
+            DialogResult = DialogResult.Cancel,
+            Location = new Point(ScaleSize(292), ScaleSize(82)),
+            Size = new Size(ScaleSize(76), ScaleSize(34))
         };
         saveButton.Click += (_, _) =>
         {

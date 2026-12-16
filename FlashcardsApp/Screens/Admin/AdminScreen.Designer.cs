@@ -70,25 +70,29 @@ partial class AdminScreen
 
         courseButton.Name = "courseButton";
         courseButton.Text = "Khóa học";
-        courseButton.Size = new Size(106, 36);
+        courseButton.Font = new Font("Segoe UI", 9F);
+        courseButton.Size = new Size(112, 36);
         courseButton.Margin = new Padding(4, 0, 0, 0);
         courseButton.Click += courseButton_Click;
 
         seasonButton.Name = "seasonButton";
         seasonButton.Text = "Theo mùa";
-        seasonButton.Size = new Size(106, 36);
+        seasonButton.Font = new Font("Segoe UI", 9F);
+        seasonButton.Size = new Size(112, 36);
         seasonButton.Margin = new Padding(4, 0, 0, 0);
         seasonButton.Click += seasonButton_Click;
 
         challengeButton.Name = "challengeButton";
         challengeButton.Text = "Thử thách";
-        challengeButton.Size = new Size(106, 36);
+        challengeButton.Font = new Font("Segoe UI", 9F);
+        challengeButton.Size = new Size(112, 36);
         challengeButton.Margin = new Padding(4, 0, 0, 0);
         challengeButton.Click += challengeButton_Click;
 
         usersButton.Name = "usersButton";
         usersButton.Text = "Người dùng";
-        usersButton.Size = new Size(106, 36);
+        usersButton.Font = new Font("Segoe UI", 9F);
+        usersButton.Size = new Size(112, 36);
         usersButton.Margin = new Padding(4, 0, 0, 0);
         usersButton.Click += usersButton_Click;
 
