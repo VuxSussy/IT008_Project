@@ -6,7 +6,6 @@ namespace FlashcardsApp;
 // Xem docs/04-gui.md.
 public partial class AdminUserPanel : UserControl
 {
-    List<UserSummary> users;
     public AdminUserPanel()
     {
         InitializeComponent();
@@ -21,32 +20,37 @@ public partial class AdminUserPanel : UserControl
     // userGrid: Tên, Ngày tạo, Đã nhớ, Chuỗi ngày, Kỷ lục đua từ, Thử thách hôm nay
     private void LoadUsers()
     {
-        // TODO (#44): userGrid.DataSource = UserStore.GetAllUsers();
-        users = UserStore.GetAllUsers();
-        userGrid.DataSource = users;
+        userGrid.DataSource = UserStore.GetAllUsers();
     }
 
     // Nút Đặt lại mật khẩu, với dòng đang chọn trong userGrid
-    private void ResetPassword(UserSummary user)
+    private async Task ResetPasswordAsync(UserSummary user)
     {
         var answer = MessageBox.Show(this, $"Đặt lại mật khẩu của {user.Username} về 123456?", "Đặt lại mật khẩu",
             MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (answer != DialogResult.Yes) return;
 
-        // TODO (#44): gọi UserStore.ResetPassword(user.UserId) trong try/catch, lỗi thì báo bằng câu tiếng Việt (docs/02 quy tắc 3)
+        button_ResetPassword.Enabled = false;
         try
         {
-            UserStore.ResetPassword(user.UserId);
+            bool reset = await Task.Run(() => UserStore.ResetPassword(user.UserId));
+            if (IsDisposed) return;
 
-            MessageBox.Show(this, $"Đã đặt lại mật khẩu của {user.Username} về 123456.", "Đặt lại mật khẩu",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, reset ? $"Đã đặt lại mật khẩu của {user.Username} về 123456."
+                : "Tài khoản này không còn trong danh sách người dùng.", "Đặt lại mật khẩu",
+                MessageBoxButtons.OK, reset ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or UnauthorizedAccessException)
         {
             Debug.WriteLine(ex); // giữ chi tiết lỗi cho dev, không cho người dùng thấy
 
-            MessageBox.Show(this, "Không thể đặt lại mật khẩu. Vui lòng thử lại sau.", "Lỗi",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!IsDisposed)
+                MessageBox.Show(this, "Không thể đặt lại mật khẩu. Vui lòng thử lại sau.", "Lỗi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            if (!IsDisposed) button_ResetPassword.Enabled = true;
         }
     }
 
@@ -61,11 +65,11 @@ public partial class AdminUserPanel : UserControl
         SetUnitFormat(score, "từ");
         SetUnitFormat(streak, "ngày");
     }
-    private void button_ResetPassword_Click(object sender, EventArgs e)
+    private async void button_ResetPassword_Click(object? sender, EventArgs e)
     {
         if (userGrid.CurrentRow?.DataBoundItem is UserSummary user)
         {
-            ResetPassword(user); // user.UserId vẫn dùng được
+            await ResetPasswordAsync(user);
         }
     }
 

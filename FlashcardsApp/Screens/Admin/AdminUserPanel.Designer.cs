@@ -1,5 +1,3 @@
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
-
 namespace FlashcardsApp;
 
 partial class AdminUserPanel
@@ -25,6 +23,7 @@ partial class AdminUserPanel
         userGrid = new DataGridView();
         button_ResetPassword = new StudyButton();
         cardPanel1 = new CardPanel();
+        bottomPanel = new Panel();
         username = new DataGridViewTextBoxColumn();
         createdAt = new DataGridViewTextBoxColumn();
         streak = new DataGridViewTextBoxColumn();
@@ -49,9 +48,9 @@ partial class AdminUserPanel
         userGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
         dataGridViewCellStyle1.BackColor = Color.White;
-        dataGridViewCellStyle1.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        dataGridViewCellStyle1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 65, 85);
-        dataGridViewCellStyle1.Padding = new Padding(10, 10, 15, 12);
+        dataGridViewCellStyle1.Padding = new Padding(10, 10, 2, 12);
         dataGridViewCellStyle1.SelectionBackColor = Color.White;
         dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(51, 65, 85);
         dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
@@ -60,9 +59,9 @@ partial class AdminUserPanel
         userGrid.Columns.AddRange(new DataGridViewColumn[] { username, createdAt, streak, score, bestRush, todayChallenge });
         dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
         dataGridViewCellStyle3.BackColor = Color.White;
-        dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F);
         dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
-        dataGridViewCellStyle3.Padding = new Padding(15);
+        dataGridViewCellStyle3.Padding = new Padding(10, 12, 6, 12);
         dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(227, 245, 241);
         dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(15, 23, 42);
         dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
@@ -81,31 +80,33 @@ partial class AdminUserPanel
         // 
         // button_ResetPassword
         // 
-        button_ResetPassword.AutoSize = true;
         button_ResetPassword.BackColor = Color.White;
         button_ResetPassword.CornerRadius = 10;
         button_ResetPassword.FlatAppearance.BorderSize = 0;
         button_ResetPassword.FlatStyle = FlatStyle.Flat;
-        button_ResetPassword.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        button_ResetPassword.Font = new Font("Segoe UI", 10F);
         button_ResetPassword.ForeColor = Color.FromArgb(15, 23, 42);
-        button_ResetPassword.IconName = "review";
-        button_ResetPassword.ImageAlign = ContentAlignment.MiddleLeft;
-        button_ResetPassword.Location = new Point(0, 443);
+        button_ResetPassword.Location = new Point(0, 12);
         button_ResetPassword.Name = "button_ResetPassword";
-        button_ResetPassword.Padding = new Padding(30, 0, 30, 0);
-        button_ResetPassword.Size = new Size(222, 48);
+        button_ResetPassword.Size = new Size(170, 40);
         button_ResetPassword.TabIndex = 3;
         button_ResetPassword.Text = "Đặt lại mật khẩu";
-        button_ResetPassword.TextAlign = ContentAlignment.MiddleLeft;
         button_ResetPassword.UseVisualStyleBackColor = false;
         button_ResetPassword.Click += button_ResetPassword_Click;
+        // 
+        // bottomPanel
+        // 
+        bottomPanel.Controls.Add(button_ResetPassword);
+        bottomPanel.Dock = DockStyle.Bottom;
+        bottomPanel.Name = "bottomPanel";
+        bottomPanel.Size = new Size(1038, 52);
+        bottomPanel.TabIndex = 5;
         // 
         // cardPanel1
         // 
         cardPanel1.BackColor = Color.White;
         cardPanel1.Controls.Add(userGrid);
-        cardPanel1.Dock = DockStyle.Top;
-        cardPanel1.Location = new Point(1, 1);
+        cardPanel1.Dock = DockStyle.Fill;
         cardPanel1.Name = "cardPanel1";
         cardPanel1.Padding = new Padding(6);
         cardPanel1.Size = new Size(1038, 436);
@@ -119,7 +120,7 @@ partial class AdminUserPanel
         dataGridViewCellStyle2.BackColor = Color.White;
         dataGridViewCellStyle2.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
         dataGridViewCellStyle2.ForeColor = Color.FromArgb(15, 23, 42);
-        dataGridViewCellStyle2.Padding = new Padding(15);
+        dataGridViewCellStyle2.Padding = new Padding(10, 12, 6, 12);
         dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(227, 245, 241);
         dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(15, 23, 42);
         dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
@@ -133,7 +134,7 @@ partial class AdminUserPanel
         // 
         createdAt.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         createdAt.DataPropertyName = "CreatedAt";
-        createdAt.FillWeight = 130F;
+        createdAt.FillWeight = 115F;
         createdAt.HeaderText = "NGÀY TẠO";
         createdAt.Name = "createdAt";
         createdAt.ReadOnly = true;
@@ -159,7 +160,7 @@ partial class AdminUserPanel
         // 
         bestRush.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         bestRush.DataPropertyName = "BestRush";
-        bestRush.FillWeight = 130F;
+        bestRush.FillWeight = 150F;
         bestRush.HeaderText = "KỶ LỤC ĐUA TỪ";
         bestRush.Name = "bestRush";
         bestRush.ReadOnly = true;
@@ -168,7 +169,7 @@ partial class AdminUserPanel
         // 
         todayChallenge.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         todayChallenge.DataPropertyName = "TodayScore";
-        todayChallenge.FillWeight = 170F;
+        todayChallenge.FillWeight = 190F;
         todayChallenge.HeaderText = "THỬ THÁCH HÔM NAY";
         todayChallenge.Name = "todayChallenge";
         todayChallenge.ReadOnly = true;
@@ -179,7 +180,7 @@ partial class AdminUserPanel
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(247, 249, 250);
         Controls.Add(cardPanel1);
-        Controls.Add(button_ResetPassword);
+        Controls.Add(bottomPanel);
         Name = "AdminUserPanel";
         Padding = new Padding(1);
         Size = new Size(1040, 800);
@@ -193,9 +194,9 @@ partial class AdminUserPanel
     #endregion
 
     private DataGridView userGrid;
-    private Panel pnlTable;
     private StudyButton button_ResetPassword;
     private CardPanel cardPanel1;
+    private Panel bottomPanel;
     private DataGridViewTextBoxColumn username;
     private DataGridViewTextBoxColumn createdAt;
     private DataGridViewTextBoxColumn streak;

@@ -36,7 +36,7 @@ partial class AdminCoursePanel
         lessonsTitleLabel = new Label();
         addLessonLayout = new TableLayoutPanel();
         folderComboBox = new ComboBox();
-        addLessonButton = new Button();
+        addLessonButton = new StudyButton();
         folderStatusLabel = new Label();
         noteLabel = new Label();
         courseLayout.SuspendLayout();
@@ -130,13 +130,11 @@ partial class AdminCoursePanel
         addCourseButton.FlatStyle = FlatStyle.Flat;
         addCourseButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
         addCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
-        addCourseButton.IconName = "plus";
         addCourseButton.Location = new Point(3, 3);
         addCourseButton.Name = "addCourseButton";
-        addCourseButton.Size = new Size(141, 36);
+        addCourseButton.Size = new Size(100, 36);
         addCourseButton.TabIndex = 0;
-        addCourseButton.Text = "Khoá mới";
-        addCourseButton.TextAlign = ContentAlignment.MiddleLeft;
+        addCourseButton.Text = "+ Khóa mới";
         addCourseButton.UseVisualStyleBackColor = false;
         addCourseButton.Click += addCourseButton_Click;
         // 
@@ -147,9 +145,9 @@ partial class AdminCoursePanel
         renameCourseButton.FlatStyle = FlatStyle.Flat;
         renameCourseButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
         renameCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
-        renameCourseButton.Location = new Point(150, 3);
+        renameCourseButton.Location = new Point(109, 3);
         renameCourseButton.Name = "renameCourseButton";
-        renameCourseButton.Size = new Size(98, 36);
+        renameCourseButton.Size = new Size(74, 36);
         renameCourseButton.TabIndex = 1;
         renameCourseButton.Text = "Đổi tên";
         renameCourseButton.UseVisualStyleBackColor = false;
@@ -162,11 +160,11 @@ partial class AdminCoursePanel
         deleteCourseButton.FlatStyle = FlatStyle.Flat;
         deleteCourseButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
         deleteCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
-        deleteCourseButton.Location = new Point(254, 3);
+        deleteCourseButton.Location = new Point(189, 3);
         deleteCourseButton.Name = "deleteCourseButton";
-        deleteCourseButton.Size = new Size(62, 36);
+        deleteCourseButton.Size = new Size(52, 36);
         deleteCourseButton.TabIndex = 2;
-        deleteCourseButton.Text = "Xoá";
+        deleteCourseButton.Text = "Xóa";
         deleteCourseButton.UseVisualStyleBackColor = false;
         deleteCourseButton.Click += deleteCourseButton_Click;
         // 
@@ -174,16 +172,17 @@ partial class AdminCoursePanel
         // 
         courseListBox.AccessibleName = "Danh sách khóa học";
         courseListBox.BackColor = Color.White;
-        courseListBox.BorderStyle = BorderStyle.FixedSingle;
+        courseListBox.BorderStyle = BorderStyle.None;
+        courseListBox.DrawMode = DrawMode.OwnerDrawFixed;
         courseListBox.DisplayMember = "Title";
         courseListBox.Dock = DockStyle.Fill;
-        courseListBox.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-        courseListBox.HorizontalScrollbar = true;
+        courseListBox.Font = new Font("Segoe UI", 10.5F);
         courseListBox.IntegralHeight = false;
         courseListBox.Location = new Point(17, 49);
         courseListBox.Name = "courseListBox";
         courseListBox.Size = new Size(315, 386);
         courseListBox.TabIndex = 1;
+        courseListBox.DrawItem += courseListBox_DrawItem;
         courseListBox.SelectedIndexChanged += courseListBox_SelectedIndexChanged;
         // 
         // descriptionLabel
@@ -323,6 +322,7 @@ partial class AdminCoursePanel
         folderComboBox.Name = "folderComboBox";
         folderComboBox.Size = new Size(467, 23);
         folderComboBox.TabIndex = 0;
+        folderComboBox.SelectedIndexChanged += folderComboBox_SelectedIndexChanged;
         // 
         // addLessonButton
         // 
@@ -333,6 +333,7 @@ partial class AdminCoursePanel
         addLessonButton.Size = new Size(104, 36);
         addLessonButton.TabIndex = 1;
         addLessonButton.Text = "Thêm bài";
+        addLessonButton.Click += addLessonButton_Click;
         // 
         // folderStatusLabel
         // 
@@ -393,7 +394,7 @@ partial class AdminCoursePanel
     private Label lessonsTitleLabel;
     private TableLayoutPanel addLessonLayout;
     private ComboBox folderComboBox;
-    private Button addLessonButton;
+    private StudyButton addLessonButton;
     private Label folderStatusLabel;
     private Label noteLabel;
     private CardPanel cardPanel3;

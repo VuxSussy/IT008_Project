@@ -15,6 +15,7 @@ public partial class AdminCoursePanel : UserControl
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        courseListBox.ItemHeight = ScaleSize(40);
         if (DesignMode) return;
 
         Run(() => LoadCourses());
@@ -96,14 +97,17 @@ public partial class AdminCoursePanel : UserControl
 
                 var label = new Label
                 {
-                    Text = $"Bài {i + 1} · {lesson.Name}\n{lesson.WordCount} từ",
+                    // Nhiều thư mục đã tự ghi "Bài 1" trong tên, không ghi thêm lần nữa
+                    Text = (lesson.Name.StartsWith($"Bài {i + 1}", StringComparison.OrdinalIgnoreCase) ? "" : $"Bài {i + 1} · ")
+                        + $"{lesson.Name}\n{lesson.WordCount} từ",
+                    UseMnemonic = false,
                     AutoEllipsis = true,
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleLeft
                 };
-                var upButton = new Button { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0 };
-                var downButton = new Button { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1 };
-                var removeButton = new Button { Text = "Gỡ", Dock = DockStyle.Fill };
+                var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0 };
+                var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1 };
+                var removeButton = new StudyButton { Text = "Gỡ", Dock = DockStyle.Fill };
                 upButton.AccessibleName = $"Đưa {lesson.Name} lên";
                 downButton.AccessibleName = $"Đưa {lesson.Name} xuống";
                 removeButton.AccessibleName = $"Gỡ {lesson.Name} khỏi khóa";
@@ -118,6 +122,7 @@ public partial class AdminCoursePanel : UserControl
                 row.BringToFront();
             }
 
+            folderComboBox.DisplayMember = "Name"; // gán DataSource = null ở trên làm mất cột hiển thị
             folderComboBox.DataSource = folders;
             folderComboBox.Enabled = folders.Count > 0;
             folderStatusLabel.Text = folders.Count == 0 ? "Không còn thư mục để thêm." : "";
@@ -126,6 +131,29 @@ public partial class AdminCoursePanel : UserControl
         {
             lessonPanel.ResumeLayout();
         }
+    }
+
+    // Khóa đang chọn có nền xanh nhạt bo góc, giống cột bên trái của màn Khóa học và Thư mục
+    private void courseListBox_DrawItem(object? sender, DrawItemEventArgs e)
+    {
+        if (e.Index < 0 || courseListBox.Items[e.Index] is not Course course) return;
+
+        using var background = new SolidBrush(courseListBox.BackColor);
+        e.Graphics.FillRectangle(background, e.Bounds);
+
+        bool isSelected = (e.State & DrawItemState.Selected) != 0;
+        if (isSelected)
+        {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var fill = new SolidBrush(StudyTheme.SoftTeal);
+            using var path = StudyTheme.RoundedRectangle(Rectangle.Inflate(e.Bounds, 0, -ScaleSize(2)), ScaleSize(8));
+            e.Graphics.FillPath(fill, path);
+        }
+
+        using var font = StudyTheme.CreateFont(10.5F, isSelected ? FontStyle.Bold : FontStyle.Regular);
+        TextRenderer.DrawText(e.Graphics, course.Title, font, Rectangle.Inflate(e.Bounds, -ScaleSize(12), 0),
+            isSelected ? StudyTheme.DarkTeal : StudyTheme.Ink,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
     private void AddLessonMessage(string message)
@@ -247,13 +275,13 @@ public partial class AdminCoursePanel : UserControl
             Width = ScaleSize(352),
             AccessibleName = "Tên khóa học"
         };
-        var saveButton = new Button
+        var saveButton = new StudyButton
         {
             Text = "Lưu",
             Location = new Point(ScaleSize(208), ScaleSize(82)),
             Size = new Size(ScaleSize(76), ScaleSize(34))
         };
-        var cancelButton = new Button
+        var cancelButton = new StudyButton
         {
             Text = "Hủy",
             DialogResult = DialogResult.Cancel,
@@ -277,6 +305,7 @@ public partial class AdminCoursePanel : UserControl
         dialog.CancelButton = cancelButton;
         dialog.ActiveControl = titleBox;
         titleBox.SelectAll();
+        StudyTheme.Observe(dialog);
         return dialog.ShowDialog(this) == DialogResult.OK ? titleBox.Text.Trim() : null;
     }
 

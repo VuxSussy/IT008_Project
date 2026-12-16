@@ -33,15 +33,14 @@ public partial class LeaderboardScreen : UserControl
         detail.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, FontStyle.Regular);
 
         // ===== Vẽ hình tròn vàng - bạc - đồng cho hạng 1, 2, 3 =====
-        rankGrid.CellPainting -= RankGrid_CellPainting;
         rankGrid.CellPainting += RankGrid_CellPainting;
     }
 
-    private void RankGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+    private void RankGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
 
         // Chỉ xử lý cột rank, bỏ qua header
-        if (e.RowIndex < 0 || e.ColumnIndex != rank.Index) return;
+        if (e.RowIndex < 0 || e.ColumnIndex != rank.Index || e.Graphics is not { } graphics) return;
 
         if (!int.TryParse(Convert.ToString(e.Value), out int rankValue)
             || rankValue < 1 || rankValue > 3)
@@ -72,21 +71,24 @@ public partial class LeaderboardScreen : UserControl
                             | DataGridViewPaintParts.SelectionBackground);
 
         // Hình tròn nằm giữa ô
-        int size = 26;
+        int size = Math.Min((int)StudyTheme.Scale(rankGrid, 26), Math.Min(e.CellBounds.Width, e.CellBounds.Height) - 2);
+        if (size <= 0) return;
         var circle = new Rectangle(
             e.CellBounds.X + (e.CellBounds.Width - size) / 2,
             e.CellBounds.Y + (e.CellBounds.Height - size) / 2,
             size, size);
 
-        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        using (var brush = new SolidBrush(circleColor))
-            e.Graphics.FillEllipse(brush, circle);
+        var smoothing = graphics.SmoothingMode;
+        using var brush = new SolidBrush(circleColor);
+        graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        graphics.FillEllipse(brush, circle);
+        graphics.SmoothingMode = smoothing;
 
         // Số hạng nằm giữa hình tròn
         TextRenderer.DrawText(
-            e.Graphics,
+            graphics,
             rankValue.ToString(),
-            e.CellStyle.Font,
+            e.CellStyle?.Font ?? rankGrid.Font,
             circle,
             textColor,
             TextFormatFlags.HorizontalCenter
@@ -102,29 +104,25 @@ public partial class LeaderboardScreen : UserControl
     public void ShowTab(string tab)
     {
         List<RankRow> rows;
-        formatButton(todayButton);
-        formatButton(weekButton);
-        formatButton(rushButton);
-        formatButton(streakButton);
         try
         {
             switch (tab)
             {
                 case TodayTab:
                     rows = ChallengeStore.GetRanking(DateTime.Today);
-                    formatButton_activate(todayButton);
+                    SelectTab(todayButton);
                     break;
                 case WeekTab:
                     rows = ChallengeStore.GetWeekRanking();
-                    formatButton_activate(weekButton);
+                    SelectTab(weekButton);
                     break;
                 case RushTab:
                     rows = RushStore.GetRanking();
-                    formatButton_activate(rushButton);
+                    SelectTab(rushButton);
                     break;
                 default:
                     rows = ActivityStore.GetStreakRanking();
-                    formatButton_activate(streakButton);
+                    SelectTab(streakButton);
                     break;
             }
         }
@@ -141,6 +139,7 @@ public partial class LeaderboardScreen : UserControl
         //   - người đang đăng nhập ngoài top 10 thì myRankLabel ghi "Bạn đang hạng 14", không thì ẩn
         //   Làm tab Chuỗi ngày trước vì hàm đã có từ #38
 
+        using var pause = new PaintPause(this); // đổ xong cả bảng mới vẽ
         rankGrid.Rows.Clear();
         HideUserRank();
         for (int i = 0;i < rows.Count(); i++)
@@ -150,7 +149,7 @@ public partial class LeaderboardScreen : UserControl
                 rankGrid.Rows.Add(rows[i].Rank, rows[i].Username, rows[i].Score, rows[i].Detail);
                 if (rows[i].Rank > 0 && rows[i].Rank < 4)
                 {
-                    rankGrid.Rows[i].DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0); ;
+                    rankGrid.Rows[i].DefaultCellStyle.Font = StudyTheme.CreateFont(10.2F, FontStyle.Bold);
                 }
             }
 
@@ -163,19 +162,38 @@ public partial class LeaderboardScreen : UserControl
             }
         }
         rankGrid.ClearSelection();
+        UpdateGridHeight();
     }
-    //Tô màu button đang chọn
-    private void formatButton_activate(System.Windows.Forms.Button button)
+    // Tô nút tab đang chọn, bỏ tô ba nút còn lại
+    private void SelectTab(StudyButton tabButton)
     {
-        button.BackColor = StudyTheme.Slate;
-        button.ForeColor = Color.White;
+        foreach (var button in new[] { todayButton, weekButton, rushButton, streakButton })
+            button.Selected = button == tabButton;
     }
-    //Reset màu button đang chọn
-    private void formatButton(System.Windows.Forms.Button button)
+
+    // Khung bảng ôm vừa số dòng. Nhiều dòng quá thì dừng ở đáy màn và bảng tự cuộn.
+    private void UpdateGridHeight()
     {
-        button.BackColor = Color.White;
-        button.ForeColor = StudyTheme.Ink;
+        int S(float value) => (int)StudyTheme.Scale(this, value);
+
+        bool isEmpty = rankGrid.RowCount == 0;
+        rankGrid.Visible = !isEmpty;
+        emptyLabel.Visible = isEmpty;
+
+        int needed = isEmpty
+            ? S(120)
+            : rankGrid.ColumnHeadersHeight + rankGrid.Rows.GetRowsHeight(DataGridViewElementStates.None) + gridPanel.Padding.Vertical + S(6);
+        int available = pageLayout.ClientSize.Height - pageLayout.Padding.Vertical - (int)pageLayout.RowStyles[0].Height
+            - (yourRankpanel.Visible ? yourRankpanel.Height + S(12) : 0);
+        pageLayout.RowStyles[1].Height = Math.Clamp(needed, 0, Math.Max(0, available));
     }
+
+    private void pageLayout_Resize(object? sender, EventArgs e)
+    {
+        pageLayout.ColumnStyles[1].Width = PageLayout.ColumnWidth(pageLayout);
+        UpdateGridHeight();
+    }
+
     //Ẩn/Hiện rank người đăng nhập
     private void HideUserRank()
     {
