@@ -92,7 +92,9 @@ partial class AdminCoursePanel
         courseActions.Dock = DockStyle.Fill;
         courseActions.Margin = new Padding(0);
         courseActions.WrapContents = false;
-        courseActions.Controls.AddRange(new Control[] { addCourseButton, renameCourseButton, deleteCourseButton });
+        courseActions.Controls.Add(addCourseButton);
+        courseActions.Controls.Add(renameCourseButton);
+        courseActions.Controls.Add(deleteCourseButton);
 
         addCourseButton.Size = new Size(84, 34);
         renameCourseButton.Size = new Size(72, 34);

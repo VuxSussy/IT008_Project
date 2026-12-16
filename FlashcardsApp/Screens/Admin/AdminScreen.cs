@@ -4,6 +4,8 @@ namespace FlashcardsApp;
 
 public partial class AdminScreen : UserControl
 {
+    private Button? selectedTab;
+
     public AdminScreen()
     {
         InitializeComponent();
@@ -16,9 +18,9 @@ public partial class AdminScreen : UserControl
             ShowTab(courseButton, () => new AdminCoursePanel());
     }
 
-    private void ShowTab(StudyButton button, Func<UserControl> createPanel)
+    private void ShowTab(Button button, Func<UserControl> createPanel)
     {
-        if (button.Selected) return;
+        if (selectedTab == button) return;
 
         UserControl panel;
         try
@@ -38,10 +40,17 @@ public partial class AdminScreen : UserControl
 
         panel.Dock = DockStyle.Fill;
         tabContentPanel.Controls.Add(panel);
-        courseButton.Selected = button == courseButton;
-        seasonButton.Selected = button == seasonButton;
-        challengeButton.Selected = button == challengeButton;
-        usersButton.Selected = button == usersButton;
+        if (selectedTab != null)
+        {
+            selectedTab.BackColor = Color.White;
+            selectedTab.ForeColor = StudyTheme.Ink;
+            selectedTab.FlatAppearance.BorderColor = StudyTheme.Line;
+        }
+
+        selectedTab = button;
+        selectedTab.BackColor = StudyTheme.SoftTeal;
+        selectedTab.ForeColor = StudyTheme.DarkTeal;
+        selectedTab.FlatAppearance.BorderColor = StudyTheme.Teal;
     }
 
     private void courseButton_Click(object? sender, EventArgs e)

@@ -20,15 +20,13 @@ partial class AdminScreen
         screenLayout = new TableLayoutPanel();
         headerLayout = new TableLayoutPanel();
         titleLabel = new Label();
-        tabsLayout = new FlowLayoutPanel();
-        courseButton = new StudyButton();
-        seasonButton = new StudyButton();
-        challengeButton = new StudyButton();
-        usersButton = new StudyButton();
+        courseButton = new Button();
+        seasonButton = new Button();
+        challengeButton = new Button();
+        usersButton = new Button();
         tabContentPanel = new Panel();
         screenLayout.SuspendLayout();
         headerLayout.SuspendLayout();
-        tabsLayout.SuspendLayout();
         SuspendLayout();
 
         screenLayout.Name = "screenLayout";
@@ -43,15 +41,18 @@ partial class AdminScreen
         screenLayout.Controls.Add(tabContentPanel, 0, 1);
 
         headerLayout.Name = "headerLayout";
-        headerLayout.ColumnCount = 2;
+        headerLayout.ColumnCount = 5;
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
+
         headerLayout.RowCount = 1;
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         headerLayout.Dock = DockStyle.Fill;
         headerLayout.Margin = new Padding(0, 0, 0, 12);
         headerLayout.Controls.Add(titleLabel, 0, 0);
-        headerLayout.Controls.Add(tabsLayout, 1, 0);
 
         titleLabel.Name = "titleLabel";
         titleLabel.Dock = DockStyle.Fill;
@@ -60,40 +61,57 @@ partial class AdminScreen
         titleLabel.Text = "Quản trị";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
 
-        tabsLayout.Name = "tabsLayout";
-        tabsLayout.Anchor = AnchorStyles.Right;
-        tabsLayout.AutoSize = true;
-        tabsLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        tabsLayout.Margin = new Padding(0);
-        tabsLayout.WrapContents = false;
-        tabsLayout.Controls.AddRange(new Control[] { courseButton, seasonButton, challengeButton, usersButton });
 
         courseButton.Name = "courseButton";
         courseButton.Text = "Khóa học";
         courseButton.Font = new Font("Segoe UI", 9F);
-        courseButton.Size = new Size(112, 36);
-        courseButton.Margin = new Padding(4, 0, 0, 0);
+        courseButton.BackColor = Color.White;
+        courseButton.FlatStyle = FlatStyle.Flat;
+        courseButton.FlatAppearance.BorderColor = StudyTheme.Line;
+        courseButton.ForeColor = StudyTheme.Ink;
+        courseButton.UseVisualStyleBackColor = false;
+        courseButton.Dock = DockStyle.Fill;
+        courseButton.Margin = new Padding(4, 6, 0, 6);
+        headerLayout.Controls.Add(courseButton, 1, 0);
         courseButton.Click += courseButton_Click;
 
         seasonButton.Name = "seasonButton";
         seasonButton.Text = "Theo mùa";
         seasonButton.Font = new Font("Segoe UI", 9F);
-        seasonButton.Size = new Size(112, 36);
-        seasonButton.Margin = new Padding(4, 0, 0, 0);
+        seasonButton.BackColor = Color.White;
+        seasonButton.FlatStyle = FlatStyle.Flat;
+        seasonButton.FlatAppearance.BorderColor = StudyTheme.Line;
+        seasonButton.ForeColor = StudyTheme.Ink;
+        seasonButton.UseVisualStyleBackColor = false;
+        seasonButton.Dock = DockStyle.Fill;
+        seasonButton.Margin = new Padding(4, 6, 0, 6);
+        headerLayout.Controls.Add(seasonButton, 2, 0);
         seasonButton.Click += seasonButton_Click;
 
         challengeButton.Name = "challengeButton";
         challengeButton.Text = "Thử thách";
         challengeButton.Font = new Font("Segoe UI", 9F);
-        challengeButton.Size = new Size(112, 36);
-        challengeButton.Margin = new Padding(4, 0, 0, 0);
+        challengeButton.BackColor = Color.White;
+        challengeButton.FlatStyle = FlatStyle.Flat;
+        challengeButton.FlatAppearance.BorderColor = StudyTheme.Line;
+        challengeButton.ForeColor = StudyTheme.Ink;
+        challengeButton.UseVisualStyleBackColor = false;
+        challengeButton.Dock = DockStyle.Fill;
+        challengeButton.Margin = new Padding(4, 6, 0, 6);
+        headerLayout.Controls.Add(challengeButton, 3, 0);
         challengeButton.Click += challengeButton_Click;
 
         usersButton.Name = "usersButton";
         usersButton.Text = "Người dùng";
         usersButton.Font = new Font("Segoe UI", 9F);
-        usersButton.Size = new Size(112, 36);
-        usersButton.Margin = new Padding(4, 0, 0, 0);
+        usersButton.BackColor = Color.White;
+        usersButton.FlatStyle = FlatStyle.Flat;
+        usersButton.FlatAppearance.BorderColor = StudyTheme.Line;
+        usersButton.ForeColor = StudyTheme.Ink;
+        usersButton.UseVisualStyleBackColor = false;
+        usersButton.Dock = DockStyle.Fill;
+        usersButton.Margin = new Padding(4, 6, 0, 6);
+        headerLayout.Controls.Add(usersButton, 4, 0);
         usersButton.Click += usersButton_Click;
 
         tabContentPanel.Dock = DockStyle.Fill;
@@ -106,7 +124,6 @@ partial class AdminScreen
         Controls.Add(screenLayout);
         Name = "AdminScreen";
         Size = new Size(1040, 800);
-        tabsLayout.ResumeLayout(false);
         headerLayout.ResumeLayout(false);
         headerLayout.PerformLayout();
         screenLayout.ResumeLayout(false);
@@ -118,10 +135,9 @@ partial class AdminScreen
     private TableLayoutPanel screenLayout;
     private TableLayoutPanel headerLayout;
     private Label titleLabel;
-    private FlowLayoutPanel tabsLayout;
-    private StudyButton courseButton;
-    private StudyButton seasonButton;
-    private StudyButton challengeButton;
-    private StudyButton usersButton;
+    private Button courseButton;
+    private Button seasonButton;
+    private Button challengeButton;
+    private Button usersButton;
     private Panel tabContentPanel;
 }
