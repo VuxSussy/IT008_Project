@@ -588,7 +588,27 @@ public partial class FolderScreen : UserControl
 
     private void importButton_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show("Chức năng Nhập nhiều từ (Sáng tạo #15) sẽ được bổ sung sau!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (selectedFolder is null)
+        {
+            MessageBox.Show(this, "Vui lòng chọn một thư mục trước khi nhập từ vựng.",
+                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var dialog = new ImportWordsDialog(selectedFolder.Id);
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            try
+            {
+                UpdateAllFolderCardCounts();
+                folderListBox.Invalidate();
+                LoadCardsForFolder(selectedFolder.Id);
+            }
+            catch (SqlException ex)
+            {
+                ShowLoadError(ex);
+            }
+        }
     }
 }
 
