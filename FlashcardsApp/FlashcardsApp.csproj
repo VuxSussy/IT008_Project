@@ -49,6 +49,10 @@
     <Compile Update="Screens\Rush\RushScreen.Designer.cs" DependentUpon="RushScreen.cs" />
     <Compile Update="Screens\Leaderboard\LeaderboardScreen.cs" SubType="UserControl" />
     <Compile Update="Screens\Leaderboard\LeaderboardScreen.Designer.cs" DependentUpon="LeaderboardScreen.cs" />
+    <Compile Update="Screens\Profile\ProfileScreen.cs" SubType="UserControl" />
+    <Compile Update="Screens\Profile\ProfileScreen.Designer.cs" DependentUpon="ProfileScreen.cs" />
+    <Compile Update="Screens\Settings\SettingsScreen.cs" SubType="UserControl" />
+    <Compile Update="Screens\Settings\SettingsScreen.Designer.cs" DependentUpon="SettingsScreen.cs" />
     <Compile Update="Screens\Admin\AdminScreen.cs" SubType="UserControl" />
     <Compile Update="Screens\Admin\AdminScreen.Designer.cs" DependentUpon="AdminScreen.cs" />
     <Compile Update="Screens\Admin\AdminCoursePanel.cs" SubType="UserControl" />

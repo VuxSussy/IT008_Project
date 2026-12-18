@@ -1,4 +1,5 @@
 using Microsoft.Data.SqlClient;
+using Microsoft.Win32;
 
 namespace FlashcardsApp;
 
@@ -7,20 +8,54 @@ public partial class MainWindow : Form
 {
     // Màn đang hiện trong contentPanel
     private UserControl? currentScreen;
-    private Panel overlayPanel;
+    private DimPanel overlayPanel = null!;
+    private readonly System.Windows.Forms.Timer backdropTimer = new() { Interval = 150 };
+    private SettingsScreen? settingsScreen; // khác null khi Cài đặt đang mở
 
     public MainWindow()
     {
         InitializeComponent();
-        InitializeOverlay(); 
+        InitializeOverlay();
+        Icon = StudyTheme.AppIcon;
+        menuPanel.Resize += (_, _) => UpdateMenuHeight();
+        StudyTheme.Observe(this);
+        SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
+    }
+
+    // Windows vừa đổi sáng, tối: app đang để "Theo hệ thống" thì đổi theo
+    private void SystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category != UserPreferenceCategory.General) return;
+
+        using var pause = new PaintPause(rootPanel);
+        StudyTheme.Refresh(this);
+        RefreshBackdrop();
+    }
+
+    // Đổi sáng, tối cho cả cửa sổ trong một lần vẽ. Trả về false khi không lưu được lựa chọn trên máy.
+    public bool ChangeTheme(ThemeMode mode)
+    {
+        using var pause = new PaintPause(rootPanel);
+        var saved = StudyTheme.SetMode(mode, this);
+        RefreshBackdrop();
+        return saved;
+    }
+
+    // SystemEvents sống suốt đời app, không hủy đăng ký thì cửa sổ đã đóng vẫn bị giữ lại
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged;
+        backdropTimer.Dispose();
+        base.OnFormClosed(e);
     }
 
     private void MainWindow_Load(object? sender, EventArgs e)
     {
-        // Cửa sổ không to hơn màn hình máy đang dùng (laptop màn nhỏ)
+        // Mở cao khoảng 80% màn hình, rộng theo tỉ lệ 16:10 để không bị bè trên màn siêu rộng.
+        // Không nhỏ hơn cỡ thiết kế và không tràn ra ngoài (laptop màn nhỏ).
         var screenArea = Screen.FromControl(this).WorkingArea;
-        var width = Math.Min(Width, screenArea.Width - 24);
-        var height = Math.Min(Height, screenArea.Height - 24);
+        var height = Math.Min(Math.Max(Height, screenArea.Height * 4 / 5), screenArea.Height - 24);
+        var width = Math.Min(Math.Max(Width, height * 16 / 10), screenArea.Width - 24);
         Size = new Size(width, height);
         CenterToScreen();
 
@@ -28,15 +63,28 @@ public partial class MainWindow : Form
         ShowScreen(new OverviewScreen());
     }
 
-    // Ô tài khoản cuối menu, và nhóm QUẢN TRỊ chỉ hiện với tài khoản Admin
+    // Cửa sổ thấp thì các mục menu thu lại (từ 42 xuống ít nhất 32) để nút Quản trị không đè lên ô tài khoản
+    private void UpdateMenuHeight()
+    {
+        var buttons = menuLayout.Controls.OfType<StudyButton>().ToList();
+        var otherRows = StudyTheme.Scale(this, 72 + 3 * 28 + 12 + 52); // tên app, 3 tên nhóm, khoảng trống trên Quản trị, ô tài khoản
+        var available = menuPanel.ClientSize.Height - menuPanel.Padding.Vertical - otherRows;
+        var height = Math.Clamp(available / buttons.Count, StudyTheme.Scale(this, 32), StudyTheme.Scale(this, 42));
+
+        menuLayout.SuspendLayout();
+        foreach (var button in buttons)
+            menuLayout.RowStyles[menuLayout.GetRow(button)].Height = (int)height;
+        menuLayout.ResumeLayout();
+    }
+
+    // Ô tài khoản cuối menu, và nút Quản trị chỉ hiện với tài khoản Admin
     private void ShowUser()
     {
         var user = Session.CurrentUser;
         if (user == null) return;
 
-        avatarBox.Text = user.Username;
-        userLabel.Text = user.Username + "\n" + (user.IsAdmin ? "Admin" : "User");
-        adminGroupLabel.Visible = user.IsAdmin;
+        accountButton.Text = user.Username;
+        accountButton.Role = user.IsAdmin ? "Admin" : "User";
         adminButton.Visible = user.IsAdmin;
     }
 
@@ -46,12 +94,17 @@ public partial class MainWindow : Form
     {
         var oldScreen = currentScreen;
         currentScreen = screen;
+        SelectMenuButton(); // sáng mục menu ngay để cú bấm có phản hồi, nội dung tới sau
 
+        // Màn cũ vẫn hiện trên màn hình cho tới khi màn mới đọc xong dữ liệu và xếp xong chỗ
         screen.Dock = DockStyle.Fill;
-        contentPanel.SuspendLayout(); // tạm dừng sắp xếp để màn không bị nháy khi đổi
-        contentPanel.Controls.Clear();
-        contentPanel.Controls.Add(screen);
-        contentPanel.ResumeLayout();
+        using (new PaintPause(contentPanel))
+        {
+            contentPanel.SuspendLayout();
+            contentPanel.Controls.Clear();
+            contentPanel.Controls.Add(screen);
+            contentPanel.ResumeLayout();
+        }
 
         // Hủy màn cũ sau khi cú bấm xử lý xong, vì nút "Học ngay" vừa được bấm nằm trong chính màn cũ
         if (oldScreen != null)
@@ -60,11 +113,11 @@ public partial class MainWindow : Form
         }
 
         screen.Focus();
-        UpdateMenu();
+        RefreshMistakeBadge();
     }
 
-    // Tô nút menu của màn đang mở, cập nhật số từ trên nút Sổ lỗi
-    private void UpdateMenu()
+    // Tô nút menu của màn đang mở và vẽ lại ngay, không đợi màn mới dựng xong
+    private void SelectMenuButton()
     {
         overviewButton.Selected = currentScreen is OverviewScreen;
         courseButton.Selected = currentScreen is CourseScreen;
@@ -77,29 +130,55 @@ public partial class MainWindow : Form
         leaderboardButton.Selected = currentScreen is LeaderboardScreen;
         matchButton.Selected = currentScreen is MatchScreen;
         adminButton.Selected = currentScreen is AdminScreen;
+        accountButton.Selected = currentScreen is ProfileScreen;
 
-        RefreshMistakeBadge();
+        foreach (Control button in menuLayout.Controls)
+            button.Update();
+        accountButton.Update();
     }
 
-    private void InitializeOverlay() //Hiệu ứng làm mờ cửa sổ cha (MainWindow)
+    // Lớp phủ làm mờ cả cửa sổ, kể cả menu. Dùng cho Cài đặt và hộp thoại.
+    private void InitializeOverlay()
     {
-        overlayPanel = new Panel();
-
-        overlayPanel.Dock = DockStyle.Fill;
-        overlayPanel.BackColor = Color.FromArgb(120, 247, 249, 250);
-        overlayPanel.Visible = false;
-
-        this.Controls.Add(overlayPanel);
-        overlayPanel.BringToFront();
+        overlayPanel = new DimPanel { Name = "overlayPanel", Visible = false };
+        overlayPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        overlayPanel.Click += (_, _) => CloseSettings(); // bấm ra ngoài khung Cài đặt thì đóng
+        overlayPanel.Resize += (_, _) =>
+        {
+            PlaceSettings();
+            backdropTimer.Stop();
+            backdropTimer.Start(); // kéo cửa sổ xong mới chụp lại, chụp liên tục thì giật
+        };
+        backdropTimer.Tick += (_, _) => RefreshBackdrop();
+        rootPanel.Controls.Add(overlayPanel);
     }
 
     public void ShowOverlay(bool isShow)
     {
-        overlayPanel.Visible = isShow;
-        if (isShow)
+        if (isShow) PrepareOverlay(); // chụp trước khi ngừng vẽ
+
+        using (new PaintPause(rootPanel))
         {
-            overlayPanel.BringToFront();
+            if (isShow) overlayPanel.BringToFront();
+            overlayPanel.Visible = isShow;
         }
+    }
+
+    private void PrepareOverlay()
+    {
+        overlayPanel.Bounds = rootPanel.ClientRectangle;
+        overlayPanel.TakeScreenshot();
+    }
+
+    // Cửa sổ đổi cỡ hoặc đổi sáng, tối khi Cài đặt đang mở: chụp lại phần app bên dưới
+    public void RefreshBackdrop()
+    {
+        backdropTimer.Stop();
+        if (settingsScreen == null || WindowState == FormWindowState.Minimized) return;
+
+        SetMainVisible(true);
+        overlayPanel.TakePicture(menuPanel, menuBorder, contentPanel);
+        SetMainVisible(false);
     }
 
     internal void RefreshMistakeBadge()
@@ -175,17 +254,84 @@ public partial class MainWindow : Form
         ShowScreen(new AdminScreen());
     }
 
-    // Mở lại app từ đầu: Session mất, Program.cs mở lại hộp đăng nhập (#36)
-    private void logoutButton_Click(object? sender, EventArgs e)
+    private void settingsButton_Click(object? sender, EventArgs e)
     {
-        Application.Restart();
+        OpenSettings();
     }
 
+    private void accountButton_Click(object? sender, EventArgs e)
+    {
+        ShowScreen(new ProfileScreen());
+    }
+
+    // Cài đặt là khung nổi giữa cửa sổ, phần app phía sau mờ đi.
+    // Màn đang mở vẫn nằm bên dưới nên đóng lại là học tiếp được ngay.
+    public void OpenSettings()
+    {
+        if (settingsScreen != null) return;
+
+        PrepareOverlay();
+        settingsScreen = new SettingsScreen();
+        using (new PaintPause(rootPanel))
+        {
+            overlayPanel.Controls.Add(settingsScreen);
+            PlaceSettings();
+            overlayPanel.BringToFront();
+            overlayPanel.Visible = true;
+            SetMainVisible(false); // ẩn đi để phím Tab không chạy xuống các nút bên dưới
+        }
+        settingsScreen.Focus();
+    }
+
+    public void CloseSettings()
+    {
+        if (settingsScreen == null) return;
+
+        var closed = settingsScreen;
+        settingsScreen = null;
+        using (new PaintPause(rootPanel))
+        {
+            SetMainVisible(true);
+            overlayPanel.Visible = false;
+            overlayPanel.Controls.Remove(closed);
+        }
+        BeginInvoke(closed.Dispose); // nút vừa bấm nằm trong chính màn này nên hủy sau
+        currentScreen?.Focus();
+    }
+
+    // Đặt khung Cài đặt vào giữa, cách mép cửa sổ ít nhất 28
+    private void PlaceSettings()
+    {
+        if (settingsScreen == null) return;
+
+        var margin = 2 * StudyTheme.Scale(this, 28);
+        var width = (int)Math.Min(StudyTheme.Scale(this, 1080), overlayPanel.Width - margin);
+        var height = (int)Math.Min(StudyTheme.Scale(this, 700), overlayPanel.Height - margin);
+        settingsScreen.Bounds = new Rectangle((overlayPanel.Width - width) / 2, (overlayPanel.Height - height) / 2, width, height);
+        settingsScreen.PerformLayout(); // cỡ mới trùng cỡ thiết kế thì WinForms không tự xếp lại các phần bên trong
+        overlayPanel.Invalidate();
+    }
+
+    private void SetMainVisible(bool visible)
+    {
+        menuPanel.Visible = visible;
+        menuBorder.Visible = visible;
+        contentPanel.Visible = visible;
+    }
+
+    // Esc để đóng Cài đặt.
     // Phím tắt của màn Học: Space để lật thẻ, 1–4 để chọn Quên/Khó/Nhớ/Dễ.
     // Ở màn khác thì không bắt phím, Space và số vẫn gõ vào ô như thường.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (currentScreen is StudyScreen studyScreen && !studyScreen.FolderPickerOpen)
+        if (settingsScreen != null)
+        {
+            if (keyData != Keys.Escape) return base.ProcessCmdKey(ref msg, keyData);
+            CloseSettings();
+            return true;
+        }
+
+        if (!settingsButton.Focused && !accountButton.Focused && currentScreen is StudyScreen studyScreen && !studyScreen.FolderPickerOpen)
         {
             if (keyData == Keys.Space && studyScreen.CanFlip)
             {

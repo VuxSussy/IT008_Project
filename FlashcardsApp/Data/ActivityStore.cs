@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
 
-// Ngày nào người dùng có học (bảng StudyDays) và chuỗi ngày học liên tiếp, giống streak của chess.com.
+// Ngày nào người dùng có học (bảng StudyDays) và chuỗi ngày học liên tiếp.
 public static class ActivityStore
 {
     // Thêm một dòng StudyDays cho hôm nay nếu chưa có.
