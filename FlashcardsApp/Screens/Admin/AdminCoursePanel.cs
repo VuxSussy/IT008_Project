@@ -279,4 +279,9 @@ public partial class AdminCoursePanel : UserControl
         titleBox.SelectAll();
         return dialog.ShowDialog(this) == DialogResult.OK ? titleBox.Text.Trim() : null;
     }
+
+    private void lessonPanel_Paint(object sender, PaintEventArgs e)
+    {
+
+    }
 }
