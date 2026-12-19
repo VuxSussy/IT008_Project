@@ -87,7 +87,7 @@ partial class AdminScreen
         // titleLabel
         // 
         titleLabel.Dock = DockStyle.Fill;
-        titleLabel.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+        titleLabel.Font = new Font("Segoe UI", 25.8000011F, FontStyle.Bold, GraphicsUnit.Point, 0);
         titleLabel.ForeColor = Color.FromArgb(15, 23, 42);
         titleLabel.Location = new Point(3, 0);
         titleLabel.Name = "titleLabel";
