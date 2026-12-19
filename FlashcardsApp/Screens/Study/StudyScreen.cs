@@ -1,40 +1,101 @@
 using System.Runtime.InteropServices;
+using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
 
 public partial class StudyScreen : UserControl
 {
     private readonly List<Flashcard> cards = new();
+    private List<Folder> folders = new();
     private Flashcard? currentCard;
     private bool answerVisible;
     private bool hasEnglishVoice;
     private object? speech;
+
+    // Vòng học: mỗi vòng đủ các thẻ của thư mục, xáo lại khi hết vòng (#9)
+    private int currentFolderId;       // 0 = tất cả
+    private int index;                 // vị trí thẻ đang học trong vòng
+    private int round;
+    private int? lastCardId;           // thẻ vừa học, để thẻ đầu vòng mới không trùng
+    private bool started;              // đã gọi StartFolder, Load không tự học "Tất cả" nữa
+    private bool loadingFolders;       // đang đổ ô chọn thư mục, bỏ qua SelectedIndexChanged
+
+    // Phiên học này
+    private int reviewedCount;
+    private int rememberedCount;
+    private int mistakeCount;
 
     public StudyScreen()
     {
         InitializeComponent();
         Load += StudyScreen_Load;
         Resize += (_, _) => FitWordLabel();
+        folderComboBox.SelectedIndexChanged += folderComboBox_SelectedIndexChanged;
     }
 
     private void StudyScreen_Load(object? sender, EventArgs e)
     {
-        LoadCards();
         CheckEnglishVoice();
-        ShowCard(cards.FirstOrDefault());
+        LoadFolders();
+        UpdateSession();
+        if (!started)
+        {
+            StartFolder(0);
+        }
     }
 
-    private void LoadCards()
+    // Đổ "Tất cả" và các thư mục người đang đăng nhập được thấy vào folderComboBox
+    private void LoadFolders()
     {
-        cards.AddRange(FlashcardStore.GetAll());
+        try
+        {
+            folders = FolderStore.GetAll();
+        }
+        catch (SqlException ex)
+        {
+            folders = new List<Folder>();
+            MessageBox.Show(this, "Không đọc được danh sách thư mục.\n\n" + ex.Message,
+                "Học lật thẻ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
 
+        loadingFolders = true;
         folderComboBox.Items.Clear();
         folderComboBox.Items.Add("Tất cả");
-        folderComboBox.SelectedIndex = 0;
-        roundLabel.Text = cards.Count == 0 ? "Chưa có thẻ" : $"Vòng 1 · 1/{cards.Count}";
-        remainingLabel.Text = cards.Count == 0 ? "" : $"Còn {Math.Max(0, cards.Count - 1)} thẻ trong vòng";
-        progressBar.Maximum = Math.Max(1, cards.Count);
-        progressBar.Value = cards.Count == 0 ? 0 : 1;
+        foreach (var folder in folders)
+        {
+            folderComboBox.Items.Add(folder.Name);
+        }
+        loadingFolders = false;
+
+        SelectFolderInCombo(currentFolderId);
+    }
+
+    private void SelectFolderInCombo(int folderId)
+    {
+        int itemIndex = folderId == 0 ? 0 : folders.FindIndex(f => f.Id == folderId) + 1;
+        if (itemIndex >= folderComboBox.Items.Count)
+        {
+            itemIndex = -1;
+        }
+        if (folderId != 0 && itemIndex == 0)
+        {
+            itemIndex = -1; // thư mục không có trong ô chọn (ví dụ bài còn khóa)
+        }
+
+        loadingFolders = true;
+        folderComboBox.SelectedIndex = itemIndex;
+        loadingFolders = false;
+    }
+
+    private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (loadingFolders || folderComboBox.SelectedIndex < 0) return;
+
+        int folderId = folderComboBox.SelectedIndex == 0 ? 0 : folders[folderComboBox.SelectedIndex - 1].Id;
+        if (folderId != currentFolderId)
+        {
+            StartFolder(folderId);
+        }
     }
 
     private Flashcard? CurrentCard => currentCard;
@@ -58,7 +119,9 @@ public partial class StudyScreen : UserControl
         flipButton.Text = "Lật thẻ · Space";
         speakButton.Enabled = hasCard;
         SetRatingButtons(false);
-        ratingPromptLabel.Text = "Lật thẻ để xem đáp án và tự đánh giá.";
+        ratingPromptLabel.Text = hasCard
+            ? "Lật thẻ để xem đáp án và tự đánh giá."
+            : "Thư mục này chưa có từ. Hãy thêm từ trước.";
         FitWordLabel();
     }
 
@@ -74,15 +137,126 @@ public partial class StudyScreen : UserControl
         ratingPromptLabel.Text = "Bạn nhớ từ này ở mức nào?";
     }
 
-    // Phần lưu kết quả và chuyển thẻ thuộc issue #9.
+    // Lưu đánh giá của thẻ đang học rồi sang thẻ tiếp; hết vòng thì xáo lại (#9).
+    // rating: 1 Quên, 2 Khó, 3 Nhớ, 4 Dễ. Ai gọi: 4 nút đánh giá, phím 1–4 (MainWindow).
     public void Rate(int rating)
     {
         if (!answerVisible || rating is < 1 or > 4) return;
+        if (CurrentCard is not Flashcard card) return;
+
+        try
+        {
+            StudyStore.SaveResult(card.Id, rating, null);
+        }
+        catch (SqlException ex)
+        {
+            MessageBox.Show(this, "Không lưu được kết quả học. Vui lòng thử lại.\n\n" + ex.Message,
+                "Học lật thẻ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        card.LastRating = rating;
+        reviewedCount++;
+        if (rating >= 3) rememberedCount++;
+        else mistakeCount++;
+        UpdateSession();
+
+        lastCardId = card.Id;
+        index++;
+        if (index >= cards.Count)
+        {
+            StartRound();
+        }
+        else
+        {
+            ShowCurrent();
+        }
     }
 
-    // Phần chọn và học theo thư mục thuộc issue #9.
+    // Lấy từ của thư mục (0 là tất cả) rồi bắt đầu vòng 1; thư mục trống thì báo.
+    // Ai gọi: Load (Tất cả), folderComboBox, nút Học ngay, nút Học ở Khóa học, nút Học thư mục này.
     public void StartFolder(int folderId)
     {
+        started = true;
+        currentFolderId = folderId;
+        SelectFolderInCombo(folderId);
+
+        List<Flashcard> loaded;
+        try
+        {
+            loaded = folderId == 0 ? FlashcardStore.GetAll() : FlashcardStore.GetByFolder(folderId);
+        }
+        catch (SqlException ex)
+        {
+            loaded = new List<Flashcard>();
+            MessageBox.Show(this, "Không đọc được từ vựng.\n\n" + ex.Message,
+                "Học lật thẻ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        cards.Clear();
+        cards.AddRange(loaded);
+        round = 0;
+        index = 0;
+        lastCardId = null;
+
+        if (cards.Count == 0)
+        {
+            ShowCard(null);
+            UpdateProgress();
+            return;
+        }
+
+        StartRound();
+    }
+
+    // Xáo danh sách, về thẻ đầu, tăng số vòng; thẻ đầu trùng thẻ vừa học thì đổi chỗ với thẻ thứ hai.
+    private void StartRound()
+    {
+        round++;
+        for (int i = cards.Count - 1; i > 0; i--)
+        {
+            int j = Random.Shared.Next(i + 1);
+            (cards[i], cards[j]) = (cards[j], cards[i]);
+        }
+        if (cards.Count > 1 && cards[0].Id == lastCardId)
+        {
+            (cards[0], cards[1]) = (cards[1], cards[0]);
+        }
+
+        index = 0;
+        ShowCurrent();
+    }
+
+    private void ShowCurrent()
+    {
+        ShowCard(cards[index]);
+        UpdateProgress();
+    }
+
+    // "Vòng 2 · 3/10", "Còn 7 thẻ trong vòng" và thanh tiến độ
+    private void UpdateProgress()
+    {
+        if (cards.Count == 0)
+        {
+            roundLabel.Text = "Chưa có thẻ";
+            remainingLabel.Text = "";
+            progressBar.Maximum = 1;
+            progressBar.Value = 0;
+            return;
+        }
+
+        roundLabel.Text = $"Vòng {round} · {index + 1}/{cards.Count}";
+        remainingLabel.Text = $"Còn {cards.Count - index - 1} thẻ trong vòng";
+        progressBar.Maximum = cards.Count;
+        progressBar.Value = index + 1;
+    }
+
+    // Khung "Phiên học này": Đã học, Nhớ tốt (Nhớ/Dễ), Vào sổ lỗi (Quên/Khó)
+    private void UpdateSession()
+    {
+        reviewedValueLabel.Text = $"{reviewedCount} thẻ";
+        rememberedValueLabel.Text = $"{rememberedCount} thẻ";
+        mistakeValueLabel.Text = $"{mistakeCount} thẻ";
     }
 
     private void SetRatingButtons(bool enabled)

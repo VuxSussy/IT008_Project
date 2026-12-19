@@ -90,10 +90,10 @@ Các nút thêm, sửa, xóa thư mục và từ chỉ gọi hàm của `FolderS
 | Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
 | `Flip()` | `void` | Hiện nghĩa, câu ví dụ, mẹo nhớ; bật 4 nút Quên/Khó/Nhớ/Dễ | Nút Lật, phím Space | [#5](https://github.com/VuxSussy/IT008_Project/issues/5) | Có khung |
-| `Rate(rating)` | `void` | Gọi `StudyStore.SaveResult(card.Id, rating, null)` rồi sang thẻ tiếp; hết lượt thì gọi `StartRound()` | 4 nút Quên/Khó/Nhớ/Dễ, phím 1–4 | [#9](https://github.com/VuxSussy/IT008_Project/issues/9) | Có khung |
-| `StartFolder(folderId)` | `void` | Lấy từ của thư mục (0 là tất cả) rồi bắt đầu vòng 1; thư mục trống thì báo | Nút Học ngay, nút Học thư mục này | [#9](https://github.com/VuxSussy/IT008_Project/issues/9) | Có khung |
+| `Rate(rating)` | `void` | Gọi `StudyStore.SaveResult(card.Id, rating, null)` rồi sang thẻ tiếp; hết lượt thì gọi `StartRound()` | 4 nút Quên/Khó/Nhớ/Dễ, phím 1–4 | [#9](https://github.com/VuxSussy/IT008_Project/issues/9) | Đã có |
+| `StartFolder(folderId)` | `void` | Lấy từ của thư mục (0 là tất cả) rồi bắt đầu vòng 1; thư mục trống thì báo | Nút Học ngay, nút Học thư mục này | [#9](https://github.com/VuxSussy/IT008_Project/issues/9) | Đã có |
 | `ShowCard(card)` (riêng) | `void` | Hiện từ và phiên âm, ẩn phần còn lại, làm mờ 4 nút | `StartRound`, `Rate` | [#5](https://github.com/VuxSussy/IT008_Project/issues/5) | Chưa có |
-| `StartRound()` (riêng) | `void` | Xáo danh sách, về thẻ đầu, tăng số vòng; thẻ đầu trùng thẻ vừa học thì đổi chỗ với thẻ thứ hai | `StartFolder`, `Rate` | [#9](https://github.com/VuxSussy/IT008_Project/issues/9) | Chưa có |
+| `StartRound()` (riêng) | `void` | Xáo danh sách, về thẻ đầu, tăng số vòng; thẻ đầu trùng thẻ vừa học thì đổi chỗ với thẻ thứ hai | `StartFolder`, `Rate` | [#9](https://github.com/VuxSussy/IT008_Project/issues/9) | Đã có |
 | `Speak(word)` (riêng) | `void` | Đọc từ bằng giọng đọc của Windows, chạy nền để app không đứng | Nút phát âm | [#5](https://github.com/VuxSussy/IT008_Project/issues/5) | Chưa có |
 
 ### Gõ đáp án (`TypeAnswerScreen`)
