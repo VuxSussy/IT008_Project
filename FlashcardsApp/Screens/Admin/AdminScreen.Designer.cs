@@ -19,114 +19,153 @@ partial class AdminScreen
     {
         screenLayout = new TableLayoutPanel();
         headerLayout = new TableLayoutPanel();
+        usersButton = new StudyButton();
         titleLabel = new Label();
-        courseButton = new Button();
-        seasonButton = new Button();
-        challengeButton = new Button();
-        usersButton = new Button();
+        courseButton = new StudyButton();
+        challengeButton = new StudyButton();
+        seasonButton = new StudyButton();
         tabContentPanel = new Panel();
         screenLayout.SuspendLayout();
         headerLayout.SuspendLayout();
         SuspendLayout();
-
-        screenLayout.Name = "screenLayout";
+        // 
+        // screenLayout
+        // 
         screenLayout.ColumnCount = 1;
         screenLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        screenLayout.Controls.Add(headerLayout, 0, 0);
+        screenLayout.Controls.Add(tabContentPanel, 0, 1);
+        screenLayout.Dock = DockStyle.Fill;
+        screenLayout.Location = new Point(0, 0);
+        screenLayout.Name = "screenLayout";
+        screenLayout.Padding = new Padding(24, 16, 24, 24);
         screenLayout.RowCount = 2;
         screenLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
         screenLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        screenLayout.Dock = DockStyle.Fill;
-        screenLayout.Padding = new Padding(24, 16, 24, 24);
-        screenLayout.Controls.Add(headerLayout, 0, 0);
-        screenLayout.Controls.Add(tabContentPanel, 0, 1);
-
-        headerLayout.Name = "headerLayout";
+        screenLayout.Size = new Size(1040, 800);
+        screenLayout.TabIndex = 0;
+        // 
+        // headerLayout
+        // 
         headerLayout.ColumnCount = 5;
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
-
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+        headerLayout.Controls.Add(usersButton, 4, 0);
+        headerLayout.Controls.Add(titleLabel, 0, 0);
+        headerLayout.Controls.Add(courseButton, 1, 0);
+        headerLayout.Controls.Add(challengeButton, 3, 0);
+        headerLayout.Controls.Add(seasonButton, 2, 0);
+        headerLayout.Dock = DockStyle.Fill;
+        headerLayout.Location = new Point(24, 16);
+        headerLayout.Margin = new Padding(0, 0, 0, 12);
+        headerLayout.Name = "headerLayout";
         headerLayout.RowCount = 1;
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        headerLayout.Dock = DockStyle.Fill;
-        headerLayout.Margin = new Padding(0, 0, 0, 12);
-        headerLayout.Controls.Add(titleLabel, 0, 0);
-
-        titleLabel.Name = "titleLabel";
+        headerLayout.Size = new Size(992, 48);
+        headerLayout.TabIndex = 0;
+        // 
+        // usersButton
+        // 
+        usersButton.BackColor = Color.White;
+        usersButton.CornerRadius = 15;
+        usersButton.Dock = DockStyle.Fill;
+        usersButton.FlatAppearance.BorderSize = 0;
+        usersButton.FlatStyle = FlatStyle.Flat;
+        usersButton.Font = new Font("Segoe UI Semibold", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        usersButton.ForeColor = Color.FromArgb(15, 23, 42);
+        usersButton.Location = new Point(865, 3);
+        usersButton.Name = "usersButton";
+        usersButton.Size = new Size(124, 42);
+        usersButton.TabIndex = 4;
+        usersButton.Text = "Người dùng";
+        usersButton.UseVisualStyleBackColor = false;
+        usersButton.Click += usersButton_Click;
+        // 
+        // titleLabel
+        // 
         titleLabel.Dock = DockStyle.Fill;
-        titleLabel.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
-        titleLabel.ForeColor = StudyTheme.Ink;
+        titleLabel.Font = new Font("Segoe UI", 25.8000011F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        titleLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        titleLabel.Location = new Point(3, 0);
+        titleLabel.Name = "titleLabel";
+        titleLabel.Size = new Size(466, 48);
+        titleLabel.TabIndex = 0;
         titleLabel.Text = "Quản trị";
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-
-
-        courseButton.Name = "courseButton";
-        courseButton.Text = "Khóa học";
-        courseButton.Font = new Font("Segoe UI", 9F);
+        // 
+        // courseButton
+        // 
         courseButton.BackColor = Color.White;
-        courseButton.FlatStyle = FlatStyle.Flat;
-        courseButton.FlatAppearance.BorderColor = StudyTheme.Line;
-        courseButton.ForeColor = StudyTheme.Ink;
-        courseButton.UseVisualStyleBackColor = false;
+        courseButton.CornerRadius = 15;
         courseButton.Dock = DockStyle.Fill;
-        courseButton.Margin = new Padding(4, 6, 0, 6);
-        headerLayout.Controls.Add(courseButton, 1, 0);
+        courseButton.FlatAppearance.BorderSize = 0;
+        courseButton.FlatStyle = FlatStyle.Flat;
+        courseButton.Font = new Font("Segoe UI Semibold", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        courseButton.ForeColor = Color.FromArgb(15, 23, 42);
+        courseButton.Location = new Point(475, 3);
+        courseButton.Name = "courseButton";
+        courseButton.Size = new Size(124, 42);
+        courseButton.TabIndex = 0;
+        courseButton.Text = "Khoá Học";
+        courseButton.UseVisualStyleBackColor = false;
         courseButton.Click += courseButton_Click;
-
-        seasonButton.Name = "seasonButton";
-        seasonButton.Text = "Theo mùa";
-        seasonButton.Font = new Font("Segoe UI", 9F);
-        seasonButton.BackColor = Color.White;
-        seasonButton.FlatStyle = FlatStyle.Flat;
-        seasonButton.FlatAppearance.BorderColor = StudyTheme.Line;
-        seasonButton.ForeColor = StudyTheme.Ink;
-        seasonButton.UseVisualStyleBackColor = false;
-        seasonButton.Dock = DockStyle.Fill;
-        seasonButton.Margin = new Padding(4, 6, 0, 6);
-        headerLayout.Controls.Add(seasonButton, 2, 0);
-        seasonButton.Click += seasonButton_Click;
-
-        challengeButton.Name = "challengeButton";
-        challengeButton.Text = "Thử thách";
-        challengeButton.Font = new Font("Segoe UI", 9F);
+        // 
+        // challengeButton
+        // 
         challengeButton.BackColor = Color.White;
-        challengeButton.FlatStyle = FlatStyle.Flat;
-        challengeButton.FlatAppearance.BorderColor = StudyTheme.Line;
-        challengeButton.ForeColor = StudyTheme.Ink;
-        challengeButton.UseVisualStyleBackColor = false;
+        challengeButton.CornerRadius = 15;
         challengeButton.Dock = DockStyle.Fill;
-        challengeButton.Margin = new Padding(4, 6, 0, 6);
-        headerLayout.Controls.Add(challengeButton, 3, 0);
+        challengeButton.FlatAppearance.BorderSize = 0;
+        challengeButton.FlatStyle = FlatStyle.Flat;
+        challengeButton.Font = new Font("Segoe UI Semibold", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        challengeButton.ForeColor = Color.FromArgb(15, 23, 42);
+        challengeButton.Location = new Point(735, 3);
+        challengeButton.Name = "challengeButton";
+        challengeButton.Size = new Size(124, 42);
+        challengeButton.TabIndex = 3;
+        challengeButton.Text = "Thử thách";
+        challengeButton.UseVisualStyleBackColor = false;
         challengeButton.Click += challengeButton_Click;
-
-        usersButton.Name = "usersButton";
-        usersButton.Text = "Người dùng";
-        usersButton.Font = new Font("Segoe UI", 9F);
-        usersButton.BackColor = Color.White;
-        usersButton.FlatStyle = FlatStyle.Flat;
-        usersButton.FlatAppearance.BorderColor = StudyTheme.Line;
-        usersButton.ForeColor = StudyTheme.Ink;
-        usersButton.UseVisualStyleBackColor = false;
-        usersButton.Dock = DockStyle.Fill;
-        usersButton.Margin = new Padding(4, 6, 0, 6);
-        headerLayout.Controls.Add(usersButton, 4, 0);
-        usersButton.Click += usersButton_Click;
-
+        // 
+        // seasonButton
+        // 
+        seasonButton.BackColor = Color.White;
+        seasonButton.CornerRadius = 15;
+        seasonButton.Dock = DockStyle.Fill;
+        seasonButton.FlatAppearance.BorderSize = 0;
+        seasonButton.FlatStyle = FlatStyle.Flat;
+        seasonButton.Font = new Font("Segoe UI Semibold", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        seasonButton.ForeColor = Color.FromArgb(15, 23, 42);
+        seasonButton.Location = new Point(605, 3);
+        seasonButton.Name = "seasonButton";
+        seasonButton.Size = new Size(124, 42);
+        seasonButton.TabIndex = 2;
+        seasonButton.Text = "Theo Mùa";
+        seasonButton.UseVisualStyleBackColor = false;
+        seasonButton.Click += seasonButton_Click;
+        // 
+        // tabContentPanel
+        // 
         tabContentPanel.Dock = DockStyle.Fill;
+        tabContentPanel.Location = new Point(24, 76);
         tabContentPanel.Margin = new Padding(0);
         tabContentPanel.Name = "tabContentPanel";
-
+        tabContentPanel.Size = new Size(992, 700);
+        tabContentPanel.TabIndex = 1;
+        // 
+        // AdminScreen
+        // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = StudyTheme.Canvas;
+        BackColor = Color.FromArgb(247, 249, 250);
         Controls.Add(screenLayout);
         Name = "AdminScreen";
         Size = new Size(1040, 800);
-        headerLayout.ResumeLayout(false);
-        headerLayout.PerformLayout();
         screenLayout.ResumeLayout(false);
+        headerLayout.ResumeLayout(false);
         ResumeLayout(false);
     }
 
@@ -135,9 +174,9 @@ partial class AdminScreen
     private TableLayoutPanel screenLayout;
     private TableLayoutPanel headerLayout;
     private Label titleLabel;
-    private Button courseButton;
-    private Button seasonButton;
-    private Button challengeButton;
-    private Button usersButton;
     private Panel tabContentPanel;
+    private StudyButton courseButton;
+    private StudyButton usersButton;
+    private StudyButton challengeButton;
+    private StudyButton seasonButton;
 }
