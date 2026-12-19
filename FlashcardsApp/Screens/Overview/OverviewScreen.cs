@@ -105,7 +105,18 @@ public partial class OverviewScreen : UserControl
         if (seasons.Count == 0) return;
 
         // TODO (#43): khi Folder có EndDate (#4) thì ghi đủ "Sự kiện Giáng sinh · còn 17 ngày · 10 từ"
-        seasonLabel.Text = "Sự kiện " + seasons[0].Name;
+        var season = seasons[0];
+        int wordCount = FlashcardStore.GetByFolder(season.Id).Count;
+        if (season.EndDate.HasValue)
+        {
+            int daysLeft = Math.Max(0, (season.EndDate.Value.Date - DateTime.Today).Days);
+            seasonLabel.Text = $"Sự kiện {season.Name} · còn {daysLeft} ngày · {wordCount} từ";
+        }
+        else
+        {
+            seasonLabel.Text = $"Sự kiện {season.Name} · {wordCount} từ";
+        }
+        seasonBanner.PerformLayout();
     }
 
     // Thẻ Thử thách hôm nay: chưa làm thì mời làm, làm rồi thì ghi điểm và hạng

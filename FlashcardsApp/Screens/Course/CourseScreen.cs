@@ -17,6 +17,7 @@ public partial class CourseScreen : UserControl
         courseListBox.DrawItem += courseListBox_DrawItem;
         courseListBox.SelectedIndexChanged += courseListBox_SelectedIndexChanged;
         courseListBox.Resize += (_, _) => courseListBox.Invalidate();
+        eventPanel.Resize += (_, _) => ResizeEventCards();
         lessonPanel.Resize += (_, _) => ResizeLessonCards();
         DpiChangedAfterParent += (_, _) => UpdateCourseListItemHeight();
         Load += CourseScreen_Load;
@@ -75,7 +76,7 @@ public partial class CourseScreen : UserControl
         {
             courseTitleLabel.Text = "Chưa có khóa học nào";
             courseInfoLabel.Text = "";
-            ClearLessonPanel();
+            ClearControls(lessonPanel);
         }
     }
 
@@ -105,7 +106,7 @@ public partial class CourseScreen : UserControl
         courseInfoLabel.Text = $"{lessons.Count} bài · {totalWords} từ · nhớ 80% số từ của bài trước thì mở bài sau";
 
         lessonPanel.SuspendLayout();
-        ClearLessonPanel();
+        ClearControls(lessonPanel);
         for (int i = 0; i < lessons.Count; i++)
         {
             lessonPanel.Controls.Add(CreateLessonCard(lessons, i));
@@ -121,7 +122,28 @@ public partial class CourseScreen : UserControl
         try
         {
             var seasonal = FolderStore.GetSeasonal();
-            eventPanel.Visible = seasonal.Count > 0;
+            eventPanel.SuspendLayout();
+            ClearControls(eventPanel);
+
+            if (seasonal.Count == 0)
+            {
+                eventPanel.Visible = false;
+                eventPanel.ResumeLayout();
+                return;
+            }
+
+            int cardHeight = S(78);
+            int gap = S(10);
+            for (int i = 0; i < seasonal.Count; i++)
+            {
+                var card = CreateEventCard(seasonal[i], i * (cardHeight + gap), cardHeight);
+                eventPanel.Controls.Add(card);
+            }
+
+            eventPanel.Height = seasonal.Count * cardHeight + (seasonal.Count - 1) * gap + S(12);
+            eventPanel.Visible = true;
+            eventPanel.ResumeLayout();
+            ResizeEventCards();
         }
         catch (SqlException ex)
         {
@@ -353,7 +375,133 @@ public partial class CourseScreen : UserControl
         g.Restore(saved);
     }
 
+    private CardPanel CreateEventCard(Folder season, int top, int cardHeight)
+    {
+        var cards = FlashcardStore.GetByFolder(season.Id);
+        int totalWords = cards.Count;
+        int learnedCount = cards.Count(c => c.IsLearned);
+
+        int cardWidth = Math.Max(S(420), eventPanel.ClientSize.Width);
+        var card = new CardPanel
+        {
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+            BackColor = StudyTheme.DeepTeal,
+            BorderVisible = false,
+            Location = new Point(0, top),
+            Size = new Size(cardWidth, cardHeight)
+        };
+
+        var iconPanel = new Panel
+        {
+            BackColor = Color.Transparent,
+            Location = new Point(S(18), (cardHeight - S(42)) / 2),
+            Size = new Size(S(42), S(42))
+        };
+        iconPanel.Paint += (_, e) =>
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var rect = new RectangleF(0, 0, iconPanel.Width - 1, iconPanel.Height - 1);
+            using var path = StudyTheme.RoundedRectangle(rect, S(10));
+            using var bg = new SolidBrush(Color.FromArgb(38, Color.White));
+            e.Graphics.FillPath(bg, path);
+
+            int pad = S(10);
+            var iconBounds = new Rectangle(pad, pad, iconPanel.Width - pad * 2, iconPanel.Height - pad * 2);
+            Icons.Draw(e.Graphics, "gift", iconBounds, Color.White);
+        };
+
+        int leftX = S(76);
+        int rightBlockWidth = S(320);
+        int textWidth = Math.Max(S(140), cardWidth - leftX - rightBlockWidth - S(12));
+
+        string endText = season.EndDate.HasValue ? $"ĐANG DIỄN RA · ĐẾN {season.EndDate.Value:dd/MM}" : "ĐANG DIỄN RA";
+        var captionLabel = new Label
+        {
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+            AutoEllipsis = true,
+            BackColor = Color.Transparent,
+            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+            ForeColor = StudyTheme.SoftTeal,
+            Location = new Point(leftX, S(14)),
+            Size = new Size(textWidth, S(18)),
+            Text = endText
+        };
+
+        var titleLabel = new Label
+        {
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+            AutoEllipsis = true,
+            BackColor = Color.Transparent,
+            Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            ForeColor = Color.White,
+            Location = new Point(leftX, S(34)),
+            Size = new Size(textWidth, S(28)),
+            Text = season.Name
+        };
+
+        var progressBarPanel = new Panel
+        {
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            BackColor = Color.Transparent,
+            Location = new Point(cardWidth - S(320), (cardHeight - S(7)) / 2),
+            Size = new Size(S(110), S(7))
+        };
+        float ratio = totalWords == 0 ? 0f : Math.Min(1f, (float)learnedCount / totalWords);
+        progressBarPanel.Paint += (_, e) => PaintProgressBar(e.Graphics, progressBarPanel.ClientRectangle, ratio, false, Color.FromArgb(60, Color.White), StudyTheme.SoftTeal);
+
+        var progressLabel = new Label
+        {
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            BackColor = Color.Transparent,
+            Font = new Font("Segoe UI", 9.5F),
+            ForeColor = Color.White,
+            Location = new Point(cardWidth - S(198), (cardHeight - S(22)) / 2),
+            Size = new Size(S(96), S(22)),
+            Text = $"{learnedCount}/{totalWords} đã nhớ",
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        var studyButton = new StudyButton
+        {
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            BackColor = Color.White,
+            BorderVisible = false,
+            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            ForeColor = StudyTheme.DarkTeal,
+            Location = new Point(cardWidth - S(94), (cardHeight - S(36)) / 2),
+            Size = new Size(S(76), S(36)),
+            Text = "Học"
+        };
+        studyButton.Click += (_, _) => StudyLesson(season.Id);
+
+        card.Controls.Add(iconPanel);
+        card.Controls.Add(captionLabel);
+        card.Controls.Add(titleLabel);
+        card.Controls.Add(progressBarPanel);
+        card.Controls.Add(progressLabel);
+        card.Controls.Add(studyButton);
+
+        return card;
+    }
+
+    private void ResizeEventCards()
+    {
+        int cardWidth = Math.Max(S(420), eventPanel.ClientSize.Width);
+        foreach (Control control in eventPanel.Controls)
+        {
+            if (control is CardPanel card && card.Width != cardWidth)
+            {
+                card.Width = cardWidth;
+            }
+        }
+    }
+
     private void PaintProgressBar(Graphics g, Rectangle bounds, float ratio, bool isLocked)
+    {
+        PaintProgressBar(g, bounds, ratio, isLocked, StudyTheme.Divider, StudyTheme.Teal);
+    }
+
+    private void PaintProgressBar(Graphics g, Rectangle bounds, float ratio, bool isLocked, Color trackColor, Color fillColor)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
 
@@ -361,7 +509,7 @@ public partial class CourseScreen : UserControl
         float radius = bounds.Height / 2f;
 
         using (var trackPath = StudyTheme.RoundedRectangle(bounds, radius))
-        using (var trackBrush = new SolidBrush(StudyTheme.Divider))
+        using (var trackBrush = new SolidBrush(trackColor))
         {
             g.FillPath(trackBrush, trackPath);
         }
@@ -371,7 +519,7 @@ public partial class CourseScreen : UserControl
             float fillWidth = Math.Max(bounds.Height, bounds.Width * ratio);
             var fillRect = new RectangleF(bounds.X, bounds.Y, Math.Min(bounds.Width, fillWidth), bounds.Height);
             using var fillPath = StudyTheme.RoundedRectangle(fillRect, radius);
-            using var fillBrush = new SolidBrush(StudyTheme.Teal);
+            using var fillBrush = new SolidBrush(fillColor);
             g.FillPath(fillBrush, fillPath);
         }
     }
@@ -394,12 +542,12 @@ public partial class CourseScreen : UserControl
         }
     }
 
-    private void ClearLessonPanel()
+    private void ClearControls(Control container)
     {
-        while (lessonPanel.Controls.Count > 0)
+        while (container.Controls.Count > 0)
         {
-            var ctrl = lessonPanel.Controls[0];
-            lessonPanel.Controls.RemoveAt(0);
+            var ctrl = container.Controls[0];
+            container.Controls.RemoveAt(0);
             ctrl.Dispose();
         }
     }
