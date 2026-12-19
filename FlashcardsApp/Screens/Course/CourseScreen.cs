@@ -134,9 +134,7 @@ public partial class CourseScreen : UserControl
     // Nút Học trong mỗi bài và mỗi thẻ sự kiện
     private void StudyLesson(int folderId)
     {
-        var studyScreen = new StudyScreen();
-        (FindForm() as MainWindow)?.ShowScreen(studyScreen);
-        studyScreen.StartFolder(folderId);
+        (FindForm() as MainWindow)?.ShowScreen(new StudyScreen(folderId));
     }
 
     private void courseListBox_SelectedIndexChanged(object? sender, EventArgs e)

@@ -17,7 +17,7 @@ public partial class StudyScreen : UserControl
     private int index;                 // vị trí thẻ đang học trong vòng
     private int round;
     private int? lastCardId;           // thẻ vừa học, để thẻ đầu vòng mới không trùng
-    private bool started;              // đã gọi StartFolder, Load không tự học "Tất cả" nữa
+    private bool started;              // đã gọi StartFolder trước khi màn tải
     private bool loadingFolders;       // đang đổ ô chọn thư mục, bỏ qua SelectedIndexChanged
 
     // Phiên học này
@@ -25,9 +25,14 @@ public partial class StudyScreen : UserControl
     private int rememberedCount;
     private int mistakeCount;
 
-    public StudyScreen()
+    public StudyScreen() : this(0)
+    {
+    }
+
+    public StudyScreen(int folderId)
     {
         InitializeComponent();
+        currentFolderId = folderId;
         Load += StudyScreen_Load;
         Resize += (_, _) => FitWordLabel();
         folderComboBox.SelectedIndexChanged += folderComboBox_SelectedIndexChanged;
@@ -40,7 +45,7 @@ public partial class StudyScreen : UserControl
         UpdateSession();
         if (!started)
         {
-            StartFolder(0);
+            StartFolder(currentFolderId);
         }
     }
 
@@ -171,10 +176,12 @@ public partial class StudyScreen : UserControl
         {
             ShowCurrent();
         }
+
+        (FindForm() as MainWindow)?.RefreshMistakeBadge();
     }
 
     // Lấy từ của thư mục (0 là tất cả) rồi bắt đầu vòng 1; thư mục trống thì báo.
-    // Ai gọi: Load (Tất cả), folderComboBox, nút Học ngay, nút Học ở Khóa học, nút Học thư mục này.
+    // Ai gọi: Load và khi đổi thư mục trong folderComboBox.
     public void StartFolder(int folderId)
     {
         started = true;

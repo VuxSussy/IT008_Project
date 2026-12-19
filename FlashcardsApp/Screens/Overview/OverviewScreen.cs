@@ -183,9 +183,7 @@ public partial class OverviewScreen : UserControl
 
     private void studyNowButton_Click(object? sender, EventArgs e)
     {
-        var studyScreen = new StudyScreen();
-        OpenScreen(studyScreen);
-        studyScreen.StartFolder(0); // 0 = học tất cả các thư mục
+        OpenScreen(new StudyScreen());
     }
 
     private void seasonBanner_Click(object? sender, EventArgs e)
@@ -211,9 +209,7 @@ public partial class OverviewScreen : UserControl
             return;
         }
 
-        var studyScreen = new StudyScreen();
-        OpenScreen(studyScreen);
-        studyScreen.StartFolder(nextLessonFolderId);
+        OpenScreen(new StudyScreen(nextLessonFolderId));
     }
 
     private void rushRow_Click(object? sender, EventArgs e)

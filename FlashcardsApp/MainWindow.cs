@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
@@ -79,11 +78,7 @@ public partial class MainWindow : Form
         matchButton.Selected = currentScreen is MatchScreen;
         adminButton.Selected = currentScreen is AdminScreen;
 
-        var mistakeCount = StudyStore.GetMistakes().Count;
-        if (mistakeCount > 0)
-            mistakeButton.Badge = mistakeCount.ToString();
-        else
-            mistakeButton.Badge = "";
+        RefreshMistakeBadge();
     }
 
     private void InitializeOverlay() //Hiệu ứng làm mờ cửa sổ cha (MainWindow)
@@ -107,20 +102,16 @@ public partial class MainWindow : Form
         }
     }
 
-    // Đếm số từ trong sổ lỗi (mức nhớ Quên = 1 hoặc Khó = 2) của người đang đăng nhập
-    private int CountMistakes()
+    internal void RefreshMistakeBadge()
     {
         try
         {
-            // TODO (#12): đổi 2 dòng dưới thành: return StudyStore.GetMistakes().Count;
-            var cards = FlashcardStore.GetAll();
-            return cards.Count(card => card.LastRating == 1 || card.LastRating == 2);
+            int mistakeCount = StudyStore.GetMistakes().Count;
+            mistakeButton.Badge = mistakeCount > 0 ? mistakeCount.ToString() : "";
         }
-        catch (Exception ex) when (ex is SqlException or IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+        catch (SqlException)
         {
-            // Chỉ bắt lỗi đọc dữ liệu (mất kết nối SQL Server...); lỗi khác là lỗi code, để app báo ra cho dễ sửa.
-            // Không đếm được thì để trống số trên nút Sổ lỗi, màn Sổ lỗi sẽ tự báo lỗi khi mở.
-            return 0;
+            mistakeButton.Badge = "";
         }
     }
 
@@ -206,7 +197,6 @@ public partial class MainWindow : Form
             if (rating > 0)
             {
                 studyScreen.Rate(rating);
-                UpdateMenu(); // số từ trong sổ lỗi có thể đã đổi
                 return true;
             }
         }

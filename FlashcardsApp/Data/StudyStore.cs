@@ -31,7 +31,7 @@ public static class StudyStore
                 UPDATE CardProgress
                 SET LastRating = @rating,
                     WrongCount = WrongCount + @wrongDelta,
-                    LastWrongAnswer = CASE WHEN @rating IN (3, 4) THEN N'' ELSE ISNULL(@typedAnswer, N'') END
+                    LastWrongAnswer = CASE WHEN @rating IN (3, 4) THEN N'' ELSE ISNULL(@typedAnswer, LastWrongAnswer) END
                 WHERE UserId = @userId AND CardId = @cardId;
             ELSE
                 INSERT INTO CardProgress (UserId, CardId, LastRating, WrongCount, LastWrongAnswer)

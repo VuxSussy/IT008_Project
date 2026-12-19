@@ -580,10 +580,7 @@ public partial class FolderScreen : UserControl
             return;
         }
 
-        var main = FindForm() as MainWindow;
-        var study = new StudyScreen();
-        main?.ShowScreen(study);
-        study.StartFolder(selectedFolder.Id);
+        (FindForm() as MainWindow)?.ShowScreen(new StudyScreen(selectedFolder.Id));
     }
 
     private void importButton_Click(object? sender, EventArgs e)
