@@ -192,6 +192,25 @@ public static class UserStore
         //     khả năng đúng = 1 / (1 + 10^((độ khó - điểm) / 400))
         //     điểm mới = điểm + 16 * (kết quả - khả năng đúng), làm tròn
         // rồi UPDATE Users SET Rating = @rating và gán lại Session.CurrentUser.Rating
+        if (Session.CurrentUser!.IsAdmin)
+            return;
+
+        int difficult = Math.Min(800 + 40 * word.Length, 1600);
+        double challenge = 1 / (1 + 10 ^ ((difficult - Session.CurrentUser.Rating) / 400));
+        int newRate =(int)Math.Round((Session.CurrentUser.Rating + 16.0 * ((correct ? 1 : 0) - challenge)));
+
+        Session.CurrentUser.Rating = newRate;
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            UPDATE Users SET Rating = @rating
+            WHERE Id = @id
+            """, conn);
+
+        cmd.Parameters.AddWithValue("@rating", newRate);
+        cmd.Parameters.AddWithValue("@id", Session.CurrentUser!.Id);
+
+        conn.Open();
+        cmd.ExecuteNonQuery();
     }
 
     // Mã hóa mật khẩu: SHA-256 của "tên viết thường:mật khẩu", ra chuỗi chữ hoa và số.
