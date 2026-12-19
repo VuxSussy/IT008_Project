@@ -23,14 +23,14 @@ partial class AdminUserPanel
         DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
         userGrid = new DataGridView();
+        button_ResetPassword = new StudyButton();
+        cardPanel1 = new CardPanel();
         username = new DataGridViewTextBoxColumn();
         createdAt = new DataGridViewTextBoxColumn();
         streak = new DataGridViewTextBoxColumn();
         score = new DataGridViewTextBoxColumn();
         bestRush = new DataGridViewTextBoxColumn();
         todayChallenge = new DataGridViewTextBoxColumn();
-        button_ResetPassword = new StudyButton();
-        cardPanel1 = new CardPanel();
         ((System.ComponentModel.ISupportInitialize)userGrid).BeginInit();
         cardPanel1.SuspendLayout();
         SuspendLayout();
@@ -76,8 +76,40 @@ partial class AdminUserPanel
         userGrid.RowHeadersVisible = false;
         userGrid.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.AutoSizeToAllHeaders;
         userGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        userGrid.Size = new Size(906, 372);
+        userGrid.Size = new Size(1026, 424);
         userGrid.TabIndex = 1;
+        // 
+        // button_ResetPassword
+        // 
+        button_ResetPassword.AutoSize = true;
+        button_ResetPassword.BackColor = Color.White;
+        button_ResetPassword.CornerRadius = 10;
+        button_ResetPassword.FlatAppearance.BorderSize = 0;
+        button_ResetPassword.FlatStyle = FlatStyle.Flat;
+        button_ResetPassword.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        button_ResetPassword.ForeColor = Color.FromArgb(15, 23, 42);
+        button_ResetPassword.IconName = "review";
+        button_ResetPassword.ImageAlign = ContentAlignment.MiddleLeft;
+        button_ResetPassword.Location = new Point(0, 443);
+        button_ResetPassword.Name = "button_ResetPassword";
+        button_ResetPassword.Padding = new Padding(30, 0, 30, 0);
+        button_ResetPassword.Size = new Size(222, 48);
+        button_ResetPassword.TabIndex = 3;
+        button_ResetPassword.Text = "Đặt lại mật khẩu";
+        button_ResetPassword.TextAlign = ContentAlignment.MiddleLeft;
+        button_ResetPassword.UseVisualStyleBackColor = false;
+        button_ResetPassword.Click += button_ResetPassword_Click;
+        // 
+        // cardPanel1
+        // 
+        cardPanel1.BackColor = Color.White;
+        cardPanel1.Controls.Add(userGrid);
+        cardPanel1.Dock = DockStyle.Top;
+        cardPanel1.Location = new Point(1, 1);
+        cardPanel1.Name = "cardPanel1";
+        cardPanel1.Padding = new Padding(6);
+        cardPanel1.Size = new Size(1038, 436);
+        cardPanel1.TabIndex = 4;
         // 
         // username
         // 
@@ -92,6 +124,7 @@ partial class AdminUserPanel
         dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(15, 23, 42);
         dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
         username.DefaultCellStyle = dataGridViewCellStyle2;
+        username.FillWeight = 120F;
         username.HeaderText = "TÊN";
         username.Name = "username";
         username.ReadOnly = true;
@@ -139,38 +172,6 @@ partial class AdminUserPanel
         todayChallenge.HeaderText = "THỬ THÁCH HÔM NAY";
         todayChallenge.Name = "todayChallenge";
         todayChallenge.ReadOnly = true;
-        // 
-        // button_ResetPassword
-        // 
-        button_ResetPassword.AutoSize = true;
-        button_ResetPassword.BackColor = Color.White;
-        button_ResetPassword.CornerRadius = 10;
-        button_ResetPassword.FlatAppearance.BorderSize = 0;
-        button_ResetPassword.FlatStyle = FlatStyle.Flat;
-        button_ResetPassword.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-        button_ResetPassword.ForeColor = Color.FromArgb(15, 23, 42);
-        button_ResetPassword.IconName = "review";
-        button_ResetPassword.ImageAlign = ContentAlignment.MiddleLeft;
-        button_ResetPassword.Location = new Point(54, 443);
-        button_ResetPassword.Name = "button_ResetPassword";
-        button_ResetPassword.Padding = new Padding(30, 0, 30, 0);
-        button_ResetPassword.Size = new Size(222, 48);
-        button_ResetPassword.TabIndex = 3;
-        button_ResetPassword.Text = "Đặt lại mật khẩu";
-        button_ResetPassword.TextAlign = ContentAlignment.MiddleLeft;
-        button_ResetPassword.UseVisualStyleBackColor = false;
-        button_ResetPassword.Click += button_ResetPassword_Click;
-        // 
-        // cardPanel1
-        // 
-        cardPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        cardPanel1.BackColor = Color.White;
-        cardPanel1.Controls.Add(userGrid);
-        cardPanel1.Location = new Point(54, 37);
-        cardPanel1.Name = "cardPanel1";
-        cardPanel1.Padding = new Padding(6);
-        cardPanel1.Size = new Size(918, 384);
-        cardPanel1.TabIndex = 4;
         // 
         // AdminUserPanel
         // 
