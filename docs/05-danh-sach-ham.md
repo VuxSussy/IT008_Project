@@ -1,18 +1,18 @@
 # Danh sách hàm
 
-Các hàm sẽ có trong app, xếp theo file. Mỗi hàm ghi việc nó làm, ai gọi nó, và việc đó nằm ở issue nào. Hàm vẽ và hàm sự kiện do Visual Studio tạo (`saveButton_Click`, `OnPaint`...) không ghi vào đây.
+Tra các hàm theo file để biết hàm làm gì, chỗ nào gọi và thuộc issue nào. Bảng bỏ qua hàm vẽ và hàm sự kiện do Visual Studio tạo, chẳng hạn `saveButton_Click` và `OnPaint`.
 
-Cột **Tình trạng** tính theo nhánh `main`:
+Cột **Tình trạng** dựa trên nhánh `main`.
 
 - **Đã có**: đã viết xong, gọi được.
-- **Có khung**: đã có tên và tham số, bên trong còn trống. Không đổi tên hay tham số, vì nơi khác đã gọi hàm này.
+- **Có khung** nghĩa là đã có tên và tham số, còn phần xử lý chưa viết. Giữ nguyên tên và tham số vì chỗ khác đã gọi hàm này.
 - **Chưa có**: chưa có trong code.
 
-Hàm `public` (màn khác hoặc lớp khác gọi tới) là bản thống nhất của cả nhóm: muốn đổi tên, tham số hay kiểu trả về thì sửa file này trước, rồi báo người đang gọi hàm đó. Hàm ghi "(riêng)" là `private`, chỉ dùng trong một file; tên nào chưa có trong issue là tên gợi ý, người làm được đặt tên khác.
+Chữ ký của các hàm `public` là phần nhóm đã thống nhất để các màn và lớp gọi lẫn nhau. Nếu cần đổi tên, tham số hoặc kiểu trả về, hãy cập nhật tài liệu này trước rồi báo người đang gọi hàm. Mục ghi "(riêng)" là hàm `private` dùng trong một file. Nếu issue chưa ấn định tên, người làm có thể dùng tên khác.
 
 ## 1. Dữ liệu (`Data/`)
 
-Chỉ các lớp trong `Data/` được viết câu SQL. Hàm nào cũng có thể ném lỗi khi không nối được tới SQL Server; màn hình gọi hàm thì tự bắt lỗi và báo (xem [02 – Quy ước code](02-quy-uoc-code.md), quy tắc 3).
+Chỉ các lớp trong `Data/` được viết SQL. Các hàm dữ liệu có thể ném lỗi nếu không kết nối được với SQL Server. Màn gọi hàm chịu trách nhiệm bắt lỗi và báo cho người dùng (xem [02 – Quy ước code](02-quy-uoc-code.md), quy tắc 3).
 
 ### `Database` (`Data/Database.cs`)
 
@@ -53,17 +53,17 @@ Thư mục số 1 "Chưa phân loại" không đổi tên, không xóa được.
 
 ### Lớp chứa dữ liệu
 
-`Flashcard` (`Data/Flashcard.cs`) và `Folder` (`Data/Folder.cs`) chỉ có thuộc tính, không có hàm. Danh sách thuộc tính xem ở [03 – Database](03-database.md). `IsLearned` (`LastRating` từ 3 trở lên) và `Category` được tính sẵn, không lưu vào bảng.
+`Flashcard` (`Data/Flashcard.cs`) và `Folder` (`Data/Folder.cs`) chỉ có thuộc tính. Xem danh sách thuộc tính ở [03 – Database](03-database.md). Code tự tính `IsLearned` (`LastRating` từ 3 trở lên) và `Category`, nên hai giá trị này không có cột riêng trong bảng.
 
 ## 2. Cửa sổ chính (`MainWindow.cs`)
 
 | Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
-| `ShowScreen(screen)` | `void` | Hiện một màn vào chỗ nội dung, đánh dấu nút menu đang chọn | Nút menu, các màn cần chuyển màn: `(FindForm() as MainWindow)?.ShowScreen(...)` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
+| `ShowScreen(screen)` | `void` | Hiển thị màn trong vùng nội dung và đánh dấu nút tương ứng trên menu | Nút menu, các màn cần chuyển màn: `(FindForm() as MainWindow)?.ShowScreen(...)` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
 | `UpdateMenu()` (riêng) | `void` | Tô nút menu đang chọn, cập nhật số trên nút Sổ lỗi | `ShowScreen` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
 | `CountMistakes()` (riêng) | `int` | Đếm số từ trong sổ lỗi. Đang đọc file JSON; khi có [#12](https://github.com/VuxSussy/IT008_Project/issues/12) thì đổi thành `StudyStore.GetMistakes().Count` | `UpdateMenu` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có, sẽ sửa |
 
-Phím Space và phím 1–4 được `MainWindow` chuyển cho `StudyScreen.Flip()` và `StudyScreen.Rate(rating)`.
+`MainWindow` chuyển phím Space tới `StudyScreen.Flip()` và các phím 1–4 tới `StudyScreen.Rate(rating)`.
 
 ## 3. Các màn hình (`Screens/`)
 
@@ -80,8 +80,8 @@ Các hàm `public` của màn hình trùng với bảng ở [02 – Quy ước c
 
 | Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
-| `LoadFolders()` (riêng) | `void` | Đổ danh sách thư mục vào `folderListBox` | Khi mở màn, sau khi tạo, đổi tên, xóa thư mục | [#6](https://github.com/VuxSussy/IT008_Project/issues/6) | Chưa có |
-| `LoadWords(folderId)` (riêng) | `void` | Đổ các từ của thư mục đang chọn vào `wordGrid`, lọc theo ô tìm kiếm | Chọn thư mục, gõ ô tìm, sau khi thêm, sửa, xóa từ | [#6](https://github.com/VuxSussy/IT008_Project/issues/6) | Chưa có |
+| `LoadFolders()` (riêng) | `void` | Hiển thị danh sách thư mục trong `folderListBox` | Khi mở màn, sau khi tạo, đổi tên, xóa thư mục | [#6](https://github.com/VuxSussy/IT008_Project/issues/6) | Chưa có |
+| `LoadWords(folderId)` (riêng) | `void` | Lọc các từ trong thư mục đang chọn theo ô tìm kiếm rồi hiển thị trong `wordGrid` | Chọn thư mục, gõ ô tìm, sau khi thêm, sửa, xóa từ | [#6](https://github.com/VuxSussy/IT008_Project/issues/6) | Chưa có |
 
 Các nút thêm, sửa, xóa thư mục và từ chỉ gọi hàm của `FolderStore`, `FlashcardStore` rồi tải lại ([#11](https://github.com/VuxSussy/IT008_Project/issues/11)). Nút Học thư mục này gọi `StudyScreen.StartFolder(folderId)`. Nút Nhập nhiều từ mở `ImportWordsDialog` ([#16](https://github.com/VuxSussy/IT008_Project/issues/16)).
 
@@ -108,7 +108,7 @@ Các nút thêm, sửa, xóa thư mục và từ chỉ gọi hàm của `FolderS
 
 | Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
-| `LoadMistakes()` (riêng) | `void` | Đổ `StudyStore.GetMistakes()` vào `mistakeGrid` theo nút lọc đang chọn (Tất cả / Gõ sai / Quên, Khó) | Khi mở màn, bấm nút lọc | [#13](https://github.com/VuxSussy/IT008_Project/issues/13) | Chưa có |
+| `LoadMistakes()` (riêng) | `void` | Lấy danh sách từ `StudyStore.GetMistakes()` rồi hiển thị trong `mistakeGrid` theo bộ lọc đang chọn (Tất cả / Gõ sai / Quên, Khó) | Khi mở màn, bấm nút lọc | [#13](https://github.com/VuxSussy/IT008_Project/issues/13) | Chưa có |
 
 Nút Luyện lại chuyển sang màn Gõ đáp án rồi gọi `TypeAnswerScreen.Start(...)` với các từ trong sổ.
 
@@ -120,7 +120,7 @@ Nút Luyện lại chuyển sang màn Gõ đáp án rồi gọi `TypeAnswerScree
 
 ## 4. Hộp thoại (`Dialogs/`)
 
-Hộp thoại không tự lưu: trả kết quả qua thuộc tính, màn gọi nó mới lưu (xem [02 – Quy ước code](02-quy-uoc-code.md), mục 3).
+Hộp thoại trả kết quả qua thuộc tính. Màn mở hộp thoại chịu trách nhiệm lưu kết quả (xem [02 – Quy ước code](02-quy-uoc-code.md), mục 3).
 
 | Hàm / thuộc tính | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
@@ -129,4 +129,4 @@ Hộp thoại không tự lưu: trả kết quả qua thuộc tính, màn gọi 
 | `ImportWordsDialog(folderId)` | | Mở hộp thoại nhập nhiều từ vào một thư mục | Màn Thư mục, nút Nhập nhiều từ | [#16](https://github.com/VuxSussy/IT008_Project/issues/16) | Chưa có |
 | `ParseLines(text)` (riêng) | `void` | Tách từng dòng `từ - nghĩa` bằng `Split(" - ")`, hiện dòng đúng và dòng lỗi vào `previewListBox`, cập nhật `summaryLabel` | Khi gõ hoặc dán vào `inputTextBox` | [#16](https://github.com/VuxSussy/IT008_Project/issues/16) | Chưa có |
 
-Nút Thêm của `ImportWordsDialog` gọi `FlashcardStore.Add` cho từng dòng đúng, bỏ qua từ đã có (`Exists`), như [#16](https://github.com/VuxSussy/IT008_Project/issues/16) đã ghi.
+Khi bấm Thêm trong `ImportWordsDialog`, app gọi `FlashcardStore.Add` cho từng dòng hợp lệ và dùng `Exists` để bỏ qua từ đã có. Xem [#16](https://github.com/VuxSussy/IT008_Project/issues/16).

@@ -1,9 +1,9 @@
-# Concept GUI (có thể thay đổi trong quá trình làm)
+# Thiết kế giao diện (có thể thay đổi trong quá trình làm)
 
 
-Màu dùng chung (đều có sẵn trong `Controls/StudyTheme.cs`): xanh chính `#0F766E`, nền chọn `#E3F5F1`, cam báo lỗi `#C2410C`, nền màn `#F7F9FA`, thẻ trắng bo góc. Thêm cho các màn mới: xanh đậm `#13544E` (dải sự kiện), vàng `#B7791F` trên nền `#FFF7E0` (chuỗi ngày, kỷ lục), xanh dương `#1E3A8A` trên nền `#E3E9FB` (bảng xếp hạng, nhãn TÙY CHỌN).
+`Controls/StudyTheme.cs` đã có bảng màu dùng chung. Dùng xanh `#0F766E` làm màu chính, `#E3F5F1` cho mục đang chọn, cam `#C2410C` cho lỗi, `#F7F9FA` cho nền màn và thẻ trắng bo góc. Với các màn mới, dùng xanh đậm `#13544E` cho dải sự kiện, vàng `#B7791F` trên nền `#FFF7E0` cho chuỗi ngày và kỷ lục, xanh dương `#1E3A8A` trên nền `#E3E9FB` cho bảng xếp hạng và nhãn TÙY CHỌN.
 
-Màn 0 và 1 đã vẽ lại theo menu mới. Màn 2 đến 6 giữ bố cục cũ, ảnh còn vẽ menu cũ; menu thật như ảnh màn 0. Màn 7 đến 12 là màn mới, code đã có khung trống, tên control trong bảng là tên cần đặt khi kéo thả.
+Ảnh màn 0 và 1 đã dùng menu mới. Màn 2 đến 6 giữ bố cục cũ và ảnh vẫn còn menu cũ, nên xem màn 0 để biết menu đang dùng. Màn 7 đến 12 đã có khung trống trong code. Khi kéo thả control, đặt tên theo bảng của từng màn.
 
 ---
 
@@ -11,7 +11,7 @@ Màn 0 và 1 đã vẽ lại theo menu mới. Màn 2 đến 6 giữ bố cục c
 
 ![Cửa sổ chính](assets/gui/0-main-window.png)
 
-Khung bao quanh mọi màn: cột menu bên trái rộng 240, phần còn lại hiện màn hình con đang chọn. Mở app thì hiện Tổng quan.
+Cột menu bên trái của cửa sổ chính rộng 240. Phần còn lại hiển thị màn đang chọn. Khi mở app, màn đầu tiên là Tổng quan.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -26,7 +26,7 @@ Khung bao quanh mọi màn: cột menu bên trái rộng 240, phần còn lại 
 | `userPanel`: `avatarBox`, `userLabel`, `logoutButton` | Panel, AvatarBox, Label, Button | Cuối cột menu: chữ cái đầu trong hình tròn, "lan" và dòng dưới "User" hoặc "Admin". Đăng xuất gọi `Application.Restart()` để mở lại hộp đăng nhập |
 | `contentPanel` | Panel, Dock Fill | Chỗ hiện màn hình con, đổi bằng `ShowScreen(screen)` |
 
-Mỗi nút đổi màu nền `#E3F5F1`, chữ đậm khi đang chọn. Phím tắt giữ trong `ProcessCmdKey`: đang ở màn Học thì chuyển phím cho `StudyScreen`.
+Nút đang chọn có nền `#E3F5F1` và chữ đậm. Giữ phím tắt trong `ProcessCmdKey` để chuyển phím bấm cho `StudyScreen` khi màn Học đang mở.
 **Khác bản trước:** menu chia nhóm; "Thư mục" đổi thành "Thư mục của tôi", "Học thẻ" thành "Học lật thẻ"; bỏ dòng "Đã lưu vào máy" vì dữ liệu sẽ nằm trên SQL Server, thay bằng ô tài khoản và nút Đăng xuất; nhãn "MỚI" ở Ghép cặp đổi thành "TÙY CHỌN".
 
 **Xong khi:** admin thấy nhóm QUẢN TRỊ, lan không thấy; bấm từng nút menu thì hiện đúng màn; số ở nút Sổ lỗi đúng; Đăng xuất thì app mở lại hộp đăng nhập.
@@ -35,7 +35,7 @@ Mỗi nút đổi màu nền `#E3F5F1`, chữ đậm khi đang chọn. Phím t�
 
 ![Màn Tổng quan](assets/gui/1-overview.png)
 
-Kiểu trang chủ chess.com bản điện thoại: một cột rộng 640 nằm giữa màn, từ trên xuống là câu chào, dải sự kiện, nút Học ngay thật lớn, thẻ Thử thách hôm nay, rồi các dòng bấm được để sang màn khác.
+Bố cục lấy ý tưởng từ trang chủ chess.com trên điện thoại. Cột giữa rộng 640, bắt đầu bằng câu chào và dải sự kiện. Tiếp theo là nút Học ngay cỡ lớn, thẻ Thử thách hôm nay và các dòng bấm để mở màn khác.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -51,17 +51,17 @@ Kiểu trang chủ chess.com bản điện thoại: một cột rộng 640 nằm
 | `courseRow` | HomeRow | "Học tiếp: Bài 2 · At work", tên khóa, "6/10". Bài đang học dở đầu tiên (`CourseStore.GetLessons`, #39). Bấm thì học bài đó; chưa có bài thì sang Khóa học |
 | `rushRow`, `mistakeRow`, `rankRow` | HomeRow | "Kỷ lục 19" (`RushStore.GetBest()`), "7 từ" (sổ lỗi), "Hạng 2" (thử thách hôm nay). Bấm dòng nào sang màn đó |
 
-`HomeRow` là control dùng chung trong `Controls/HomeRow.cs`: hình vuông bo góc có biểu tượng bên trái (`IconName`, `IconColor`, `IconBackColor`), chữ to (`Text`), dòng nhỏ (`Detail`), số bên phải (`Value`), mũi tên. Gán `Percent` từ 0 đến 100 thì thay biểu tượng bằng vòng tròn tiến độ.
-Mỗi lần mở màn này thì đọc lại số. Hàm nào trong `Data/` chưa viết thì trả về 0 hoặc danh sách rỗng, dòng đó hiện số 0 hoặc để trống; viết xong hàm thì màn tự có số, không phải sửa màn này.
+`HomeRow` là control dùng chung trong `Controls/HomeRow.cs`. Bên trái có ô vuông bo góc chứa biểu tượng (`IconName`, `IconColor`, `IconBackColor`). Dòng chính dùng `Text`, dòng nhỏ dùng `Detail`. Bên phải là số `Value` và mũi tên. Khi gán `Percent` từ 0 đến 100, vòng tiến độ thay chỗ biểu tượng.
+Màn Tổng quan đọc lại số liệu mỗi lần mở. Nếu hàm trong `Data/` còn trả 0 hoặc danh sách rỗng, dòng tương ứng hiện 0 hoặc để trống. Khi hàm trả dữ liệu thật, màn sẽ hiện số mới mà không cần sửa giao diện.
 **Khác bản trước:** bỏ 4 thẻ số, vòng tròn lớn và khung Từ của ngày. Nút Học ngay chuyển từ góc phải xuống giữa, to nhất màn.
 
-**Xong khi:** cửa sổ 1280 x 800 thấy hết trang không cần cuộn; thêm 1 từ rồi quay lại thì số đổi; bấm dòng nào thì sang đúng màn đó.
+**Cách kiểm tra.** Ở kích thước 1280 x 800, cả trang phải hiện mà không cần cuộn. Thêm 1 từ rồi quay lại để xem số liệu đã đổi. Bấm từng dòng để kiểm tra màn đích.
 
 ## 2. Thư mục và từ vựng · `FolderScreen`
 
 ![Màn Thư mục](assets/gui/2-folders.png)
 
-Ba cột: menu chung, cột thư mục (rộng 260), bảng từ. Trên bảng là tên thư mục, dòng "24 từ · đã nhớ 17 · đang trong sổ lỗi 3", nút Nhập nhiều từ và Thêm từ, ô tìm. Dưới bảng là "Hiện 8 / 24 từ" và nút Học thư mục này.
+Từ trái sang phải là menu chung, cột thư mục rộng 260 và bảng từ. Phía trên bảng có tên thư mục, dòng "24 từ · đã nhớ 17 · đang trong sổ lỗi 3", nút Nhập nhiều từ, nút Thêm từ và ô tìm kiếm. Bên dưới là dòng "Hiện 8 / 24 từ" và nút Học thư mục này.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -82,7 +82,7 @@ Dưới cột thư mục ghi: *"Xóa thư mục còn từ: app hỏi rồi chuy�
 
 ![Hộp thoại Thêm từ](assets/gui/2a-add-word.png)
 
-**Hộp thoại Thêm/Sửa từ** (`Dialogs/AddCardDialog`, đã có trong bản chạy thử). Tiêu đề "Thêm từ vào "<tên thư mục>"", chế độ Sửa thì "Sửa từ" và điền sẵn dữ liệu.
+**Hộp thoại Thêm/Sửa từ** (`Dialogs/AddCardDialog`) đã có trong bản chạy thử. Khi thêm, đặt tiêu đề “Thêm từ vào "<tên thư mục>"”. Khi sửa, dùng tiêu đề "Sửa từ" và điền sẵn dữ liệu.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -93,7 +93,7 @@ Dưới cột thư mục ghi: *"Xóa thư mục còn từ: app hỏi rồi chuy�
 | `errorLabel` | Label | Nền cam nhạt: thiếu từ/nghĩa, hoặc `FlashcardStore.Exists(word, meaning)` trả true: *"Từ "curious – tò mò" đã có trong thư mục này."* |
 | `cancelButton`, `saveButton` | Button | Hủy (`DialogResult.Cancel`), Lưu từ (gán `Card`, `DialogResult.OK`; màn Thư mục gọi `Add` hoặc `Update`) |
 
-Bản chạy thử đặt tên ô là `word`, `meaning`…: đổi sang tên trên. `MaxLength` bản chạy thử đang cho 300 và 1000, lưu sẽ lỗi.
+Đổi các tên ô ở bản chạy thử như `word`, `meaning`… theo bảng trên. Bản chạy thử đang cho `MaxLength` là 300 và 1000, nên dữ liệu quá dài sẽ báo lỗi khi lưu.
 
 ![Hộp thoại Nhập nhiều từ](assets/gui/2b-import-words.png)
 
@@ -112,7 +112,7 @@ Bản chạy thử đặt tên ô là `word`, `meaning`…: đổi sang tên tr�
 
 ![Màn Học](assets/gui/3-study.png)
 
-Thanh trên cùng (nền trắng, cao 72): thư mục đang học, tiến độ vòng, nút Kết thúc. Giữa là thẻ lớn, dưới thẻ là nút lật và 4 nút đánh giá. Cột phải rộng 260: "Phiên học này".
+Thanh trắng trên cùng cao 72, hiện thư mục đang học, tiến độ vòng và nút Kết thúc. Giữa màn là thẻ lớn, nút lật và 4 nút đánh giá. Cột phải rộng 260 dành cho "Phiên học này".
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -131,7 +131,7 @@ Phím tắt: dùng lại hàm `ProcessCmdKey` có sẵn trong `MainWindow` (Spac
 Thư mục trống: báo *"Thư mục này chưa có từ. Hãy thêm từ trước."*
 **Không làm:** thanh chọn "Lật thẻ · Gõ đáp án · Điền vào câu" (chuyển màn bằng menu trái), nút quay lại, khung "Thứ tự vòng này".
 
-**Xong khi:** học thư mục 10 từ qua 3 vòng, mỗi vòng đủ 10 từ, không lặp; thẻ đầu vòng mới khác thẻ cuối vòng trước; tắt mở app vẫn thấy kết quả đã chọn.
+**Cách kiểm tra.** Học một thư mục 10 từ qua 3 vòng. Mỗi vòng phải đủ 10 từ và không lặp. So thẻ cuối của một vòng với thẻ đầu vòng sau, rồi mở lại app để kiểm tra kết quả đánh giá đã lưu.
 
 ## 4. Gõ đáp án · `TypeAnswerScreen`
 
@@ -152,9 +152,9 @@ Thanh trên cùng: "Đang luyện" + tên thư mục, tiến độ. Giữa là t
 | `nextButton` | Button | "Từ tiếp theo" |
 | `rulesLabel` | Label | Khung "Cách app chấm": 5 dòng quy tắc chấm (chữ cố định) |
 
-Cách chấm: bỏ khoảng trắng hai đầu, không phân biệt hoa thường. Ô trống: *"Bạn chưa nhập đáp án"*, không tính sai. Sai chính tả là sai. Cách chấm này viết trong hàm `public static bool CheckAnswer(typed, answer)` của màn này, để Thử thách và Đua từ gọi lại, chấm giống hệt.
+Khi chấm, bỏ khoảng trắng ở hai đầu và bỏ qua khác biệt hoa thường. Sai chính tả vẫn tính sai. Nếu ô trống, hiện *"Bạn chưa nhập đáp án"* và chưa tính sai. Màn này đặt quy tắc chấm trong `public static bool CheckAnswer(typed, answer)` để Thử thách và Đua từ dùng cùng cách.
 Màn khác mở màn này với danh sách từ cho trước bằng `Start(List<Flashcard>)` (Sổ lỗi dùng khi bấm Luyện lại).
-Sau khi chấm: gõ sai gọi `StudyStore.SaveResult` mức 1 kèm chữ vừa gõ; gõ đúng gọi mức 3 để từ ra khỏi sổ lỗi.
+Gõ sai thì gọi `StudyStore.SaveResult` với mức 1 và nội dung vừa nhập. Gõ đúng thì lưu mức 3 để đưa từ ra khỏi Sổ lỗi.
 **Không làm:** thanh chọn "Lật thẻ · Gõ đáp án · Điền vào câu", nút quay lại, nút Kết thúc, khung "Thử 4 trường hợp kiểm thử" (chỉ để nhóm tự thử).
 
 **Xong khi:** gõ `curious` → Đúng; ` Curious` → Đúng; `curios` → Sai, chỉ ra thiếu chữ u; để trống → nhắc nhập; gõ đúng một từ trong sổ lỗi thì từ đó ra khỏi sổ.
@@ -174,13 +174,13 @@ Trên cùng: tiêu đề "Sổ lỗi", dòng "Những từ bạn gõ sai hoặc 
 Cột phải có khung "Khi nào từ ra khỏi sổ?": gõ đúng, hoặc chọn Nhớ / Dễ khi lật thẻ.
 **Nếu còn thời gian:** nút "Xuất ra file" và khung "Ưu tiên ở vòng tới" (3 từ sai nhiều nhất).
 
-**Xong khi:** gõ sai 2 từ thì sổ có 2 từ; luyện lại đúng cả 2 thì sổ trống.
+**Cách kiểm tra.** Gõ sai 2 từ rồi mở Sổ lỗi để xem cả 2 từ. Luyện lại đúng cả hai và kiểm tra sổ đã trống.
 
 ## 6. Ghép cặp · `MatchScreen` (tùy chọn)
 
 ![Màn Ghép cặp](assets/gui/6-match.png)
 
-Chỉ làm nếu đạt Mốc 2 (18/11). Thanh trên cùng: "Ghép cặp · 6 từ ngẫu nhiên" + tên thư mục, thời gian, đã ghép, ghép nhầm, nút Chơi lại. Dưới là câu hướng dẫn và 2 cột nút.
+Chỉ làm màn này nếu đạt Mốc 2 (18/11). Thanh trên cùng có "Ghép cặp · 6 từ ngẫu nhiên", tên thư mục, thời gian, số cặp đã ghép, số lần nhầm và nút Chơi lại. Bên dưới là câu hướng dẫn và 2 cột nút.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -197,13 +197,13 @@ Câu hướng dẫn: *"Bấm một từ tiếng Anh, rồi bấm nghĩa đúng c
 
 # Màn mới (phạm vi Admin / User)
 
-Các màn dưới đây đã có file trong code, mở ra chỉ thấy dòng "(đang làm, #số issue)". Người làm màn nào thì kéo thả control vào Designer của màn đó theo bảng, rồi viết tiếp các hàm có ghi `TODO (#số issue)`.
+Các màn dưới đây đã có file trong code và đang hiển thị dòng "(đang làm, #số issue)". Nếu phụ trách một màn, hãy đặt control theo bảng trong Designer rồi viết tiếp các hàm có chú thích `TODO (#số issue)`.
 
 ## 7. Đăng nhập · `LoginDialog` (#36)
 
 ![Hộp đăng nhập](assets/gui/7-login.png)
 
-Hộp thoại 420 x 460 giữa màn hình, mở trước `MainWindow` (sửa trong `Program.cs`, đã có chú thích hướng dẫn). Bên trái ảnh là chế độ đăng nhập, bên phải là chế độ đăng ký.
+Hộp thoại rộng 420, cao 460 và nằm giữa màn hình. Mở hộp thoại trước `MainWindow` theo chú thích trong `Program.cs`. Ảnh bên trái minh họa đăng nhập, ảnh bên phải minh họa đăng ký.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -243,7 +243,7 @@ Dưới cột khóa học ghi: "Khóa học do Admin soạn. Muốn tự thêm t
 
 ![Màn Thử thách](assets/gui/9-challenge.png)
 
-Mượn bố cục màn Gõ đáp án nhưng bỏ nút gợi ý và khung so từng chữ. Màn có ba phần nằm cùng một chỗ, mỗi lúc chỉ hiện một phần: `startPanel` (trước khi làm), phần làm bài, `donePanel` (làm xong). Ảnh vẽ thu nhỏ hai panel ở bên phải để thấy đủ cả ba.
+Dùng bố cục của màn Gõ đáp án và bỏ nút gợi ý cùng khung so từng chữ. Ba phần nằm chung một vùng và chỉ hiện lần lượt theo trạng thái: `startPanel` trước khi làm, phần làm bài và `donePanel` khi kết thúc. Hai panel ở bên phải ảnh được thu nhỏ để minh họa đủ cả ba phần.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -254,7 +254,7 @@ Mượn bố cục màn Gõ đáp án nhưng bỏ nút gợi ý và khung so t�
 | `startPanel` | Panel | Ngày, luật ngắn ("10 từ chung cho cả lớp · mỗi người một lượt · bằng điểm thì ai nhanh hơn xếp trên"), nút Bắt đầu (gọi `ChallengeStore.Begin`) |
 | `donePanel` | Panel | Điểm "8/10", "2:05 · hạng 2", 10 từ đánh dấu đúng sai, "Từ sai đã vào sổ lỗi", nút Xem bảng xếp hạng (đã viết sẵn `OpenLeaderboard`) |
 
-Mỗi lần chấm thì gọi `ChallengeStore.UpdateScore(score, seconds)`, nên thoát giữa chừng vẫn giữ điểm lúc thoát.
+Sau mỗi câu đã chấm, gọi `ChallengeStore.UpdateScore(score, seconds)` để giữ điểm nếu người chơi thoát giữa chừng.
 
 **Kiểm thử #15 trên Windows (SQL Server Express, dùng DB thử nghiệm):**
 
@@ -268,7 +268,7 @@ Mỗi lần chấm thì gọi `ChallengeStore.UpdateScore(score, seconds)`, nên
 
 ![Màn Đua từ](assets/gui/10-rush.png)
 
-Gõ càng nhiều từ đúng càng tốt trong 3 phút, sai 3 lần thì dừng. Không có nút Kiểm tra, chỉ dùng Enter cho nhanh. Cũng có `startPanel` và `endPanel` nằm cùng chỗ với phần chơi.
+Trong 3 phút, người chơi cố gõ đúng càng nhiều từ càng tốt. Lượt chơi dừng khi sai 3 lần. Chỉ dùng Enter để nộp đáp án. Màn này không có nút Kiểm tra. `startPanel` và `endPanel` nằm chung vùng với phần chơi.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -289,7 +289,7 @@ Gõ càng nhiều từ đúng càng tốt trong 3 phút, sai 3 lần thì dừng
 
 ![Màn Bảng xếp hạng](assets/gui/11-leaderboard.png)
 
-Mượn kiểu nút lọc và bảng của màn Sổ lỗi. Chỉ tính tài khoản User. Cột phải rộng 290 ghi mỗi tab tính gì.
+Dùng lại kiểu nút lọc và bảng của màn Sổ lỗi. Bảng xếp hạng chỉ tính tài khoản User. Cột phải rộng 290, giải thích cách tính hạng của từng tab.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -303,7 +303,7 @@ Màn khác mở đúng tab bằng `ShowTab(LeaderboardScreen.TodayTab)` (có s�
 
 ## 12. Quản trị · `AdminScreen` (#40, #42, #43, #44)
 
-Chỉ tài khoản Admin thấy màn này. Trên cùng là tiêu đề "Quản trị" và 4 nút tab: Khóa học, Theo mùa, Thử thách, Người dùng. Bấm tab nào thì `tabContentPanel` hiện UserControl của tab đó (hàm `ShowTab(panel)` đã có). Mỗi tab là một file riêng trong `Screens/Admin/` để mỗi người làm một tab không đụng nhau. #40 làm khung 4 tab và tab Khóa học.
+Chỉ tài khoản Admin thấy màn này. Dưới tiêu đề "Quản trị" có 4 tab: Khóa học, Theo mùa, Thử thách và Người dùng. Khi bấm một tab, `ShowTab(panel)` đưa UserControl tương ứng vào `tabContentPanel`. Mỗi tab nằm trong một file riêng ở `Screens/Admin/` để các thành viên dễ chia việc. #40 phụ trách khung 4 tab và tab Khóa học.
 
 ### 12a. Tab Khóa học · `AdminCoursePanel` (#40)
 

@@ -1,8 +1,8 @@
 # Flashcards – Đồ án IT008
 
-App học từ vựng tiếng Anh bằng flash cards sử dụng C# WinForms (.NET 10).
+Flashcards là ứng dụng học từ vựng tiếng Anh bằng thẻ lật, viết bằng C# WinForms (.NET 10).
 
-| Người | Vai trò |
+| Thành viên | Vai trò |
 |---|---|
 | Võ Lê Anh Vũ | Trưởng nhóm - Tech Lead |
 | Võ Việt Tường | Thành viên |
@@ -11,19 +11,19 @@ App học từ vựng tiếng Anh bằng flash cards sử dụng C# WinForms (.N
 
 ## Chạy app
 
-1. Cài phần mềm theo [Bắt đầu](docs/01-bat-dau.md).
-2. `git clone https://github.com/VuxSussy/IT008_Project.git`
-3. Mở `FlashcardsApp.slnx` bằng Visual Studio, bấm **F5**.
+1. Cài các công cụ trong hướng dẫn [Bắt đầu](docs/01-bat-dau.md).
+2. Tải mã nguồn bằng lệnh `git clone https://github.com/VuxSussy/IT008_Project.git`.
+3. Mở `FlashcardsApp.slnx` trong Visual Studio rồi bấm **F5** để chạy.
 
 ## Tài liệu
 
-| File | Đọc khi |
+| Tài liệu | Khi nào cần đọc |
 |---|---|
-| [01 – Bắt đầu](docs/01-bat-dau.md) | Ngày đầu: cài máy, cách dùng Git |
+| [01 – Bắt đầu](docs/01-bat-dau.md) | Khi mới tham gia nhóm và cần cài công cụ, chạy app hoặc làm quen với Git |
 | [02 – Quy ước code](docs/02-quy-uoc-code.md) | Trước khi viết code |
-| [03 – Database](docs/03-database.md) | Khi làm phần lưu dữ liệu |
-| [04 – Giao diện](docs/04-gui.md) | Khi làm màn hình của mình |
-| [05 – Danh sách hàm](docs/05-danh-sach-ham.md) | Trước khi viết hoặc gọi một hàm của người khác |
+| [03 – Database](docs/03-database.md) | Khi cần xem cấu trúc bảng hoặc viết phần đọc, ghi dữ liệu |
+| [04 – Giao diện](docs/04-gui.md) | Khi cần xem bản thiết kế và các bước kiểm tra của từng màn |
+| [05 – Danh sách hàm](docs/05-danh-sach-ham.md) | Khi cần tra một hàm, xem ai gọi hoặc tìm issue liên quan |
 
 ## Thư mục
 

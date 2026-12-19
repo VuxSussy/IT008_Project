@@ -1,10 +1,10 @@
 # Database
 
-App dùng **SQL Server Express**. Mỗi máy trong nhóm tự cài SQL Server Express, app tự tạo cơ sở dữ liệu tên `Flashcards` trong đó.
+Mỗi thành viên cài **SQL Server Express** trên máy của mình. Khi chạy, app tự tạo cơ sở dữ liệu `Flashcards` trên SQL Server Express.
 
-Dùng SQL Server vì app có tài khoản Admin và User: Admin soạn khóa học, thử thách cho mọi User; User thi đua với nhau trên bảng xếp hạng. Nhiều người dùng chung một chỗ dữ liệu là việc SQL Server làm tốt, và môn CSDL ở UIT cũng dạy SQL Server.
+Nhóm chọn SQL Server vì app có dữ liệu dùng chung giữa các tài khoản. Admin soạn khóa học và thử thách cho User, còn User thi đua trên cùng bảng xếp hạng. Đây cũng là hệ quản trị cơ sở dữ liệu được dạy trong môn CSDL ở UIT.
 
-Có 9 bảng:
+Sơ đồ dưới đây mô tả 9 bảng.
 
 ```
 Users ─┬─ có nhiều ─ Folders ─── có nhiều ─ Flashcards
@@ -34,7 +34,7 @@ DailyChallenges: lịch thử thách Admin soạn, mỗi ngày trỏ tới một
 | `Rating` | INT, mặc định 0 | Điểm trình độ (#46, tùy chọn). 0 là chưa có |
 | `CreatedAt` | DATETIME2, mặc định giờ tạo | |
 
-Đặt lại mật khẩu (#44) thì `PasswordHash` về mã của "123456".
+Khi đặt lại mật khẩu (#44), app cập nhật `PasswordHash` theo mật khẩu mặc định "123456".
 
 ## Bảng Courses (khóa học)
 
@@ -44,7 +44,7 @@ DailyChallenges: lịch thử thách Admin soạn, mỗi ngày trỏ tới một
 | `Title` | NVARCHAR(100) | Tên khóa |
 | `Description` | NVARCHAR(500), mặc định `''` | Mô tả |
 
-Khóa học không chứa từ trực tiếp. Mỗi bài là một thư mục của Admin có `CourseId` và `LessonOrder` (xem bảng Folders).
+Mỗi bài học dùng một thư mục của Admin có `CourseId` và `LessonOrder` (xem bảng Folders). Các từ nằm trong thư mục của bài.
 
 ## Bảng Folders (thư mục)
 
@@ -58,7 +58,7 @@ Khóa học không chứa từ trực tiếp. Mỗi bài là một thư mục c�
 | `LessonOrder` | INT, được để trống | Bài số mấy trong khóa: 1, 2, 3... |
 | `StartDate`, `EndDate` | DATE, được để trống | Thư mục theo mùa (#43): User thấy từ ngày đầu tới hết ngày cuối |
 
-Một thư mục chỉ là một trong ba loại: thư mục thường, bài trong khóa, hoặc theo mùa. Gắn vào khóa thì xóa ngày; đặt ngày thì gỡ khỏi khóa (`CourseStore.AddLesson`, `FolderStore.SetSeason`).
+Mỗi thư mục thuộc đúng một loại: thư mục thường, bài trong khóa hoặc thư mục theo mùa. Khi gắn thư mục vào khóa, bỏ ngày theo mùa. Khi đặt ngày theo mùa, gỡ thư mục khỏi khóa (`CourseStore.AddLesson`, `FolderStore.SetSeason`).
 
 **Ai thấy thư mục nào:**
 
@@ -67,7 +67,7 @@ Một thư mục chỉ là một trong ba loại: thư mục thường, bài tro
 | User | Thư mục của mình, bài trong khóa đã mở (`CourseStore.GetUnlockedFolderIds`), thư mục theo mùa đang diễn ra |
 | Admin | Mọi thư mục của Admin, kể cả bài còn khóa với User |
 
-Thư mục do Admin tạo mà chưa gắn vào khóa, chưa đặt ngày thì User không thấy. Admin dùng chỗ đó để soạn bài trước.
+Admin có thể soạn bài trước trong thư mục chưa gắn vào khóa và chưa đặt ngày theo mùa. User chưa thấy thư mục đó.
 
 ## Bảng Flashcards (từ vựng)
 
@@ -80,7 +80,7 @@ Thư mục do Admin tạo mà chưa gắn vào khóa, chưa đặt ngày thì Us
 | `Pronunciation` | NVARCHAR(100), mặc định `''` | Phiên âm | /ˈkjʊəriəs/ |
 | `Example`, `ExampleTranslation`, `MemoryNote` | NVARCHAR(500), mặc định `''` | Câu ví dụ, câu dịch, mẹo nhớ | |
 
-Người sở hữu từ là người sở hữu thư mục. Mức nhớ của từng người nằm ở `CardProgress`.
+Từ thuộc về người sở hữu thư mục. Bảng `CardProgress` lưu mức nhớ của từng người.
 
 ## Bảng CardProgress (mức nhớ của từng người)
 
@@ -92,7 +92,7 @@ Người sở hữu từ là người sở hữu thư mục. Mức nhớ của t
 | `WrongCount` | INT, mặc định 0 | Đã sai mấy lần |
 | `LastWrongAnswer` | NVARCHAR(100), mặc định `''` | Chữ gõ sai lần gần nhất |
 
-Mỗi cặp (`UserId`, `CardId`) chỉ có một dòng. Chưa có dòng nghĩa là chưa học (mức nhớ 0). **Sổ lỗi** là các từ có `LastRating` 1 hoặc 2 của người đang đăng nhập. **Đã nhớ** là `LastRating` từ 3 trở lên.
+Mỗi cặp (`UserId`, `CardId`) có tối đa một dòng. Nếu chưa có dòng, thẻ được tính là chưa học (mức nhớ 0). **Sổ lỗi** gồm các từ có `LastRating` là 1 hoặc 2 của người đang đăng nhập. Từ được tính là **đã nhớ** khi `LastRating` từ 3 trở lên.
 
 ## Bảng StudyDays (ngày có học)
 
@@ -101,7 +101,7 @@ Mỗi cặp (`UserId`, `CardId`) chỉ có một dòng. Chưa có dòng nghĩa l
 | `UserId` | INT | |
 | `Day` | DATE | Một ngày có học, thử thách hoặc đua từ |
 
-Mỗi người mỗi ngày một dòng. `ActivityStore.MarkToday()` thêm dòng hôm nay nếu chưa có; `StudyStore.SaveResult`, `ChallengeStore.UpdateScore`, `RushStore.Save` gọi hàm này.
+Mỗi người có một dòng cho mỗi ngày đã học. `ActivityStore.MarkToday()` thêm dòng hôm nay nếu chưa có. Các hàm `StudyStore.SaveResult`, `ChallengeStore.UpdateScore` và `RushStore.Save` đều gọi hàm này.
 
 ## Bảng DailyChallenges (lịch thử thách do Admin soạn)
 
@@ -110,7 +110,7 @@ Mỗi người mỗi ngày một dòng. `ActivityStore.MarkToday()` thêm dòng 
 | `Day` | DATE, không trùng | Ngày |
 | `FolderId` | INT, trỏ tới `Folders.Id` | Lấy 10 từ từ thư mục này |
 
-Ngày không có dòng là "Tự chọn": app lấy từ mọi bài trong khóa học và thư mục theo mùa đang diễn ra. Admin chọn lại "Tự chọn" thì xóa dòng của ngày đó.
+Nếu ngày đó chưa có dòng trong bảng, app dùng chế độ "Tự chọn" và lấy từ mọi bài trong khóa học cùng các thư mục theo mùa đang diễn ra. Khi Admin chọn lại "Tự chọn", app xóa dòng của ngày đó.
 
 ## Bảng ChallengeResults (điểm thử thách)
 
@@ -122,11 +122,11 @@ Ngày không có dòng là "Tự chọn": app lấy từ mọi bài trong khóa 
 | `Total` | INT | Số từ của thử thách, thường là 10 |
 | `Seconds` | INT | Thời gian làm |
 
-Mỗi người mỗi ngày một dòng, nên mỗi người chỉ có một lượt. Bấm Bắt đầu thì tạo dòng điểm 0; sau mỗi từ thì cập nhật, thoát giữa chừng vẫn giữ điểm lúc thoát. Xếp hạng: điểm cao đứng trên, bằng điểm thì ít giây hơn đứng trên, chỉ tính tài khoản User.
+Mỗi người chỉ có một lượt mỗi ngày. Bấm Bắt đầu thì app tạo dòng với điểm 0. App cập nhật điểm sau mỗi từ và giữ nguyên điểm đã ghi nếu người chơi thoát giữa chừng. Bảng xếp hạng chỉ tính User, ưu tiên điểm cao rồi đến thời gian ngắn hơn khi bằng điểm.
 
 ## Bảng ChallengeAnswers (chi tiết thử thách)
 
-Thêm tự động khi app mở, kể cả trên cơ sở dữ liệu đã cài. Khóa chính gồm `UserId`, `Day`, `Position`; hai cột đầu trỏ đến lượt tương ứng trong `ChallengeResults`. Mỗi dòng lưu `CardId`, bản sao `Word` lúc bắt đầu và `IsCorrect` (NULL nếu chưa trả lời). Vì vậy sửa hoặc xóa thẻ sau đó không đổi nội dung kết quả cũ. Lượt được tạo trước khi có bảng này vẫn xem được điểm, nhưng không có chi tiết từng từ.
+App tự thêm bảng này khi mở, kể cả với cơ sở dữ liệu đã có. Khóa chính gồm `UserId`, `Day`, `Position`. Hai cột đầu trỏ đến lượt tương ứng trong `ChallengeResults`. Mỗi dòng lưu `CardId`, bản sao `Word` lúc bắt đầu và `IsCorrect` (NULL nếu chưa trả lời). Bản sao giữ nguyên nội dung kết quả cũ khi thẻ được sửa hoặc xóa. Với lượt tạo trước khi có bảng này, người chơi vẫn xem được điểm, nhưng chưa có chi tiết từng từ.
 
 ## Bảng RushResults (điểm Đua từ)
 
@@ -137,7 +137,7 @@ Thêm tự động khi app mở, kể cả trên cơ sở dữ liệu đã cài.
 | `Score` | INT | Số từ gõ đúng trong một lượt |
 | `PlayedAt` | DATETIME2, mặc định giờ chơi | |
 
-Chơi bao nhiêu lượt cũng được, mỗi lượt một dòng. Kỷ lục là `MAX(Score)`. Đua từ không ghi vào sổ lỗi.
+Người chơi có thể chơi nhiều lượt. Mỗi lượt lưu thành một dòng và kỷ lục lấy từ `MAX(Score)`. Đua từ không ghi vào Sổ lỗi.
 
 ## Lớp `Flashcard` (`Data/Flashcard.cs`)
 
@@ -165,7 +165,7 @@ public sealed class Flashcard
 }
 ```
 
-Ô nhập trong `AddCardDialog` đặt `MaxLength` bằng độ dài cột: Từ 100, Nghĩa 255, Phiên âm 100, Câu ví dụ, Câu dịch, Mẹo nhớ 500. SQL Server báo lỗi khi chữ dài hơn cột, nên chặn từ ô nhập cho dễ hiểu.
+Đặt `MaxLength` trong `AddCardDialog` theo độ dài cột: Từ 100, Nghĩa 255, Phiên âm 100, Câu ví dụ, Câu dịch và Mẹo nhớ 500. Giới hạn ngay ở ô nhập giúp tránh lỗi SQL Server khi nội dung dài hơn cột.
 
 ## Cài đặt trên mỗi máy
 
@@ -173,11 +173,11 @@ public sealed class Flashcard
 2. Cài **SQL Server Management Studio** (SSMS) để mở dữ liệu ra xem.
 3. Bấm F5. Lần đầu app tự tạo cơ sở dữ liệu `Flashcards`, 9 bảng và dữ liệu mẫu.
 
-Muốn làm lại từ đầu: mở SSMS, chuột phải `Flashcards` → **Delete**, tick **Close existing connections** → OK, rồi bấm F5.
+Để tạo lại dữ liệu từ đầu, mở SSMS, nhấp chuột phải vào `Flashcards`, chọn **Delete**, đánh dấu **Close existing connections** rồi bấm **OK**. Sau đó bấm F5 để app tạo lại cơ sở dữ liệu.
 
 ## Tạo bảng và dữ liệu mẫu (`Data/Database.cs`)
 
-Câu lệnh tạo bảng và dữ liệu mẫu vẫn viết thẳng trong `Data/Database.cs`, không có file `.sql` riêng. `EnsureCreated` nối vào `master` (cơ sở dữ liệu có sẵn của SQL Server), chưa có `Flashcards` thì tạo.
+`Data/Database.cs` chứa trực tiếp câu lệnh tạo bảng và thêm dữ liệu mẫu. Repo không tách chúng ra file `.sql`. `EnsureCreated` kết nối vào `master`, cơ sở dữ liệu có sẵn của SQL Server, rồi tạo `Flashcards` nếu chưa có.
 
 ```csharp
 using Microsoft.Data.SqlClient;
@@ -334,7 +334,7 @@ Ghi nhớ khi viết dữ liệu mẫu và câu SQL:
 
 ## Học xong một thẻ thì ghi gì (`StudyStore.SaveResult`)
 
-Ghi vào dòng `CardProgress` của (người đang đăng nhập, từ đó). Chưa có dòng thì thêm, có rồi thì sửa.
+Tìm dòng `CardProgress` theo người đang đăng nhập và thẻ vừa học. Nếu chưa có dòng, thêm mới. Nếu đã có, cập nhật dòng đó.
 
 | Người học | `LastRating` | `WrongCount` | `LastWrongAnswer` |
 |---|---|---|---|
@@ -420,7 +420,7 @@ Bài 1 luôn mở. Bài sau mở khi bài trước đã nhớ từ 80% số từ
 
 ## Chuỗi ngày học (`ActivityStore.GetStreak`)
 
-Đọc các ngày có học, mới nhất trước, đếm lùi tới ngày đầu tiên bị hụt. Hôm nay chưa học thì bắt đầu đếm từ hôm qua, để sáng ra chuỗi chưa bị về 0.
+Đọc các ngày đã học theo thứ tự mới nhất trước rồi đếm lùi đến ngày đầu tiên bị gián đoạn. Nếu hôm nay chưa học, bắt đầu từ hôm qua để chuỗi chưa về 0 vào đầu ngày.
 
 ```csharp
 // days: SELECT Day FROM StudyDays WHERE UserId = @userId ORDER BY Day DESC
@@ -438,8 +438,8 @@ return streak;
 
 ## Viết câu SQL bằng `SqlClient`
 
-Mọi lớp `...Store` dùng `SqlConnection` và `SqlCommand` trong gói `Microsoft.Data.SqlClient` (`using Microsoft.Data.SqlClient;`). Gói đã khai báo sẵn trong `FlashcardsApp.csproj`, Visual Studio tự tải khi build. Giữ các quy ước ở [02 – Quy ước code](02-quy-uoc-code.md): dùng `@tham số`, luôn `using var`.
+Các lớp `...Store` dùng `SqlConnection` và `SqlCommand` trong gói `Microsoft.Data.SqlClient` (`using Microsoft.Data.SqlClient;`). Visual Studio tự tải gói khi build vì `FlashcardsApp.csproj` đã khai báo sẵn. Theo [02 – Quy ước code](02-quy-uoc-code.md), dùng `@tham số` và luôn khai báo bằng `using var`.
 
-Tham số có thể là `null` (ví dụ `folderId` của `ChallengeStore.SetFolder`) thì truyền `(object?)folderId ?? DBNull.Value`.
+Với tham số có thể là `null`, chẳng hạn `folderId` của `ChallengeStore.SetFolder`, truyền `(object?)folderId ?? DBNull.Value`.
 
 SQL Server so chữ không phân biệt hoa thường, nên `FlashcardStore.Exists` và `UserStore.UsernameExists` so thẳng trong câu SQL được: "Tò mò" trùng "tò mò".
