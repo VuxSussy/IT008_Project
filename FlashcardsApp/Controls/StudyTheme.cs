@@ -16,9 +16,11 @@ internal static class StudyTheme
     public static readonly Color Canvas = Color.FromArgb(247, 249, 250);   // nền xám nhạt phía sau các khung
     public static readonly Color Warning = Color.FromArgb(194, 65, 12);    // cam: số từ trong sổ lỗi
     public static readonly Color Error = Color.Firebrick;                  // đỏ: câu báo lỗi
+    public static readonly Color DarkWarning = Color.FromArgb(154, 52, 18); // chữ trên nền cam nhạt
     public static readonly Color SoftWarning = Color.FromArgb(255, 237, 222); // nền cam nhạt: biểu tượng Sổ lỗi, Đua từ
     public static readonly Color DeepTeal = Color.FromArgb(19, 84, 78);    // nền dải sự kiện theo mùa
     public static readonly Color Gold = Color.FromArgb(183, 121, 31);      // chuỗi ngày học
+    public static readonly Color DarkGold = Color.FromArgb(113, 66, 15);   // chữ trên nền vàng nhạt
     public static readonly Color SoftGold = Color.FromArgb(255, 247, 224); // nền của chuỗi ngày học
     public static readonly Color Blue = Color.FromArgb(30, 58, 138);       // bảng xếp hạng, điểm trình độ
     public static readonly Color SoftBlue = Color.FromArgb(227, 233, 251); // nền biểu tượng bảng xếp hạng

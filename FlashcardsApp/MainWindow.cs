@@ -185,9 +185,9 @@ public partial class MainWindow : Form
     // Ở màn khác thì không bắt phím, Space và số vẫn gõ vào ô như thường.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (currentScreen is StudyScreen studyScreen)
+        if (currentScreen is StudyScreen studyScreen && !studyScreen.FolderPickerOpen)
         {
-            if (keyData == Keys.Space)
+            if (keyData == Keys.Space && studyScreen.CanFlip)
             {
                 studyScreen.Flip();
                 return true; // true = đã xử lý phím này, không chuyển tiếp cho control khác

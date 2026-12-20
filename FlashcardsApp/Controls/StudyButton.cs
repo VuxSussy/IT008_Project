@@ -24,7 +24,7 @@ public class StudyButton : Button
     [DefaultValue("")]
     public string Detail { get; set; } = "";
 
-    // Phím tắt ghi trước chữ chính, ví dụ "1" cho nút Quên. Chỉ hiện khi có Detail.
+    // Phím tắt trên nút, ví dụ "1" cho nút Quên hoặc "Space" cho nút Lật thẻ.
     [DefaultValue("")]
     public string KeyBadge { get; set; } = "";
 
@@ -200,6 +200,12 @@ public class StudyButton : Button
             return;
         }
 
+        if (KeyBadge.Length > 0)
+        {
+            DrawTextWithKeyBadge(g, bounds, color);
+            return;
+        }
+
         var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
         if (TextAlign == ContentAlignment.MiddleLeft)
             flags |= TextFormatFlags.Left;
@@ -215,6 +221,25 @@ public class StudyButton : Button
         {
             TextRenderer.DrawText(g, Text, Font, bounds, color, flags);
         }
+    }
+
+    private void DrawTextWithKeyBadge(Graphics g, Rectangle bounds, Color color)
+    {
+        const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+        using var keyFont = new Font(Font.FontFamily, 9F, FontStyle.Bold);
+        int titleWidth = TextRenderer.MeasureText(g, Text, Font, Size.Empty, flags).Width;
+        int keyWidth = TextRenderer.MeasureText(g, KeyBadge, keyFont, Size.Empty, flags).Width + Px(12);
+        int gap = Px(8);
+        int left = bounds.X + Math.Max(0, (bounds.Width - titleWidth - gap - keyWidth) / 2);
+        var titleBounds = new Rectangle(left, bounds.Y, titleWidth, bounds.Height);
+        int keyHeight = Px(24);
+        var keyBounds = new Rectangle(titleBounds.Right + gap, (Height - keyHeight) / 2, keyWidth, keyHeight);
+
+        TextRenderer.DrawText(g, Text, Font, titleBounds, color, flags);
+        using var badgePath = StudyTheme.RoundedRectangle(keyBounds, Px(5));
+        using var badgeFill = new SolidBrush(Color.FromArgb(36, Color.Black));
+        g.FillPath(badgeFill, badgePath);
+        TextRenderer.DrawText(g, KeyBadge, keyFont, keyBounds, color, flags | TextFormatFlags.HorizontalCenter);
     }
 
     // Nút hai dòng như "1   Quên" / "Chưa nhớ": dòng trên in đậm, dòng dưới chữ nhỏ hơn

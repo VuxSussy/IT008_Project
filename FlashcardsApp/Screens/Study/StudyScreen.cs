@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Data.SqlClient;
 
@@ -5,6 +6,10 @@ namespace FlashcardsApp;
 
 public partial class StudyScreen : UserControl
 {
+    private const int RevealDurationMs = 150;
+    private const uint GetClientAreaAnimation = 0x1042;
+    private readonly Stopwatch revealTime = new();
+    private readonly System.Windows.Forms.Timer revealTimer;
     private readonly List<Flashcard> cards = new();
     private List<Folder> folders = new();
     private Flashcard? currentCard;
@@ -33,8 +38,10 @@ public partial class StudyScreen : UserControl
     {
         InitializeComponent();
         currentFolderId = folderId;
+        revealTimer = new System.Windows.Forms.Timer() { Interval = 15 };
+        revealTimer.Tick += (_, _) => UpdateAnswerReveal();
         Load += StudyScreen_Load;
-        Resize += (_, _) => FitWordLabel();
+        wordLabel.SizeChanged += (_, _) => FitWordLabel();
         folderComboBox.SelectedIndexChanged += folderComboBox_SelectedIndexChanged;
     }
 
@@ -104,43 +111,132 @@ public partial class StudyScreen : UserControl
     }
 
     private Flashcard? CurrentCard => currentCard;
+    internal bool CanFlip => CurrentCard is not null && !answerVisible;
+    internal bool FolderPickerOpen => folderComboBox.DroppedDown;
 
     private void ShowCard(Flashcard? card)
     {
+        bool moveFocus = ratingLayout.ContainsFocus || answerPanel.ContainsFocus;
         currentCard = card;
         answerVisible = false;
+        StopAnswerReveal();
 
-        var hasCard = card is not null;
+        bool hasCard = card is not null;
         categoryLabel.Text = string.IsNullOrWhiteSpace(card?.Category) ? "TỪ VỰNG" : card.Category;
+        categoryLabel.Visible = hasCard;
         wordLabel.Text = card?.Word ?? "Chưa có từ để học";
         pronunciationLabel.Text = card?.Pronunciation ?? "";
-        meaningLabel.Text = card?.Meaning ?? "Hãy thêm từ trước khi bắt đầu học.";
-        exampleLabel.Text = card?.Example ?? "";
-        translationLabel.Text = card?.ExampleTranslation ?? "";
-        memoryLabel.Text = string.IsNullOrWhiteSpace(card?.MemoryNote) ? "" : "Mẹo nhớ: " + card.MemoryNote;
+        pronunciationLabel.Visible = !string.IsNullOrWhiteSpace(pronunciationLabel.Text);
+        pronunciationRow.Visible = hasCard;
 
+        actionLayout.Visible = hasCard;
+        if (hasCard && moveFocus)
+        {
+            flipButton.Focus();
+        }
         answerPanel.Visible = false;
-        flipButton.Enabled = hasCard;
-        flipButton.Text = "Lật thẻ · Space";
-        speakButton.Enabled = hasCard;
-        SetRatingButtons(false);
-        ratingPromptLabel.Text = hasCard
-            ? "Lật thẻ để xem đáp án và tự đánh giá."
-            : "Thư mục này chưa có từ. Hãy thêm từ trước.";
+        ratingLayout.Visible = false;
+        ratingPromptLabel.Text = "Hãy thêm từ vào thư mục để bắt đầu.";
+        ratingPromptLabel.Visible = !hasCard;
         FitWordLabel();
     }
 
     // Lật thẻ đang học. MainWindow gọi hàm này khi người dùng nhấn Space.
     public void Flip()
     {
-        if (CurrentCard is null || answerVisible) return;
+        if (CurrentCard is not Flashcard card || answerVisible) return;
 
+        bool moveFocus = flipButton.Focused;
         answerVisible = true;
+        RenderAnswer(card);
+        if (SystemParametersInfo(GetClientAreaAnimation, 0, out bool animate, 0) && animate)
+        {
+            revealTime.Restart();
+            UpdateAnswerReveal();
+            revealTimer.Start();
+        }
         answerPanel.Visible = true;
-        flipButton.Text = "Đã lật thẻ";
-        SetRatingButtons(true);
-        ratingPromptLabel.Text = "Bạn nhớ từ này ở mức nào?";
+        ratingLayout.Visible = true;
+        if (moveFocus)
+        {
+            againButton.Focus();
+        }
+        actionLayout.Visible = false;
     }
+
+    private void RenderAnswer(Flashcard card)
+    {
+        using var meaningFont = new Font(Font.FontFamily, 20F, FontStyle.Bold);
+        using var exampleFont = new Font(Font.FontFamily, 11F);
+        using var detailFont = new Font(Font.FontFamily, 10F);
+
+        answerTextBox.Clear();
+        AppendAnswerLine(card.Meaning, meaningFont, StudyTheme.DarkTeal);
+        int exampleStart = answerTextBox.TextLength;
+        AppendAnswerLine(card.Example, exampleFont, StudyTheme.Ink);
+        int exampleEnd = answerTextBox.TextLength;
+        AppendAnswerLine(card.ExampleTranslation, detailFont, StudyTheme.Slate);
+        if (!string.IsNullOrWhiteSpace(card.MemoryNote))
+        {
+            AppendAnswerLine("Mẹo nhớ: " + card.MemoryNote, detailFont, StudyTheme.DarkGold);
+        }
+
+        answerTextBox.SelectAll();
+        answerTextBox.SelectionAlignment = HorizontalAlignment.Center;
+
+        if (!string.IsNullOrWhiteSpace(card.Word) && card.Word.Length <= exampleEnd - exampleStart)
+        {
+            int position = answerTextBox.Find(card.Word, exampleStart, exampleEnd,
+                RichTextBoxFinds.WholeWord | RichTextBoxFinds.NoHighlight);
+            while (position >= 0)
+            {
+                answerTextBox.Select(position, card.Word.Length);
+                answerTextBox.SelectionBackColor = StudyTheme.SoftTeal;
+                int next = position + card.Word.Length;
+                position = next < exampleEnd
+                    ? answerTextBox.Find(card.Word, next, exampleEnd,
+                        RichTextBoxFinds.WholeWord | RichTextBoxFinds.NoHighlight)
+                    : -1;
+            }
+        }
+
+        answerTextBox.Select(0, 0);
+        answerTextBox.ScrollToCaret();
+    }
+
+    private void AppendAnswerLine(string text, Font font, Color color)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return;
+
+        answerTextBox.Select(answerTextBox.TextLength, 0);
+        answerTextBox.SelectionBackColor = answerTextBox.BackColor;
+        answerTextBox.SelectionFont = font;
+        answerTextBox.SelectionColor = color;
+        answerTextBox.SelectedText = text.Trim() + "\n";
+    }
+
+    private void UpdateAnswerReveal()
+    {
+        double progress = Math.Min(1, revealTime.Elapsed.TotalMilliseconds / RevealDurationMs);
+        int offset = (int)Math.Round(StudyTheme.Scale(this, 8) * Math.Pow(1 - progress, 2));
+        answerPanel.Padding = new Padding(0, offset, 0, 0);
+        if (progress >= 1)
+        {
+            StopAnswerReveal();
+        }
+    }
+
+    private void StopAnswerReveal()
+    {
+        revealTimer.Stop();
+        revealTime.Reset();
+        answerPanel.Padding = Padding.Empty;
+    }
+
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SystemParametersInfo(uint action, uint param,
+        [MarshalAs(UnmanagedType.Bool)] out bool value, uint flags);
 
     // Lưu đánh giá của thẻ đang học rồi sang thẻ tiếp; hết vòng thì xáo lại (#9).
     // rating: 1 Quên, 2 Khó, 3 Nhớ, 4 Dễ. Ai gọi: 4 nút đánh giá, phím 1–4 (MainWindow).
@@ -261,17 +357,9 @@ public partial class StudyScreen : UserControl
     // Khung "Phiên học này": Đã học, Nhớ tốt (Nhớ/Dễ), Vào sổ lỗi (Quên/Khó)
     private void UpdateSession()
     {
-        reviewedValueLabel.Text = $"{reviewedCount} thẻ";
-        rememberedValueLabel.Text = $"{rememberedCount} thẻ";
-        mistakeValueLabel.Text = $"{mistakeCount} thẻ";
-    }
-
-    private void SetRatingButtons(bool enabled)
-    {
-        againButton.Enabled = enabled;
-        hardButton.Enabled = enabled;
-        goodButton.Enabled = enabled;
-        easyButton.Enabled = enabled;
+        reviewedValueLabel.Text = reviewedCount.ToString("N0");
+        rememberedValueLabel.Text = rememberedCount.ToString("N0");
+        mistakeValueLabel.Text = mistakeCount.ToString("N0");
     }
 
     private void flipButton_Click(object? sender, EventArgs e) => Flip();
@@ -300,7 +388,7 @@ public partial class StudyScreen : UserControl
                 "Phát âm", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             if (result == DialogResult.Yes)
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:speech")
+                Process.Start(new ProcessStartInfo("ms-settings:speech")
                 {
                     UseShellExecute = true
                 });
@@ -397,6 +485,7 @@ public partial class StudyScreen : UserControl
     {
         if (disposing)
         {
+            revealTimer?.Dispose();
             components?.Dispose();
             if (speech is not null && Marshal.IsComObject(speech))
             {
