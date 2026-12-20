@@ -31,6 +31,7 @@
   <ItemGroup>
     <Compile Update="Screens\Overview\OverviewScreen.cs" SubType="UserControl" />
     <Compile Update="Screens\Overview\OverviewScreen.Designer.cs" DependentUpon="OverviewScreen.cs" />
+    <Compile Update="Screens\Overview\OverviewScreen.Layout.cs" DependentUpon="OverviewScreen.cs" />
     <Compile Update="Screens\Folder\FolderScreen.cs" SubType="UserControl" />
     <Compile Update="Screens\Folder\FolderScreen.Designer.cs" DependentUpon="FolderScreen.cs" />
     <Compile Update="Screens\Study\StudyScreen.cs" SubType="UserControl" />

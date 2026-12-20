@@ -4,23 +4,33 @@ namespace FlashcardsApp;
 
 public partial class AdminScreen : UserControl
 {
-    private Button? selectedTab;
+    private StudyButton? selectedTab;
 
     public AdminScreen()
     {
         InitializeComponent();
+
+        var bannerButton = new StudyButton
+        {
+            Text = "Banner", Dock = DockStyle.Fill, Margin = courseButton.Margin,
+            Font = courseButton.Font, TabIndex = 5
+        };
+        headerLayout.ColumnCount++;
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, StudyTheme.Scale(this, 90)));
+        headerLayout.Controls.Add(bannerButton, 5, 0);
+        bannerButton.Click += (_, _) => ShowTab(bannerButton, () => new AdminBannerPanel());
     }
 
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        if (!DesignMode)
+        if (!DesignMode && Session.CurrentUser?.IsAdmin == true)
             ShowTab(courseButton, () => new AdminCoursePanel());
     }
 
-    private void ShowTab(Button button, Func<UserControl> createPanel)
+    private void ShowTab(StudyButton button, Func<UserControl> createPanel)
     {
-        if (selectedTab == button) return;
+        if (selectedTab == button || Session.CurrentUser?.IsAdmin != true) return;
 
         UserControl panel;
         try
@@ -35,22 +45,15 @@ public partial class AdminScreen : UserControl
             return;
         }
 
+        using var pause = new PaintPause(tabContentPanel);
         if (tabContentPanel.Controls.Count > 0)
             tabContentPanel.Controls[0].Dispose();
 
         panel.Dock = DockStyle.Fill;
         tabContentPanel.Controls.Add(panel);
-        if (selectedTab != null)
-        {
-            selectedTab.BackColor = Color.White;
-            selectedTab.ForeColor = StudyTheme.Ink;
-            selectedTab.FlatAppearance.BorderColor = StudyTheme.Line;
-        }
-
+        if (selectedTab != null) selectedTab.Selected = false;
         selectedTab = button;
-        selectedTab.BackColor = StudyTheme.SoftTeal;
-        selectedTab.ForeColor = StudyTheme.DarkTeal;
-        selectedTab.FlatAppearance.BorderColor = StudyTheme.Teal;
+        selectedTab.Selected = true;
     }
 
     private void courseButton_Click(object? sender, EventArgs e)

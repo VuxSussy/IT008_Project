@@ -18,334 +18,482 @@ partial class OverviewScreen
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        feedPanel = new FlowLayoutPanel();
+        feedPanel = new Panel();
         headerPanel = new Panel();
         avatarBox = new AvatarBox();
-        greetingLabel = new Label();
-        dateLabel = new Label();
-        streakLabel = new ChipLabel();
+        usernameLabel = new Label();
         ratingLabel = new ChipLabel();
-        seasonBanner = new CardPanel();
-        seasonLabel = new Label();
+        streakLabel = new ChipLabel();
+        homePanel = new CardPanel();
+        remainingLabel = new Label();
         studyNowButton = new StudyButton();
-        challengePanel = new CardPanel();
-        challengeTitleLabel = new SpacedLabel();
-        challengeInfoLabel = new Label();
-        challengeDetailLabel = new Label();
-        challengeButton = new StudyButton();
+        typeButton = new StudyButton();
+        matchButton = new StudyButton();
+        rushButton = new StudyButton();
+        addWordButton = new StudyButton();
+        challengeCard = new ActivityCard();
+        courseCard = new ActivityCard();
+        mistakeCard = new ActivityCard();
+        deckStrip = new DeckStrip();
+        wordCard = new WordCard();
+        rankPanel = new CardPanel();
+        rankTitleLabel = new Label();
+        rankEmptyLabel = new Label();
+        leaderboardButton = new StudyButton();
+        lessonPanel = new CardPanel();
+        lessonTitleLabel = new Label();
+        lessonEmptyLabel = new Label();
+        coursesButton = new StudyButton();
+        calendarPanel = new CardPanel();
+        calendarTitleLabel = new Label();
+        calendarCountLabel = new Label();
+        studyCalendar = new StudyCalendar();
+        profileButton = new StudyButton();
         rowsPanel = new CardPanel();
-        rankRow = new HomeRow();
-        mistakeRow = new HomeRow();
-        rushRow = new HomeRow();
-        courseRow = new HomeRow();
-        progressRow = new HomeRow();
+        seasonRow = new HomeRow();
         toolTip = new ToolTip(components);
         feedPanel.SuspendLayout();
         headerPanel.SuspendLayout();
-        seasonBanner.SuspendLayout();
-        challengePanel.SuspendLayout();
+        homePanel.SuspendLayout();
+        lessonPanel.SuspendLayout();
+        calendarPanel.SuspendLayout();
+        rankPanel.SuspendLayout();
         rowsPanel.SuspendLayout();
         SuspendLayout();
         // 
         // feedPanel
         // 
-        feedPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom;
         feedPanel.AutoScroll = true;
-        feedPanel.Controls.Add(headerPanel);
-        feedPanel.Controls.Add(seasonBanner);
-        feedPanel.Controls.Add(studyNowButton);
-        feedPanel.Controls.Add(challengePanel);
-        feedPanel.Controls.Add(rowsPanel);
-        feedPanel.FlowDirection = FlowDirection.TopDown;
-        feedPanel.Location = new Point(190, 24);
+        feedPanel.Dock = DockStyle.Fill;
+        feedPanel.Size = new Size(1040, 800);
         feedPanel.Margin = new Padding(0);
+        feedPanel.Controls.Add(headerPanel);
+        feedPanel.Controls.Add(homePanel);
+        feedPanel.Controls.Add(deckStrip);
+        feedPanel.Controls.Add(wordCard);
+        feedPanel.Controls.Add(rankPanel);
+        feedPanel.Controls.Add(lessonPanel);
+        feedPanel.Controls.Add(calendarPanel);
+        feedPanel.Controls.Add(rowsPanel);
         feedPanel.Name = "feedPanel";
-        feedPanel.Size = new Size(660, 752);
         feedPanel.TabIndex = 0;
-        feedPanel.WrapContents = false;
         // 
         // headerPanel
         // 
+        headerPanel.Location = new Point(32, 28);
+        headerPanel.Size = new Size(976, 44);
         headerPanel.Controls.Add(avatarBox);
-        headerPanel.Controls.Add(greetingLabel);
-        headerPanel.Controls.Add(dateLabel);
-        headerPanel.Controls.Add(streakLabel);
+        headerPanel.Controls.Add(usernameLabel);
         headerPanel.Controls.Add(ratingLabel);
-        headerPanel.Location = new Point(0, 0);
-        headerPanel.Margin = new Padding(0, 0, 0, 14);
+        headerPanel.Controls.Add(streakLabel);
         headerPanel.Name = "headerPanel";
-        headerPanel.Size = new Size(640, 56);
         headerPanel.TabIndex = 0;
         // 
         // avatarBox
         // 
-        avatarBox.BackColor = Color.FromArgb(15, 118, 110);
+        avatarBox.Cursor = Cursors.Hand;
         avatarBox.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        avatarBox.ForeColor = Color.White;
-        avatarBox.Location = new Point(0, 5);
-        avatarBox.Name = "avatarBox";
-        avatarBox.Size = new Size(46, 46);
-        avatarBox.TabIndex = 0;
+        avatarBox.Location = new Point(0, 2);
+        avatarBox.Size = new Size(40, 40);
         avatarBox.Text = "lan";
+        avatarBox.Click += profile_Click;
+        avatarBox.Name = "avatarBox";
+        avatarBox.TabIndex = 0;
         // 
-        // greetingLabel
+        // usernameLabel
         // 
-        greetingLabel.AutoEllipsis = true;
-        greetingLabel.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-        greetingLabel.ForeColor = Color.FromArgb(15, 23, 42);
-        greetingLabel.Location = new Point(58, 2);
-        greetingLabel.Name = "greetingLabel";
-        greetingLabel.Size = new Size(380, 32);
-        greetingLabel.TabIndex = 1;
-        greetingLabel.Text = "Chào lan";
-        greetingLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // 
-        // dateLabel
-        // 
-        dateLabel.Font = new Font("Segoe UI", 10F);
-        dateLabel.ForeColor = Color.FromArgb(51, 65, 85);
-        dateLabel.Location = new Point(58, 33);
-        dateLabel.Name = "dateLabel";
-        dateLabel.Size = new Size(380, 20);
-        dateLabel.TabIndex = 2;
-        dateLabel.Text = "Thứ hai, 14/12 · hôm nay học gì?";
-        dateLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // 
-        // streakLabel
-        // 
-        streakLabel.BackColor = Color.FromArgb(255, 247, 224);
-        streakLabel.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        streakLabel.ForeColor = Color.FromArgb(183, 121, 31);
-        streakLabel.IconName = "flame";
-        streakLabel.Location = new Point(456, 12);
-        streakLabel.Name = "streakLabel";
-        streakLabel.Size = new Size(76, 32);
-        streakLabel.TabIndex = 3;
-        streakLabel.Text = "6";
+        usernameLabel.AutoEllipsis = true;
+        usernameLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+        usernameLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        usernameLabel.Location = new Point(50, 2);
+        usernameLabel.Size = new Size(400, 40);
+        usernameLabel.Text = "lan";
+        usernameLabel.TextAlign = ContentAlignment.MiddleLeft;
+        usernameLabel.Cursor = Cursors.Hand;
+        usernameLabel.Click += profile_Click;
+        usernameLabel.Name = "usernameLabel";
+        usernameLabel.TabIndex = 1;
         // 
         // ratingLabel
         // 
-        ratingLabel.BackColor = Color.FromArgb(227, 233, 251);
-        ratingLabel.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        ratingLabel.BackColor = Color.FromArgb(247, 249, 250);
+        ratingLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         ratingLabel.ForeColor = Color.FromArgb(30, 58, 138);
         ratingLabel.IconColor = Color.FromArgb(30, 58, 138);
         ratingLabel.IconName = "star";
-        ratingLabel.Location = new Point(540, 12);
-        ratingLabel.Name = "ratingLabel";
-        ratingLabel.Size = new Size(100, 32);
-        ratingLabel.TabIndex = 4;
+        ratingLabel.IconSize = 20;
+        ratingLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        ratingLabel.Location = new Point(646, 6);
+        ratingLabel.Size = new Size(140, 32);
         ratingLabel.Text = "1010";
+        ratingLabel.TextAlign = ContentAlignment.MiddleRight;
+        ratingLabel.Name = "ratingLabel";
+        ratingLabel.TabIndex = 2;
         // 
-        // seasonBanner
+        // streakLabel
         // 
-        seasonBanner.BackColor = Color.FromArgb(19, 84, 78);
-        seasonBanner.BorderVisible = false;
-        seasonBanner.Controls.Add(seasonLabel);
-        seasonBanner.Cursor = Cursors.Hand;
-        seasonBanner.Location = new Point(0, 70);
-        seasonBanner.Margin = new Padding(0, 0, 0, 14);
-        seasonBanner.Name = "seasonBanner";
-        seasonBanner.Padding = new Padding(16, 0, 16, 0);
-        seasonBanner.Size = new Size(640, 46);
-        seasonBanner.TabIndex = 1;
-        seasonBanner.Click += seasonBanner_Click;
+        streakLabel.BackColor = Color.FromArgb(247, 249, 250);
+        streakLabel.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+        streakLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        streakLabel.IconColor = Color.FromArgb(183, 121, 31);
+        streakLabel.IconName = "flame";
+        streakLabel.IconSize = 26;
+        streakLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        streakLabel.Location = new Point(796, 2);
+        streakLabel.Size = new Size(180, 40);
+        streakLabel.Text = "6 ngày";
+        streakLabel.TextAlign = ContentAlignment.MiddleRight;
+        streakLabel.Name = "streakLabel";
+        streakLabel.TabIndex = 3;
         // 
-        // seasonLabel
+        // homePanel
         // 
-        seasonLabel.Dock = DockStyle.Fill;
-        seasonLabel.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        seasonLabel.ForeColor = Color.White;
-        seasonLabel.Location = new Point(16, 0);
-        seasonLabel.Name = "seasonLabel";
-        seasonLabel.Size = new Size(608, 46);
-        seasonLabel.TabIndex = 0;
-        seasonLabel.Text = "Sự kiện Giáng sinh · còn 17 ngày · 10 từ";
-        seasonLabel.TextAlign = ContentAlignment.MiddleLeft;
-        seasonLabel.Click += seasonBanner_Click;
+        homePanel.BackColor = Color.White;
+        homePanel.Location = new Point(32, 86);
+        homePanel.Size = new Size(976, 300);
+        homePanel.Controls.Add(remainingLabel);
+        homePanel.Controls.Add(studyNowButton);
+        homePanel.Controls.Add(typeButton);
+        homePanel.Controls.Add(matchButton);
+        homePanel.Controls.Add(rushButton);
+        homePanel.Controls.Add(addWordButton);
+        homePanel.Controls.Add(challengeCard);
+        homePanel.Controls.Add(courseCard);
+        homePanel.Controls.Add(mistakeCard);
+        homePanel.Name = "homePanel";
+        homePanel.TabIndex = 1;
+        // 
+        // remainingLabel
+        // 
+        remainingLabel.AutoEllipsis = true;
+        remainingLabel.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
+        remainingLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        remainingLabel.Location = new Point(13, 14);
+        remainingLabel.Size = new Size(206, 26);
+        remainingLabel.Text = "18 từ chưa thuộc";
+        remainingLabel.TextAlign = ContentAlignment.MiddleLeft;
+        remainingLabel.Name = "remainingLabel";
+        remainingLabel.TabIndex = 0;
         // 
         // studyNowButton
         // 
         studyNowButton.BackColor = Color.FromArgb(15, 118, 110);
         studyNowButton.BorderVisible = false;
-        studyNowButton.CornerRadius = 14;
-        studyNowButton.FlatStyle = FlatStyle.Flat;
-        studyNowButton.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+        studyNowButton.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         studyNowButton.ForeColor = Color.White;
-        studyNowButton.IconName = "cards";
-        studyNowButton.Location = new Point(0, 130);
-        studyNowButton.Margin = new Padding(0, 0, 0, 14);
-        studyNowButton.Name = "studyNowButton";
-        studyNowButton.Size = new Size(640, 60);
-        studyNowButton.TabIndex = 2;
-        studyNowButton.Text = "Học ngay · 18 từ chưa thuộc";
-        studyNowButton.UseVisualStyleBackColor = false;
+        studyNowButton.Location = new Point(16, 46);
+        studyNowButton.Size = new Size(200, 52);
+        studyNowButton.Text = "Học ngay";
         studyNowButton.Click += studyNowButton_Click;
+        studyNowButton.Name = "studyNowButton";
+        studyNowButton.TabIndex = 1;
         // 
-        // challengePanel
+        // typeButton
         // 
-        challengePanel.BackColor = Color.White;
-        challengePanel.Controls.Add(challengeTitleLabel);
-        challengePanel.Controls.Add(challengeInfoLabel);
-        challengePanel.Controls.Add(challengeDetailLabel);
-        challengePanel.Controls.Add(challengeButton);
-        challengePanel.Location = new Point(0, 204);
-        challengePanel.Margin = new Padding(0, 0, 0, 14);
-        challengePanel.Name = "challengePanel";
-        challengePanel.Size = new Size(640, 132);
-        challengePanel.TabIndex = 3;
+        typeButton.BackColor = Color.White;
+        typeButton.Font = new Font("Segoe UI", 10.5F);
+        typeButton.ForeColor = Color.FromArgb(15, 23, 42);
+        typeButton.Location = new Point(16, 108);
+        typeButton.Size = new Size(200, 40);
+        typeButton.Text = "Gõ đáp án";
+        typeButton.IconName = "keyboard";
+        typeButton.IconSize = 18;
+        typeButton.TextAlign = ContentAlignment.MiddleLeft;
+        typeButton.Click += typeButton_Click;
+        typeButton.Name = "typeButton";
+        typeButton.TabIndex = 2;
         // 
-        // challengeTitleLabel
+        // matchButton
         // 
-        challengeTitleLabel.BackColor = Color.White;
-        challengeTitleLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        challengeTitleLabel.ForeColor = Color.FromArgb(15, 118, 110);
-        challengeTitleLabel.LetterSpacing = 1.2F;
-        challengeTitleLabel.Location = new Point(22, 18);
-        challengeTitleLabel.Name = "challengeTitleLabel";
-        challengeTitleLabel.Size = new Size(300, 20);
-        challengeTitleLabel.TabIndex = 0;
-        challengeTitleLabel.Text = "THỬ THÁCH HÔM NAY";
+        matchButton.BackColor = Color.White;
+        matchButton.Font = new Font("Segoe UI", 10.5F);
+        matchButton.ForeColor = Color.FromArgb(15, 23, 42);
+        matchButton.Location = new Point(16, 152);
+        matchButton.Size = new Size(200, 40);
+        matchButton.Text = "Ghép cặp";
+        matchButton.IconName = "match";
+        matchButton.IconSize = 18;
+        matchButton.TextAlign = ContentAlignment.MiddleLeft;
+        matchButton.Click += matchButton_Click;
+        matchButton.Name = "matchButton";
+        matchButton.TabIndex = 3;
         // 
-        // challengeInfoLabel
+        // rushButton
         // 
-        challengeInfoLabel.AutoEllipsis = true;
-        challengeInfoLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-        challengeInfoLabel.ForeColor = Color.FromArgb(15, 23, 42);
-        challengeInfoLabel.Location = new Point(22, 42);
-        challengeInfoLabel.Name = "challengeInfoLabel";
-        challengeInfoLabel.Size = new Size(420, 34);
-        challengeInfoLabel.TabIndex = 1;
-        challengeInfoLabel.Text = "10 từ · 14/12";
-        challengeInfoLabel.TextAlign = ContentAlignment.MiddleLeft;
+        rushButton.BackColor = Color.White;
+        rushButton.Font = new Font("Segoe UI", 10.5F);
+        rushButton.ForeColor = Color.FromArgb(15, 23, 42);
+        rushButton.Location = new Point(16, 196);
+        rushButton.Size = new Size(200, 40);
+        rushButton.Text = "Đua từ";
+        rushButton.IconName = "rush";
+        rushButton.IconSize = 18;
+        rushButton.TextAlign = ContentAlignment.MiddleLeft;
+        rushButton.Click += rushButton_Click;
+        rushButton.Name = "rushButton";
+        rushButton.TabIndex = 4;
         // 
-        // challengeDetailLabel
+        // addWordButton
         // 
-        challengeDetailLabel.AutoEllipsis = true;
-        challengeDetailLabel.Font = new Font("Segoe UI", 9.5F);
-        challengeDetailLabel.ForeColor = Color.FromArgb(51, 65, 85);
-        challengeDetailLabel.Location = new Point(22, 80);
-        challengeDetailLabel.Name = "challengeDetailLabel";
-        challengeDetailLabel.Size = new Size(420, 22);
-        challengeDetailLabel.TabIndex = 2;
-        challengeDetailLabel.Text = "Mỗi người một lượt · 3 người đã làm · cao nhất 9/10";
-        challengeDetailLabel.TextAlign = ContentAlignment.MiddleLeft;
+        addWordButton.BackColor = Color.White;
+        addWordButton.Font = new Font("Segoe UI", 10.5F);
+        addWordButton.ForeColor = Color.FromArgb(15, 23, 42);
+        addWordButton.Location = new Point(16, 240);
+        addWordButton.Size = new Size(200, 40);
+        addWordButton.Text = "Thêm từ";
+        addWordButton.IconName = "plus";
+        addWordButton.IconSize = 18;
+        addWordButton.TextAlign = ContentAlignment.MiddleLeft;
+        addWordButton.Click += addWordButton_Click;
+        addWordButton.Name = "addWordButton";
+        addWordButton.TabIndex = 5;
         // 
-        // challengeButton
+        // challengeCard
         // 
-        challengeButton.BackColor = Color.FromArgb(15, 118, 110);
-        challengeButton.BorderVisible = false;
-        challengeButton.FlatStyle = FlatStyle.Flat;
-        challengeButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        challengeButton.ForeColor = Color.White;
-        challengeButton.Location = new Point(478, 45);
-        challengeButton.Name = "challengeButton";
-        challengeButton.Size = new Size(140, 42);
-        challengeButton.TabIndex = 3;
-        challengeButton.Text = "Làm ngay";
-        challengeButton.UseVisualStyleBackColor = false;
-        challengeButton.Click += challengeButton_Click;
+        challengeCard.BackColor = Color.FromArgb(247, 249, 250);
+        challengeCard.ButtonText = "Làm thử thách";
+        challengeCard.Detail = "10 từ";
+        challengeCard.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        challengeCard.Location = new Point(232, 16);
+        challengeCard.Size = new Size(232, 268);
+        challengeCard.Picture = ActivityPicture.Answers;
+        challengeCard.PictureText = "10 từ";
+        challengeCard.Text = "Thử thách";
+        challengeCard.Click += challengeCard_Click;
+        challengeCard.Name = "challengeCard";
+        challengeCard.TabIndex = 6;
+        // 
+        // courseCard
+        // 
+        courseCard.BackColor = Color.FromArgb(247, 249, 250);
+        courseCard.ButtonText = "Học tiếp";
+        courseCard.Detail = "Tiếng Anh hằng ngày";
+        courseCard.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        courseCard.Location = new Point(480, 16);
+        courseCard.Size = new Size(232, 268);
+        courseCard.Picture = ActivityPicture.Ring;
+        courseCard.PictureText = "6/10";
+        courseCard.Text = "Bài 2: At work";
+        courseCard.Click += courseCard_Click;
+        courseCard.Name = "courseCard";
+        courseCard.TabIndex = 7;
+        // 
+        // mistakeCard
+        // 
+        mistakeCard.BackColor = Color.FromArgb(247, 249, 250);
+        mistakeCard.ButtonText = "Luyện lại";
+        mistakeCard.Detail = "7 từ trong sổ";
+        mistakeCard.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        mistakeCard.Location = new Point(728, 16);
+        mistakeCard.Size = new Size(232, 268);
+        mistakeCard.Picture = ActivityPicture.Paper;
+        mistakeCard.PictureNote = "quyết định";
+        mistakeCard.PictureText = "decide";
+        mistakeCard.Text = "Sổ lỗi";
+        mistakeCard.Click += mistakeCard_Click;
+        mistakeCard.Name = "mistakeCard";
+        mistakeCard.TabIndex = 8;
+        // 
+        // deckStrip
+        // 
+        deckStrip.Font = new Font("Segoe UI", 10F);
+        deckStrip.LearnedCount = 12;
+        deckStrip.NewCount = 11;
+        deckStrip.ReviewCount = 7;
+        deckStrip.Location = new Point(32, 400);
+        deckStrip.Size = new Size(976, 46);
+        deckStrip.Text = "Mở thư mục của tôi";
+        deckStrip.Click += deckStrip_Click;
+        deckStrip.Name = "deckStrip";
+        deckStrip.TabIndex = 2;
+        // 
+        // wordCard
+        // 
+        wordCard.Font = new Font("Segoe UI", 36F, FontStyle.Bold);
+        wordCard.Location = new Point(24, 450);
+        wordCard.Size = new Size(664, 294);
+        wordCard.Pronunciation = "/ˈkjʊəriəs/";
+        wordCard.Text = "curious";
+        wordCard.Name = "wordCard";
+        wordCard.TabIndex = 0;
+        // 
+        // rankPanel
+        // 
+        rankPanel.BackColor = Color.White;
+        rankPanel.Location = new Point(696, 462);
+        rankPanel.Size = new Size(312, 270);
+        rankPanel.Controls.Add(rankTitleLabel);
+        rankPanel.Controls.Add(rankEmptyLabel);
+        rankPanel.Controls.Add(leaderboardButton);
+        rankPanel.Name = "rankPanel";
+        rankPanel.TabIndex = 1;
+        // 
+        // rankTitleLabel
+        // 
+        rankTitleLabel.AutoEllipsis = true;
+        rankTitleLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        rankTitleLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        rankTitleLabel.Location = new Point(15, 12);
+        rankTitleLabel.Size = new Size(250, 28);
+        rankTitleLabel.Text = "Xếp hạng hôm nay";
+        rankTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        rankTitleLabel.Name = "rankTitleLabel";
+        rankTitleLabel.TabIndex = 0;
+        // 
+        // rankEmptyLabel
+        // 
+        rankEmptyLabel.AutoEllipsis = true;
+        rankEmptyLabel.Font = new Font("Segoe UI", 10F);
+        rankEmptyLabel.ForeColor = Color.FromArgb(51, 65, 85);
+        rankEmptyLabel.Location = new Point(15, 46);
+        rankEmptyLabel.Size = new Size(256, 60);
+        rankEmptyLabel.Text = "Chưa ai làm thử thách hôm nay.";
+        rankEmptyLabel.TextAlign = ContentAlignment.TopLeft;
+        rankEmptyLabel.Name = "rankEmptyLabel";
+        rankEmptyLabel.TabIndex = 4;
+        // 
+        // leaderboardButton
+        // 
+        leaderboardButton.BackColor = Color.White;
+        leaderboardButton.Font = new Font("Segoe UI", 10F);
+        leaderboardButton.ForeColor = Color.FromArgb(15, 23, 42);
+        leaderboardButton.Location = new Point(16, 222);
+        leaderboardButton.Size = new Size(280, 36);
+        leaderboardButton.Text = "Bảng xếp hạng";
+        leaderboardButton.Click += leaderboardButton_Click;
+        leaderboardButton.Name = "leaderboardButton";
+        leaderboardButton.TabIndex = 5;
+        // 
+        // lessonPanel
+        // 
+        lessonPanel.BackColor = Color.White;
+        lessonPanel.Location = new Point(1024, 462);
+        lessonPanel.Size = new Size(312, 270);
+        lessonPanel.Visible = false;
+        lessonPanel.Controls.Add(lessonTitleLabel);
+        lessonPanel.Controls.Add(lessonEmptyLabel);
+        lessonPanel.Controls.Add(coursesButton);
+        lessonPanel.Name = "lessonPanel";
+        lessonPanel.TabIndex = 5;
+        // 
+        // lessonTitleLabel
+        // 
+        lessonTitleLabel.AutoEllipsis = true;
+        lessonTitleLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        lessonTitleLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        lessonTitleLabel.Location = new Point(15, 12);
+        lessonTitleLabel.Size = new Size(282, 28);
+        lessonTitleLabel.Text = "Tiếng Anh hằng ngày";
+        lessonTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        lessonTitleLabel.Name = "lessonTitleLabel";
+        lessonTitleLabel.TabIndex = 0;
+        // 
+        // lessonEmptyLabel
+        // 
+        lessonEmptyLabel.AutoEllipsis = true;
+        lessonEmptyLabel.Font = new Font("Segoe UI", 10F);
+        lessonEmptyLabel.ForeColor = Color.FromArgb(51, 65, 85);
+        lessonEmptyLabel.Location = new Point(15, 46);
+        lessonEmptyLabel.Size = new Size(282, 60);
+        lessonEmptyLabel.Text = "Chưa có khóa học nào.";
+        lessonEmptyLabel.TextAlign = ContentAlignment.TopLeft;
+        lessonEmptyLabel.Name = "lessonEmptyLabel";
+        lessonEmptyLabel.TabIndex = 1;
+        // 
+        // coursesButton
+        // 
+        coursesButton.BackColor = Color.White;
+        coursesButton.Font = new Font("Segoe UI", 10F);
+        coursesButton.ForeColor = Color.FromArgb(15, 23, 42);
+        coursesButton.Location = new Point(16, 222);
+        coursesButton.Size = new Size(280, 36);
+        coursesButton.Text = "Xem khóa học";
+        coursesButton.Click += coursesButton_Click;
+        coursesButton.Name = "coursesButton";
+        coursesButton.TabIndex = 2;
+        // 
+        // calendarPanel
+        // 
+        calendarPanel.BackColor = Color.White;
+        calendarPanel.Location = new Point(1024, 462);
+        calendarPanel.Size = new Size(312, 270);
+        calendarPanel.Visible = false;
+        calendarPanel.Controls.Add(calendarTitleLabel);
+        calendarPanel.Controls.Add(calendarCountLabel);
+        calendarPanel.Controls.Add(studyCalendar);
+        calendarPanel.Controls.Add(profileButton);
+        calendarPanel.Name = "calendarPanel";
+        calendarPanel.TabIndex = 6;
+        // 
+        // calendarTitleLabel
+        // 
+        calendarTitleLabel.AutoEllipsis = true;
+        calendarTitleLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        calendarTitleLabel.ForeColor = Color.FromArgb(15, 23, 42);
+        calendarTitleLabel.Location = new Point(15, 12);
+        calendarTitleLabel.Size = new Size(140, 28);
+        calendarTitleLabel.Text = "Ngày học";
+        calendarTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        calendarTitleLabel.Name = "calendarTitleLabel";
+        calendarTitleLabel.TabIndex = 0;
+        // 
+        // calendarCountLabel
+        // 
+        calendarCountLabel.AutoEllipsis = true;
+        calendarCountLabel.Font = new Font("Segoe UI", 10F);
+        calendarCountLabel.ForeColor = Color.FromArgb(51, 65, 85);
+        calendarCountLabel.Location = new Point(157, 12);
+        calendarCountLabel.Size = new Size(140, 28);
+        calendarCountLabel.Text = "Dài nhất 7 ngày";
+        calendarCountLabel.TextAlign = ContentAlignment.MiddleRight;
+        calendarCountLabel.Name = "calendarCountLabel";
+        calendarCountLabel.TabIndex = 1;
+        // 
+        // studyCalendar
+        // 
+        studyCalendar.BackColor = Color.White;
+        studyCalendar.Font = new Font("Segoe UI", 8.5F);
+        studyCalendar.Location = new Point(16, 54);
+        studyCalendar.Size = new Size(280, 148);
+        studyCalendar.Name = "studyCalendar";
+        studyCalendar.TabIndex = 2;
+        // 
+        // profileButton
+        // 
+        profileButton.BackColor = Color.White;
+        profileButton.Font = new Font("Segoe UI", 10F);
+        profileButton.ForeColor = Color.FromArgb(15, 23, 42);
+        profileButton.Location = new Point(16, 222);
+        profileButton.Size = new Size(280, 36);
+        profileButton.Text = "Xem hồ sơ";
+        profileButton.Click += profile_Click;
+        profileButton.Name = "profileButton";
+        profileButton.TabIndex = 3;
         // 
         // rowsPanel
         // 
         rowsPanel.BackColor = Color.White;
-        rowsPanel.Controls.Add(rankRow);
-        rowsPanel.Controls.Add(mistakeRow);
-        rowsPanel.Controls.Add(rushRow);
-        rowsPanel.Controls.Add(courseRow);
-        rowsPanel.Controls.Add(progressRow);
-        rowsPanel.Location = new Point(0, 350);
-        rowsPanel.Margin = new Padding(0);
-        rowsPanel.Name = "rowsPanel";
         rowsPanel.Padding = new Padding(6);
-        rowsPanel.Size = new Size(640, 322);
+        rowsPanel.Location = new Point(32, 746);
+        rowsPanel.Size = new Size(976, 60);
+        rowsPanel.Controls.Add(seasonRow);
+        rowsPanel.Name = "rowsPanel";
         rowsPanel.TabIndex = 4;
         // 
-        // rankRow
+        // seasonRow
         // 
-        rankRow.BackColor = Color.White;
-        rankRow.Detail = "Thử thách hôm nay";
-        rankRow.Dock = DockStyle.Top;
-        rankRow.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        rankRow.ForeColor = Color.FromArgb(15, 23, 42);
-        rankRow.IconBackColor = Color.FromArgb(227, 233, 251);
-        rankRow.IconColor = Color.FromArgb(30, 58, 138);
-        rankRow.IconName = "trophy";
-        rankRow.Location = new Point(6, 254);
-        rankRow.Name = "rankRow";
-        rankRow.Size = new Size(628, 62);
-        rankRow.TabIndex = 4;
-        rankRow.Text = "Bảng xếp hạng";
-        rankRow.Value = "Hạng 2";
-        rankRow.Click += rankRow_Click;
-        // 
-        // mistakeRow
-        // 
-        mistakeRow.BackColor = Color.White;
-        mistakeRow.Detail = "Gõ sai hoặc chọn Quên, Khó";
-        mistakeRow.Dock = DockStyle.Top;
-        mistakeRow.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        mistakeRow.ForeColor = Color.FromArgb(15, 23, 42);
-        mistakeRow.IconBackColor = Color.FromArgb(255, 237, 222);
-        mistakeRow.IconColor = Color.FromArgb(194, 65, 12);
-        mistakeRow.IconName = "book";
-        mistakeRow.Location = new Point(6, 192);
-        mistakeRow.Name = "mistakeRow";
-        mistakeRow.Size = new Size(628, 62);
-        mistakeRow.TabIndex = 3;
-        mistakeRow.Text = "Sổ lỗi";
-        mistakeRow.Value = "7 từ";
-        mistakeRow.Click += mistakeRow_Click;
-        // 
-        // rushRow
-        // 
-        rushRow.BackColor = Color.White;
-        rushRow.Detail = "3 phút · 3 mạng";
-        rushRow.Dock = DockStyle.Top;
-        rushRow.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        rushRow.ForeColor = Color.FromArgb(15, 23, 42);
-        rushRow.IconBackColor = Color.FromArgb(255, 237, 222);
-        rushRow.IconColor = Color.FromArgb(194, 65, 12);
-        rushRow.IconName = "rush";
-        rushRow.Location = new Point(6, 130);
-        rushRow.Name = "rushRow";
-        rushRow.Size = new Size(628, 62);
-        rushRow.TabIndex = 2;
-        rushRow.Text = "Đua từ";
-        rushRow.Value = "Kỷ lục 19";
-        rushRow.Click += rushRow_Click;
-        // 
-        // courseRow
-        // 
-        courseRow.BackColor = Color.White;
-        courseRow.Detail = "Tiếng Anh hằng ngày";
-        courseRow.Dock = DockStyle.Top;
-        courseRow.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        courseRow.ForeColor = Color.FromArgb(15, 23, 42);
-        courseRow.IconName = "course";
-        courseRow.Location = new Point(6, 68);
-        courseRow.Name = "courseRow";
-        courseRow.Size = new Size(628, 62);
-        courseRow.TabIndex = 1;
-        courseRow.Text = "Học tiếp: Bài 2 · At work";
-        courseRow.Value = "6/10";
-        courseRow.Click += courseRow_Click;
-        // 
-        // progressRow
-        // 
-        progressRow.BackColor = Color.White;
-        progressRow.Detail = "12/30 từ đã nhớ · 4 thư mục";
-        progressRow.DividerVisible = false;
-        progressRow.Dock = DockStyle.Top;
-        progressRow.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        progressRow.ForeColor = Color.FromArgb(15, 23, 42);
-        progressRow.Location = new Point(6, 6);
-        progressRow.Name = "progressRow";
-        progressRow.Percent = 40;
-        progressRow.Size = new Size(628, 62);
-        progressRow.TabIndex = 0;
-        progressRow.Text = "Tiến độ ghi nhớ";
-        progressRow.Value = "40%";
-        progressRow.Click += progressRow_Click;
+        seasonRow.BackColor = Color.White;
+        seasonRow.Detail = "Thư mục theo mùa";
+        seasonRow.DividerVisible = false;
+        seasonRow.Dock = DockStyle.Top;
+        seasonRow.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        seasonRow.ForeColor = Color.FromArgb(15, 23, 42);
+        seasonRow.IconName = "gift";
+        seasonRow.Size = new Size(778, 48);
+        seasonRow.Text = "Giáng sinh";
+        seasonRow.Click += seasonRow_Click;
+        seasonRow.Name = "seasonRow";
+        seasonRow.TabIndex = 0;
         // 
         // OverviewScreen
         // 
@@ -359,34 +507,48 @@ partial class OverviewScreen
         Load += OverviewScreen_Load;
         feedPanel.ResumeLayout(false);
         headerPanel.ResumeLayout(false);
-        seasonBanner.ResumeLayout(false);
-        challengePanel.ResumeLayout(false);
+        homePanel.ResumeLayout(false);
+        lessonPanel.ResumeLayout(false);
+        calendarPanel.ResumeLayout(false);
+        rankPanel.ResumeLayout(false);
         rowsPanel.ResumeLayout(false);
         ResumeLayout(false);
     }
 
     #endregion
 
-    private FlowLayoutPanel feedPanel;
+    private Panel feedPanel;
     private Panel headerPanel;
     private AvatarBox avatarBox;
-    private Label greetingLabel;
-    private Label dateLabel;
-    private ChipLabel streakLabel;
+    private Label usernameLabel;
     private ChipLabel ratingLabel;
-    private CardPanel seasonBanner;
-    private Label seasonLabel;
+    private ChipLabel streakLabel;
+    private CardPanel homePanel;
+    private Label remainingLabel;
     private StudyButton studyNowButton;
-    private CardPanel challengePanel;
-    private SpacedLabel challengeTitleLabel;
-    private Label challengeInfoLabel;
-    private Label challengeDetailLabel;
-    private StudyButton challengeButton;
+    private StudyButton typeButton;
+    private StudyButton matchButton;
+    private StudyButton rushButton;
+    private StudyButton addWordButton;
+    private ActivityCard challengeCard;
+    private ActivityCard courseCard;
+    private ActivityCard mistakeCard;
+    private DeckStrip deckStrip;
+    private WordCard wordCard;
+    private CardPanel rankPanel;
+    private Label rankTitleLabel;
+    private Label rankEmptyLabel;
+    private StudyButton leaderboardButton;
+    private CardPanel lessonPanel;
+    private Label lessonTitleLabel;
+    private Label lessonEmptyLabel;
+    private StudyButton coursesButton;
+    private CardPanel calendarPanel;
+    private Label calendarTitleLabel;
+    private Label calendarCountLabel;
+    private StudyCalendar studyCalendar;
+    private StudyButton profileButton;
     private CardPanel rowsPanel;
-    private HomeRow progressRow;
-    private HomeRow courseRow;
-    private HomeRow rushRow;
-    private HomeRow mistakeRow;
-    private HomeRow rankRow;
+    private HomeRow seasonRow;
     private ToolTip toolTip;
 }

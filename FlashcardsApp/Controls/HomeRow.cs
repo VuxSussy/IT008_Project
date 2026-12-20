@@ -1,19 +1,21 @@
 using System.ComponentModel;
-using System.Drawing.Drawing2D;
 
 namespace FlashcardsApp;
 
-// Một dòng bấm được trong danh sách ở màn Tổng quan, kiểu trang chủ chess.com bản điện thoại:
-// ô biểu tượng bên trái, tiêu đề và dòng nhỏ ở giữa, số bên phải, mũi tên ở mép phải.
+// Một dòng bấm được trong danh sách ở màn Tổng quan, đọc như một dòng mục lục:
+// biểu tượng, tên màn, dòng giải thích, rồi con số và mũi tên ở mép phải.
 // Kéo từ Toolbox vào, chỉnh IconName, Text, Detail, Value trong Properties; bắt sự kiện Click như nút thường.
-public class HomeRow : Control
+public class HomeRow : ClickableControl
 {
+    // Dòng giải thích của mọi dòng bắt đầu ở cùng một chỗ để mắt đọc dọc xuống được
+    private const int TitleLeft = 54;
+    private const int DetailLeft = 270;
+
     private string iconName = "";
     private string detail = "";
     private string value = "";
-    private int percent = -1;
     private bool dividerVisible = true;
-    private bool hovered;
+    private string number = "";
 
     // Tên biểu tượng trong Icons.cs
     [DefaultValue("")]
@@ -23,13 +25,15 @@ public class HomeRow : Control
         set { iconName = value; Invalidate(); }
     }
 
-    [DefaultValue(typeof(Color), "17, 78, 74")]
-    public Color IconColor { get; set; } = StudyTheme.DarkTeal;
+    // Số thứ tự in ở chỗ của biểu tượng, ví dụ hạng 1, 2, 3. Để trống thì vẽ biểu tượng.
+    [DefaultValue("")]
+    public string Number
+    {
+        get => number;
+        set { number = value; Invalidate(); }
+    }
 
-    [DefaultValue(typeof(Color), "227, 245, 241")]
-    public Color IconBackColor { get; set; } = StudyTheme.SoftTeal;
-
-    // Dòng chữ nhỏ dưới tiêu đề, ví dụ "12/30 từ đã nhớ · 4 thư mục"
+    // Dòng giải thích màu nhạt, ví dụ "Tiếng Anh hằng ngày"
     [DefaultValue("")]
     public string Detail
     {
@@ -37,20 +41,12 @@ public class HomeRow : Control
         set { detail = value; Invalidate(); }
     }
 
-    // Số in đậm bên phải, ví dụ "40%", "7 từ", "Hạng 2". Để trống thì chỉ có mũi tên.
+    // Số in đậm bên phải, ví dụ "7 từ", "Hạng 2". Để trống thì chỉ có mũi tên.
     [DefaultValue("")]
     public string Value
     {
         get => value;
         set { this.value = value; Invalidate(); }
-    }
-
-    // Từ 0 đến 100 thì vẽ vòng tròn tiến độ nhỏ thay cho biểu tượng; -1 là không vẽ vòng
-    [DefaultValue(-1)]
-    public int Percent
-    {
-        get => percent;
-        set { percent = Math.Clamp(value, -1, 100); Invalidate(); }
     }
 
     // Vạch mảnh phía trên dòng. Dòng đầu tiên trong khung thì tắt.
@@ -63,113 +59,58 @@ public class HomeRow : Control
 
     public HomeRow()
     {
-        // Tự vẽ toàn bộ, vẽ vào bộ nhớ trước rồi mới hiện để không bị nháy
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        BackColor = Color.White;
+        BackColor = StudyTheme.Surface;
         ForeColor = StudyTheme.Ink;
-        Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        Cursor = Cursors.Hand;
-        Size = new Size(640, 62);
+        Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        Size = new Size(778, 48);
     }
 
-    protected override void OnTextChanged(EventArgs e)
-    {
-        Invalidate();
-        base.OnTextChanged(e);
-    }
-
-    protected override void OnMouseEnter(EventArgs e)
-    {
-        hovered = true;
-        Invalidate();
-        base.OnMouseEnter(e);
-    }
-
-    protected override void OnMouseLeave(EventArgs e)
-    {
-        hovered = false;
-        Invalidate();
-        base.OnMouseLeave(e);
-    }
-
-    // Vẽ theo thứ tự: nền → vạch trên → biểu tượng hoặc vòng tròn → mũi tên → số bên phải → tiêu đề và dòng nhỏ
+    // Vẽ theo thứ tự: nền → vạch trên → biểu tượng → mũi tên → số bên phải → tên màn → dòng giải thích
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(hovered ? ControlPaint.Dark(BackColor, .02f) : BackColor);
+        g.Clear(Hovered ? StudyTheme.Hover(BackColor) : BackColor);
 
         if (DividerVisible)
         {
             using var dividerPen = new Pen(StudyTheme.Divider);
-            g.DrawLine(dividerPen, 0, 0, Width, 0);
+            g.DrawLine(dividerPen, Px(18), 0, Width - Px(18), 0);
         }
 
-        var boxSize = Px(40);
-        var box = new Rectangle(Px(18), (Height - boxSize) / 2, boxSize, boxSize);
-        if (Percent >= 0)
-            DrawRing(g, box);
-        else
-            DrawIconBox(g, box);
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        var iconSize = Px(20);
+        Icons.Draw(g, IconName, new Rectangle(Px(18), (Height - iconSize) / 2, iconSize, iconSize), StudyTheme.Slate);
 
-        var arrowSize = Px(16);
+        var arrowSize = Px(14);
         var arrowLeft = Width - Px(18) - arrowSize;
         Icons.Draw(g, "right", new Rectangle(arrowLeft, (Height - arrowSize) / 2, arrowSize, arrowSize), StudyTheme.Muted);
+
+        const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix
+            | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis;
+        if (Number.Length > 0)
+            TextRenderer.DrawText(g, Number, Font, new Rectangle(Px(18), 0, iconSize, Height), StudyTheme.Muted,
+                flags | TextFormatFlags.HorizontalCenter);
 
         var textRight = arrowLeft - Px(10);
         if (Value.Length > 0)
         {
-            var valueSize = TextRenderer.MeasureText(g, Value, Font, Size.Empty, TextFormatFlags.NoPadding);
-            var valueBounds = new Rectangle(textRight - valueSize.Width, 0, valueSize.Width, Height);
-            TextRenderer.DrawText(g, Value, Font, valueBounds, ForeColor,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
-            textRight = valueBounds.Left - Px(16);
+            // Đo không kèm EndEllipsis, nếu không chữ bị cắt thành "7..."
+            var valueWidth = TextRenderer.MeasureText(g, Value, Font, Size.Empty, flags & ~TextFormatFlags.EndEllipsis).Width + Px(2);
+            TextRenderer.DrawText(g, Value, Font, new Rectangle(textRight - valueWidth, 0, valueWidth, Height), ForeColor, flags);
+            textRight -= valueWidth + Px(16);
         }
 
-        var textLeft = box.Right + Px(14);
-        var flags = TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
-        if (Detail.Length == 0)
+        var titleLeft = Px(TitleLeft);
+        var detailLeft = Px(DetailLeft);
+        var titleRight = Detail.Length > 0 ? detailLeft - Px(12) : textRight;
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(titleLeft, 0, titleRight - titleLeft, Height), ForeColor, flags);
+
+        if (Detail.Length > 0)
         {
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(textLeft, 0, textRight - textLeft, Height), ForeColor,
-                flags | TextFormatFlags.VerticalCenter);
-            return;
+            using var detailFont = StudyTheme.CreateFont(10F);
+            TextRenderer.DrawText(g, Detail, detailFont, new Rectangle(detailLeft, 0, textRight - detailLeft, Height), StudyTheme.Slate, flags);
         }
 
-        TextRenderer.DrawText(g, Text, Font, new Rectangle(textLeft, Height / 2 - Px(22), textRight - textLeft, Px(22)), ForeColor,
-            flags | TextFormatFlags.Bottom);
-        using var detailFont = new Font("Segoe UI", 9.5F);
-        TextRenderer.DrawText(g, Detail, detailFont, new Rectangle(textLeft, Height / 2 + Px(1), textRight - textLeft, Px(20)), StudyTheme.Slate,
-            flags | TextFormatFlags.Top);
-    }
-
-    private void DrawIconBox(Graphics g, Rectangle box)
-    {
-        using var path = StudyTheme.RoundedRectangle(box, Px(11));
-        using var brush = new SolidBrush(IconBackColor);
-        g.FillPath(brush, path);
-
-        var iconSize = Px(20);
-        var iconBounds = new Rectangle(box.X + (box.Width - iconSize) / 2, box.Y + (box.Height - iconSize) / 2, iconSize, iconSize);
-        Icons.Draw(g, IconName, iconBounds, IconColor);
-    }
-
-    // Vòng tròn nhỏ dày 6: phần xám là cả vòng, phần xanh quét theo Percent, bắt đầu từ đỉnh
-    private void DrawRing(Graphics g, Rectangle box)
-    {
-        var thickness = Px(6);
-        var ring = Rectangle.Inflate(box, -thickness / 2 - 1, -thickness / 2 - 1);
-        using var grayPen = new Pen(StudyTheme.Line, thickness);
-        g.DrawEllipse(grayPen, ring);
-        if (Percent > 0)
-        {
-            using var tealPen = new Pen(StudyTheme.Teal, thickness);
-            g.DrawArc(tealPen, ring, -90, 360f * Percent / 100);
-        }
-    }
-
-    // Số đo theo màn 100%, làm tròn thành số điểm ảnh trên màn đang dùng
-    private int Px(float value)
-    {
-        return (int)Math.Round(StudyTheme.Scale(this, value));
+        DrawFocus(g, Rectangle.Inflate(ClientRectangle, -Px(3), -Px(3)));
     }
 }

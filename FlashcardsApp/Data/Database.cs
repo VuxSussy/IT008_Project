@@ -59,6 +59,8 @@ public static class Database
         migrateAccounts.ExecuteNonQuery();
         using var migrate = new SqlCommand(ChallengeAnswersSql, conn, transaction);
         migrate.ExecuteNonQuery();
+        using var createBanners = new SqlCommand(OverviewBannersSql, conn, transaction);
+        createBanners.ExecuteNonQuery();
         transaction.Commit();
     }
 
@@ -93,6 +95,24 @@ public static class Database
                 PRIMARY KEY (UserId, Day, Position),
                 FOREIGN KEY (UserId, Day) REFERENCES dbo.ChallengeResults(UserId, Day) ON DELETE CASCADE
             );
+        """;
+
+    const string OverviewBannersSql = """
+        IF OBJECT_ID('dbo.OverviewBanners', 'U') IS NULL
+        BEGIN
+            CREATE TABLE dbo.OverviewBanners (
+                Id          INT IDENTITY PRIMARY KEY,
+                Title       NVARCHAR(80) NOT NULL,
+                Description NVARCHAR(180) NOT NULL,
+                ActionText  NVARCHAR(24) NOT NULL,
+                Destination TINYINT NOT NULL CHECK (Destination BETWEEN 0 AND 3),
+                Artwork     VARBINARY(MAX) NULL CHECK (DATALENGTH(Artwork) <= 5242880),
+                IsPublished BIT NOT NULL DEFAULT 0
+            );
+
+            CREATE UNIQUE INDEX UX_OverviewBanners_Published
+            ON dbo.OverviewBanners (IsPublished) WHERE IsPublished = 1;
+        END
         """;
 
     const string CreateTablesSql = """
