@@ -37,7 +37,12 @@ public partial class FolderScreen : UserControl
         if (!DesignMode) LoadFolders();
     }
 
-    public void LoadFolders(int? selectFolderId = null)
+    public void LoadFolders()
+    {
+        LoadFolders(null);
+    }
+
+    private void LoadFolders(int? selectFolderId)
     {
         try
         {
@@ -117,7 +122,7 @@ public partial class FolderScreen : UserControl
 
         folderTitleLabel.Text = selectedFolder.Name;
         UpdateFolderActionButtons();
-        LoadCardsForFolder(selectedFolder.Id);
+        LoadWords(selectedFolder.Id);
     }
 
     private void UpdateFolderActionButtons()
@@ -130,7 +135,7 @@ public partial class FolderScreen : UserControl
         }
 
         var selected = folderListBox.SelectedItem as Folder;
-        if (selected == null || selected.IsDefault) // "Chưa phân loại" không có nút sửa/xóa
+        if (selected == null || selected.IsDefault) // Chưa phân loại không có nút sửa/xóa
         {
             renameFolderButton.Visible = false;
             deleteFolderButton.Visible = false;
@@ -219,7 +224,7 @@ public partial class FolderScreen : UserControl
             TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
     }
 
-    private void LoadCardsForFolder(int folderId)
+    private void LoadWords(int folderId)
     {
         try
         {
@@ -339,7 +344,7 @@ public partial class FolderScreen : UserControl
                 FlashcardStore.Add(dialog.Card);
                 UpdateAllFolderCardCounts();
                 folderListBox.Invalidate();
-                LoadCardsForFolder(selectedFolder.Id);
+                LoadWords(selectedFolder.Id);
             }
         }
         catch (SqlException ex)
@@ -359,7 +364,7 @@ public partial class FolderScreen : UserControl
         if (e.RowIndex < 0) return;
         if (wordGrid.Rows[e.RowIndex].Tag is not Flashcard card) return;
 
-        if (e.ColumnIndex == editColumn.Index)
+        if (e.ColumnIndex == coledit.Index)
         {
             // TODO (#11): mở AddCardDialog ở chế độ Sửa với card, bấm Lưu thì FlashcardStore.Update rồi tải lại bảng
             try
@@ -370,7 +375,7 @@ public partial class FolderScreen : UserControl
                     FlashcardStore.Update(dialog.Card);
                     if (selectedFolder != null)
                     {
-                        LoadCardsForFolder(selectedFolder.Id);
+                        LoadWords(selectedFolder.Id);
                     }
                 }
             }
@@ -380,7 +385,7 @@ public partial class FolderScreen : UserControl
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        else if (e.ColumnIndex == deleteColumn.Index)
+        else if (e.ColumnIndex == coldelete.Index)
         {
             // TODO (#11): hỏi "Bạn có chắc muốn xóa từ này?", Yes thì FlashcardStore.Delete(card.Id) rồi tải lại
             var confirm = MessageBox.Show(this,
@@ -398,7 +403,7 @@ public partial class FolderScreen : UserControl
                 folderListBox.Invalidate();
                 if (selectedFolder != null)
                 {
-                    LoadCardsForFolder(selectedFolder.Id);
+                    LoadWords(selectedFolder.Id);
                 }
             }
             catch (SqlException ex)
@@ -599,7 +604,7 @@ public partial class FolderScreen : UserControl
             {
                 UpdateAllFolderCardCounts();
                 folderListBox.Invalidate();
-                LoadCardsForFolder(selectedFolder.Id);
+                LoadWords(selectedFolder.Id);
             }
             catch (SqlException ex)
             {
@@ -607,5 +612,6 @@ public partial class FolderScreen : UserControl
             }
         }
     }
+
 }
 

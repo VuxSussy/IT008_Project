@@ -4,9 +4,8 @@ namespace FlashcardsApp;
 // LastRating, WrongCount, LastWrongAnswer đọc từ bảng CardProgress của người đang đăng nhập; chưa học thì 0, 0, "".
 public sealed class Flashcard
 {
-    // Cột của bảng Flashcards (docs/03)
     public int Id { get; set; }
-    public int FolderId { get; set; }
+    public int FolderId { get; set; } = 1;
     public string Word { get; set; } = "";
     public string Meaning { get; set; } = "";
     public string Pronunciation { get; set; } = "";
