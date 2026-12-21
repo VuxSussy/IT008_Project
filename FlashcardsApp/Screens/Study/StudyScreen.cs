@@ -14,6 +14,7 @@ public partial class StudyScreen : UserControl
     private List<Folder> folders = new();
     private Flashcard? currentCard;
     private bool answerVisible;
+    private bool wordFitPending;
     private bool hasEnglishVoice;
     private object? speech;
 
@@ -41,7 +42,7 @@ public partial class StudyScreen : UserControl
         revealTimer = new System.Windows.Forms.Timer() { Interval = 15 };
         revealTimer.Tick += (_, _) => UpdateAnswerReveal();
         Load += StudyScreen_Load;
-        wordLabel.SizeChanged += (_, _) => FitWordLabel();
+        wordLabel.SizeChanged += (_, _) => QueueWordFit();
         folderComboBox.SelectedIndexChanged += folderComboBox_SelectedIndexChanged;
     }
 
@@ -54,6 +55,7 @@ public partial class StudyScreen : UserControl
         {
             StartFolder(currentFolderId);
         }
+        QueueWordFit();
     }
 
     // Đổ "Tất cả" và các thư mục người đang đăng nhập được thấy vào folderComboBox
@@ -138,7 +140,7 @@ public partial class StudyScreen : UserControl
         ratingLayout.Visible = false;
         ratingPromptLabel.Text = "Hãy thêm từ vào thư mục để bắt đầu.";
         ratingPromptLabel.Visible = !hasCard;
-        FitWordLabel();
+        QueueWordFit();
     }
 
     // Lật thẻ đang học. MainWindow gọi hàm này khi người dùng nhấn Space.
@@ -453,19 +455,34 @@ public partial class StudyScreen : UserControl
             or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException;
     }
 
+    private void QueueWordFit()
+    {
+        if (!IsHandleCreated || wordFitPending) return;
+
+        // Đổi Font trong SizeChanged có thể làm WinForms bố trí lại nhãn khi bảng vẫn đang tính kích thước.
+        wordFitPending = true;
+        BeginInvoke(() =>
+        {
+            if (!IsDisposed) FitWordLabel();
+            wordFitPending = false;
+        });
+    }
+
     private void FitWordLabel()
     {
         if (wordLabel.Width < 50 || wordLabel.Height < 20) return;
 
         var size = 36F;
+        int width = wordLabel.Width - 12;
+        const TextFormatFlags flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
         using var graphics = wordLabel.CreateGraphics();
         Font font;
         while (true)
         {
             font = new Font("Segoe UI", size, FontStyle.Bold);
             var needed = TextRenderer.MeasureText(graphics, wordLabel.Text, font,
-                new Size(Math.Max(1, wordLabel.Width - 12), int.MaxValue), TextFormatFlags.WordBreak);
-            if (needed.Height <= wordLabel.Height - 4 || size <= 14) break;
+                new Size(width, int.MaxValue), flags);
+            if (size <= 14 || (needed.Width <= width && needed.Height <= wordLabel.Height - 4)) break;
             font.Dispose();
             size--;
         }
