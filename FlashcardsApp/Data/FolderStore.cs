@@ -181,15 +181,86 @@ public static class FolderStore
     // ===== Thư mục theo mùa (#43) =====
 
     // Đặt hai ngày cho thư mục; thư mục đang là một bài trong khóa học thì gỡ khỏi khóa.
+    
     public static void SetSeason(int id, DateTime start, DateTime end)
     {
         // TODO (#43): UPDATE Folders SET StartDate = @start, EndDate = @end, CourseId = NULL, LessonOrder = NULL WHERE Id = @id
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+
+        using var tran = conn.BeginTransaction();
+
+        try
+        {
+            int? courseId;
+
+            using (var cmd = new SqlCommand(
+                "SELECT CourseId FROM Folders WHERE Id = @id",
+                conn, tran))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                courseId = cmd.ExecuteScalar() as int?;
+            }
+
+            using (var cmd = new SqlCommand("""
+            UPDATE Folders
+            SET StartDate = @start,
+                EndDate = @end,
+                CourseId = NULL,
+                LessonOrder = NULL
+            WHERE Id = @id
+            """, conn, tran))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@start", start.Date);
+                cmd.Parameters.AddWithValue("@end", end.Date);
+                cmd.ExecuteNonQuery();
+            }
+
+            if (courseId.HasValue)
+            {
+                using var cmd = new SqlCommand("""
+                ;WITH OrderedFolders AS
+                (
+                    SELECT Id,
+                           ROW_NUMBER() OVER (ORDER BY LessonOrder, Id) AS NewOrder
+                    FROM Folders
+                    WHERE CourseId = @courseId
+                )
+                UPDATE Folders
+                SET LessonOrder = OrderedFolders.NewOrder
+                FROM Folders
+                INNER JOIN OrderedFolders
+                    ON Folders.Id = OrderedFolders.Id
+                """, conn, tran);
+
+                cmd.Parameters.AddWithValue("@courseId", courseId.Value);
+                cmd.ExecuteNonQuery();
+            }
+
+            tran.Commit();
+        }
+        catch
+        {
+            tran.Rollback();
+            throw;
+        }
     }
 
     // Bỏ hai ngày: User không thấy thư mục này nữa, từ sai vẫn nằm trong sổ lỗi.
     public static void ClearSeason(int id)
     {
         // TODO (#43): UPDATE Folders SET StartDate = NULL, EndDate = NULL WHERE Id = @id
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            UPDATE Folders
+            SET StartDate = NULL,
+                EndDate = NULL
+            WHERE Id = @id
+            """, conn);
+        cmd.Parameters.AddWithValue("@id", id);
+        conn.Open();
+        cmd.ExecuteNonQuery();
     }
 
     // Thư mục có hôm nay nằm trong khoảng ngày, tính cả ngày đầu và ngày cuối.
@@ -199,6 +270,13 @@ public static class FolderStore
         var folders = new List<Folder>();
 
         // TODO (#43): WHERE StartDate <= CAST(GETDATE() AS DATE) AND EndDate >= CAST(GETDATE() AS DATE)
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand(SelectSql + """
+            WHERE StartDate <= CAST(GETDATE() AS DATE)
+              AND EndDate >= CAST(GETDATE() AS DATE)
+            ORDER BY StartDate, Id
+            """, conn);
+        folders = Read(cmd);
 
         return folders;
     }
