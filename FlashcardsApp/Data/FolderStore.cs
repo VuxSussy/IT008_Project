@@ -181,23 +181,70 @@ public static class FolderStore
     // ===== Thư mục theo mùa (#43) =====
 
     // Đặt hai ngày cho thư mục; thư mục đang là một bài trong khóa học thì gỡ khỏi khóa.
+    
     public static void SetSeason(int id, DateTime start, DateTime end)
     {
         // TODO (#43): UPDATE Folders SET StartDate = @start, EndDate = @end, CourseId = NULL, LessonOrder = NULL WHERE Id = @id
         using var conn = new SqlConnection(Database.ConnectionString);
-        using var cmd = new SqlCommand("""
+        conn.Open();
+
+        using var tran = conn.BeginTransaction();
+
+        try
+        {
+            int? courseId;
+
+            using (var cmd = new SqlCommand(
+                "SELECT CourseId FROM Folders WHERE Id = @id",
+                conn, tran))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                courseId = cmd.ExecuteScalar() as int?;
+            }
+
+            using (var cmd = new SqlCommand("""
             UPDATE Folders
             SET StartDate = @start,
                 EndDate = @end,
                 CourseId = NULL,
                 LessonOrder = NULL
             WHERE Id = @id
-            """, conn);
-        cmd.Parameters.AddWithValue("@id", id);
-        cmd.Parameters.AddWithValue("@start", start.Date);
-        cmd.Parameters.AddWithValue("@end", end.Date);
-        conn.Open();
-        cmd.ExecuteNonQuery();
+            """, conn, tran))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@start", start.Date);
+                cmd.Parameters.AddWithValue("@end", end.Date);
+                cmd.ExecuteNonQuery();
+            }
+
+            if (courseId.HasValue)
+            {
+                using var cmd = new SqlCommand("""
+                ;WITH OrderedFolders AS
+                (
+                    SELECT Id,
+                           ROW_NUMBER() OVER (ORDER BY LessonOrder, Id) AS NewOrder
+                    FROM Folders
+                    WHERE CourseId = @courseId
+                )
+                UPDATE Folders
+                SET LessonOrder = OrderedFolders.NewOrder
+                FROM Folders
+                INNER JOIN OrderedFolders
+                    ON Folders.Id = OrderedFolders.Id
+                """, conn, tran);
+
+                cmd.Parameters.AddWithValue("@courseId", courseId.Value);
+                cmd.ExecuteNonQuery();
+            }
+
+            tran.Commit();
+        }
+        catch
+        {
+            tran.Rollback();
+            throw;
+        }
     }
 
     // Bỏ hai ngày: User không thấy thư mục này nữa, từ sai vẫn nằm trong sổ lỗi.

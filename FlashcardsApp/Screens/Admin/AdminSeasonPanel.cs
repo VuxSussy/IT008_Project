@@ -171,12 +171,19 @@ public partial class AdminSeasonPanel : UserControl
     {
         HideError();
 
-        if (folderComboBox.SelectedItem is FolderOption option &&
-            option.Folder.StartDate.HasValue &&
+        if (folderComboBox.SelectedItem is not FolderOption option)
+            return;
+
+        if (option.Folder.StartDate.HasValue &&
             option.Folder.EndDate.HasValue)
         {
             startDatePicker.Value = option.Folder.StartDate.Value.Date;
             endDatePicker.Value = option.Folder.EndDate.Value.Date;
+        }
+        else
+        {
+            startDatePicker.Value = DateTime.Today;
+            endDatePicker.Value = DateTime.Today;
         }
     }
 
