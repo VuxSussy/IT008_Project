@@ -1,7 +1,8 @@
 # 99 - Các từ viết tắt thông dụng
 
 ## 1. Từ viết tắt cần biết
-| Từ viết tắt | Biểu diễn đầy đủ |
+
+| Từ viết tắt | Dạng đầy đủ |
 |---|---|
 | `feat/` | feature |
 | `PR/` | Pull Request |
@@ -11,5 +12,5 @@
 | `GUI` | Graphical User Interface |
 
 ---
-⚠️ Lưu ý: có thể tạo PR để thêm các từ viết tắt khác trong quá trình làm việc
+Bạn có thể mở PR để bổ sung từ viết tắt nhóm gặp trong lúc làm việc.
 

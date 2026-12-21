@@ -1,11 +1,11 @@
-# Warn Up
+# Bắt đầu với FlashcardsApp
 
-## Cài những thứ cần thiết vào máy
+## Cài công cụ và chạy ứng dụng
 
-1. **Git**: <https://git-scm.com/download/win>
-2. **Visual Studio 2026 Community**: <https://visualstudio.microsoft.com/>. Tick ô **.NET desktop development**.
-3. App dùng **SQLite**, dữ liệu là một file tự tạo khi mở app.
-4. Gửi tên tài khoản GitHub cho trưởng nhóm để được thêm vào nhóm sau đó clone repo về:
+1. Cài [**Git**](https://git-scm.com/download/win).
+2. Cài [**Visual Studio 2026 Community**](https://visualstudio.microsoft.com/) và chọn **.NET desktop development** trong bộ cài.
+3. Cài **SQL Server 2022 Express**, chọn **Basic**. Cài thêm **SQL Server Management Studio** để xem dữ liệu. Lần đầu mở, app sẽ tự tạo cơ sở dữ liệu `Flashcards` (xem [03 – Database](03-database.md)).
+4. Gửi tên tài khoản GitHub cho trưởng nhóm để được thêm vào nhóm. Sau đó, chạy các lệnh sau để cấu hình Git và tải repo.
 
 ```bash
 git config --global user.name "your-github-name"
@@ -13,30 +13,30 @@ git config --global user.email "your-email@example.com"
 git clone https://github.com/VuxSussy/IT008_Project.git
 ```
 
-5. Mở `FlashcardsApp.slnx`, bấm **F5**. App mở ra là được.
+5. Mở `FlashcardsApp.slnx` trong Visual Studio và bấm **F5**. Nếu cửa sổ ứng dụng mở lên, bạn đã chạy được app.
 
 | Lỗi | Cách sửa |
 |---|---|
-| Không mở được `.slnx` | Visual Studio Installer → **Modify** → tick **.NET desktop development** |
+| Không mở được `.slnx` | Trong Visual Studio Installer, chọn **Modify** rồi chọn **.NET desktop development** |
 | Form không mở trong Designer | Đóng Visual Studio, mở lại `FlashcardsApp.slnx` |
-| Nút phát âm mờ hoặc đọc giọng lạ | Máy chưa có giọng đọc tiếng Anh: **Settings → Time & language → Speech → Add voices → English (United States)**. Cần mạng lúc tải, sau đó phát âm không cần mạng |
+| Nút phát âm bị mờ hoặc đọc bằng giọng lạ | Vào **Settings → Time & language → Speech → Add voices → English (United States)** để cài giọng tiếng Anh. Bạn cần mạng để tải giọng đọc. Sau khi tải xong, app có thể phát âm khi ngoại tuyến |
 
-## Có dữ liệu thật (sau khi xong thẻ 03, khoảng 7/11)
+## Chạy app với dữ liệu mẫu (sau khi xong thẻ 03, khoảng 7/11)
 
-1. Kéo code mới về: `git switch main` rồi `git pull`.
-2. Bấm **F5** trong Visual Studio. Lần đầu mở, app tự tạo file `flashcards.db` và thêm 30 từ mẫu.
+1. Chạy `git switch main` rồi `git pull` để lấy code mới nhất.
+2. Bấm **F5** trong Visual Studio. Lần đầu mở, app tự tạo cơ sở dữ liệu `Flashcards`, 3 tài khoản mẫu (`admin`, `lan`, `minh`, mật khẩu `123456`) và 30 từ mẫu.
 
-## Ai dùng macOS
+## Làm việc trên macOS
 
-WinForms chỉ chạy và mở Designer trên Windows. Trên Mac chỉ sửa được code và tài liệu bằng VS Code.
+WinForms và Designer chỉ chạy trên Windows. Nếu dùng macOS, bạn có thể sửa code và tài liệu bằng VS Code.
 
 - Mở thư mục repo bằng VS Code, bấm **Install** khi VS Code gợi ý cài tiện ích (EditorConfig, C# Dev Kit).
-- Không tự đổi `git config core.autocrlf`: file `.gitattributes` đã lo kiểu xuống dòng cho mọi máy.
-- Không sửa file `.Designer.cs` trên Mac; phần giao diện để làm trên máy Windows.
+- Giữ nguyên `git config core.autocrlf`. Repo đã dùng `.gitattributes` để thống nhất cách xuống dòng giữa các máy.
+- Chỉnh giao diện trên Windows. Khi làm trên macOS, đừng sửa các file `.Designer.cs`.
 
-## Mỗi lần làm với một issue
+## Làm việc theo issue
 
-Ví dụ issue **05 · FolderScreen: hiện thư mục và bảng từ** (chỉ là ví dụ minh hoạ)
+Ví dụ dưới đây dùng issue **05 · FolderScreen: hiện thư mục và bảng từ**.
 
 ```bash
 git switch main
@@ -48,9 +48,9 @@ git commit -m "Hiện danh sách thư mục và bảng từ trong FolderScreen" 
 git push -u origin vu/05-folder-screen
 ```
 
-Rồi lên GitHub bấm **Compare & pull request**, ghi `Closes #5` trong ô mô tả (số GitHub của thẻ, xem cạnh tên thẻ), nhắn nhóm nhờ ai đó review nếu cần (mặc định sẽ là Tead Lead). Nếu ổn thì bấm **Merge pull request** để gộp vào code chung. Trên Project, kéo thẻ sang cột **Done**.
+Trên GitHub, bấm **Compare & pull request** và ghi `Closes #5` trong phần mô tả. Dùng số issue hiển thị cạnh tên thẻ trên GitHub. Nếu cần review, nhắn nhóm. Tech Lead là người duyệt mặc định. Khi PR đã ổn, bấm **Merge pull request** rồi kéo thẻ sang cột **Done** trên Project.
 
-## Nghiêm cấm
+## Hai quy tắc khi dùng Git
 
 - Không đẩy thẳng lên `main`.
 - Không `git add .` khi chưa xem `git status`.

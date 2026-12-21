@@ -1,6 +1,6 @@
 # Quy ước code
 
-**Mọi tên trong code viết bằng tiếng Anh**: lớp, hàm, biến, nút, bảng, cột. Chữ hiện trên màn hình, câu báo lỗi và chú thích trong code viết tiếng Việt.
+**Đặt tên bằng tiếng Anh** cho lớp, hàm, biến, nút, bảng và cột. Viết bằng tiếng Việt cho nội dung hiển thị, thông báo lỗi và chú thích trong code.
 
 ## 1. Thư mục và vai trò
 
@@ -14,12 +14,24 @@ FlashcardsApp/
 │   ├── Study/          StudyScreen         Học lật thẻ
 │   ├── TypeAnswer/     TypeAnswerScreen    Gõ đáp án
 │   ├── Mistake/        MistakeScreen       Sổ lỗi
-│   └── Match/          MatchScreen         Ghép cặp, tùy chọn
-├── Dialogs/          Hộp thoại bật lên: AddCardDialog, ImportWordsDialog
-├── Controls/         Nút, thẻ vẽ tay và màu chung (StudyControls.cs, StudyTheme)
+│   ├── Match/          MatchScreen         Ghép cặp, tùy chọn
+│   ├── Course/         CourseScreen        Khóa học
+│   ├── Challenge/      ChallengeScreen     Thử thách hằng ngày
+│   ├── Rush/           RushScreen          Đua từ
+│   ├── Leaderboard/    LeaderboardScreen   Bảng xếp hạng
+│   └── Admin/          AdminScreen         Quản trị, chỉ Admin thấy; mỗi tab một file:
+│                       AdminCoursePanel, AdminSeasonPanel, AdminChallengePanel, AdminUserPanel
+├── Dialogs/          Hộp thoại bật lên: LoginDialog, AddCardDialog, ImportWordsDialog
+├── Controls/         Nút, khung vẽ tay và màu chung (StudyButton, CardPanel, ProgressRing, HomeRow,
+│                     ChipLabel, AvatarBox, LogoBox, StudyTheme, Icons)
 └── Data/             Lớp dữ liệu và mọi câu SQL
-                      Flashcard, Folder, Database, FlashcardStore, FolderStore, StudyStore
+                      Lớp chứa dữ liệu: User, Flashcard, Folder, Course, Lesson, RankRow,
+                        ChallengeResult, ChallengeDay, UserSummary
+                      Đọc ghi: Database, Session, UserStore, FlashcardStore, FolderStore, StudyStore,
+                        ActivityStore, CourseStore, ChallengeStore, RushStore
 ```
+
+Nhóm đã đặt sẵn tên và tham số cho các hàm chưa viết. Để xem phần việc còn lại, mở **View → Task List** trong Visual Studio và tìm các chú thích `TODO (#số issue)`. Những hàm này trả về danh sách rỗng, `0` hoặc `null` để app vẫn chạy trong lúc nhóm làm từng phần. Giữ tên và tham số vì các màn khác đã gọi chúng.
 
 | Phần | Được làm | Không được làm |
 |---|---|---|
@@ -27,17 +39,19 @@ FlashcardsApp/
 | `Screens/` | Kéo thả giao diện, nhận cú bấm, kiểm tra ô nhập, gọi hàm trong `Data/`, hiện kết quả | Viết câu SQL; sửa control của màn khác |
 | `Dialogs/` | Hỏi người dùng một việc rồi đóng lại, trả kết quả qua thuộc tính | Tự lưu vào dữ liệu khi màn gọi nó chưa đồng ý |
 | `Controls/` | Nút, thẻ vẽ tay, màu và chữ dùng chung (`StudyTheme`) | Đọc hay ghi dữ liệu |
-| `Data/` | Lớp dữ liệu (`Flashcard`, `Folder`), mọi câu SQL, đọc ghi file `flashcards.db` | Gọi `MessageBox` hay đụng tới control trên màn hình |
+| `Data/` | Lớp dữ liệu (`Flashcard`, `Folder`), mọi câu SQL, đọc ghi cơ sở dữ liệu `Flashcards` trên SQL Server | Gọi `MessageBox` hay đụng tới control trên màn hình |
 
-Chiều gọi chỉ đi một hướng: **`MainWindow` → `Screens/` → `Dialogs/` → `Data/`**. `Data/` không biết gì về màn hình, nên ai cũng gọi được mà không sợ hỏng giao diện.
+Giữ thứ tự gọi **`MainWindow` → `Screens/` → `Dialogs/` → `Data/`**. Các lớp trong `Data/` làm việc độc lập với giao diện, nên màn nào cũng có thể gọi chúng.
 
-Cần một hàm dữ liệu mới thì nhắn người làm phần dữ liệu kèm tên hàm mong muốn, ví dụ `FlashcardStore.CountLearned()`. Trong lúc chờ, dùng tạm vài từ viết sẵn trong code.
+Nếu cần thêm hàm, gửi tên hàm muốn dùng cho người phụ trách dữ liệu, chẳng hạn `FlashcardStore.CountLearned()`. Trong lúc chờ, dùng tạm vài từ viết sẵn trong code.
 
-`Data/Flashcard.cs` và `Data/FlashcardStore.cs` lấy từ bản chạy thử, hiện vẫn đọc file JSON. Thẻ 03 đổi `FlashcardStore` sang đọc SQLite (xem [03 – Cơ sở dữ liệu](03-database.md)).
+`Data/FlashcardStore.cs` vẫn giữ hàm `Load` để các màn đọc từ trong file JSON của bản chạy thử. Khi xong #4, chuyển các màn sang `GetAll()` rồi xóa `Load`, `Save` (xem [03 – Database](03-database.md)).
+
+`Session.CurrentUser` giữ thông tin người đang đăng nhập. Khi cần ID, hàm trong `Data/` tự đọc `Session.CurrentUser.Id`.
 
 ## 2. Các màn gọi nhau thế nào
 
-Màn này không đụng vào nút hay ô của màn khác. Muốn nhờ màn khác làm gì thì gọi một hàm `public` của màn đó. Các hàm đã thống nhất:
+Muốn điều khiển màn khác, gọi hàm `public` của màn đó. Đừng sửa trực tiếp nút hay ô nhập của màn khác. Nhóm dùng các hàm sau.
 
 | Hàm | Nằm ở | Ai gọi | Làm gì |
 |---|---|---|---|
@@ -47,11 +61,11 @@ Màn này không đụng vào nút hay ô của màn khác. Muốn nhờ màn kh
 | `StartFolder(folderId)` | `StudyScreen` | Nút Học thư mục này, nút Học ngay | Bắt đầu học một thư mục |
 | `Start(cards)` | `TypeAnswerScreen` | Nút Luyện lại ở Sổ lỗi | Luyện gõ một danh sách từ |
 
-Cần thêm hàm kiểu này thì ghi vào bảng trên và báo người làm màn đó.
+Khi thêm hàm để màn khác gọi, cập nhật bảng này và báo người phụ trách màn. Tra các hàm còn lại, kể cả hàm dữ liệu, ở [05 – Danh sách hàm](05-danh-sach-ham.md).
 
 ## 3. Hộp thoại
 
-Mở bằng `ShowDialog()`, đọc kết quả qua thuộc tính sau khi hộp thoại đóng:
+Gọi `ShowDialog()` để mở hộp thoại. Khi hộp thoại đóng, kiểm tra kết quả rồi đọc thuộc tính cần dùng.
 
 ```csharp
 using var dialog = new AddCardDialog(cards);
@@ -61,17 +75,17 @@ if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Card is not null)
 }
 ```
 
-Bên trong hộp thoại: kiểm tra ô nhập, gán kết quả vào thuộc tính (ví dụ `Card`), đặt `DialogResult = DialogResult.OK` rồi đóng. Bấm Hủy thì đặt `DialogResult.Cancel`.
+Trong hộp thoại, kiểm tra ô nhập rồi gán kết quả vào thuộc tính, chẳng hạn `Card`. Đặt `DialogResult = DialogResult.OK` trước khi đóng. Nếu người dùng bấm Hủy, đặt `DialogResult.Cancel`.
 
 ## 4. Ví dụ: thêm một từ
 
-**Dữ liệu** (`Data/FlashcardStore.cs`, đầu file có `using Microsoft.Data.Sqlite;`):
+**Dữ liệu** (`Data/FlashcardStore.cs`, đầu file có `using Microsoft.Data.SqlClient;`):
 
 ```csharp
 public static void Add(Flashcard card)
 {
-    using var conn = new SqliteConnection(Database.ConnectionString);
-    using var cmd = new SqliteCommand(
+    using var conn = new SqlConnection(Database.ConnectionString);
+    using var cmd = new SqlCommand(
         "INSERT INTO Flashcards (FolderId, Word, Meaning) VALUES (@folderId, @word, @meaning)", conn);
     cmd.Parameters.AddWithValue("@folderId", card.FolderId);
     cmd.Parameters.AddWithValue("@word", card.Word);
@@ -96,21 +110,21 @@ private void saveButton_Click(object sender, EventArgs e)
     }
     catch (Exception ex)
     {
-        MessageBox.Show("Không lưu được vào file dữ liệu. Hãy tắt app, mở lại rồi thử lần nữa.\n\n" + ex.Message);
+        MessageBox.Show("Không lưu được dữ liệu. Kiểm tra SQL Server Express đã chạy chưa rồi thử lần nữa.\n\n" + ex.Message);
     }
 }
 ```
 
 ## 5. Quy tắc
 
-1. **Câu SQL dùng `@ten`** cho chữ người dùng gõ, không cộng chuỗi. Gõ `don't` là câu cộng chuỗi hỏng ngay.
-2. **Luôn `using var`** trước `conn`, `cmd`, `reader` để kết nối tự đóng. Quên đóng thì file `flashcards.db` bị giữ, lần ghi sau báo lỗi "database is locked".
-3. **Không để `catch { }` trống.** Màn hình bắt lỗi khi gọi `Data/` và báo bằng câu tiếng Việt dễ hiểu; `Data/` không tự hiện thông báo.
+1. **Câu SQL dùng `@ten`** cho chữ người dùng gõ, không cộng chuỗi. Gõ `don't` là câu cộng chuỗi hỏng ngay, và chữ có dấu không cần thêm `N` khi đi qua `@ten`.
+2. **Luôn khai báo `conn`, `cmd` và `reader` bằng `using var`** để dọn tài nguyên tự động. Nếu cứ mở mà quên đóng, các kết nối SQL Server bị giữ lại cho đến khi hết chỗ và app báo lỗi.
+3. **Không để `catch { }` trống.** Khi gọi `Data/`, màn hình chịu trách nhiệm bắt lỗi và hiển thị thông báo tiếng Việt dễ hiểu. Lớp trong `Data/` không tự hiện thông báo.
 4. **Xóa thì hỏi lại**: *"Bạn có chắc muốn xóa từ này?"*
 5. **Kéo thả bằng Designer**, không gõ tay vào `.Designer.cs`. Commit đủ các file của màn: `.cs`, `.Designer.cs`, `.resx` nếu có.
 6. **Mọi file dùng `namespace FlashcardsApp;`**, dù nằm ở thư mục nào. Tạo file trong thư mục con (ví dụ chuột phải `Screens/Study` → **Add → New Item**), Visual Studio tự ghi `namespace FlashcardsApp.Screens.Study`: sửa ngay thành `namespace FlashcardsApp;`, nếu không file đó sẽ không gọi được các lớp khác. Với màn mới, sửa cả file `.cs` lẫn `.Designer.cs`.
-7. **Một lớp một file**, tên file trùng tên lớp: lớp `FolderStore` nằm trong `FolderStore.cs`.
-8. **Màu và chữ lấy trong `StudyTheme`** (`Controls/StudyControls.cs`), không tự gõ mã màu, để các màn trông giống nhau.
+7. **Mỗi lớp nằm trong một file** cùng tên. Ví dụ, lớp `FolderStore` nằm trong `FolderStore.cs`.
+8. **Lấy màu từ `StudyTheme`** (`Controls/StudyTheme.cs`) để các màn dùng chung bảng màu. Đừng gõ mã màu riêng trong từng màn.
 
 ## 6. Đặt tên
 
@@ -124,15 +138,15 @@ private void saveButton_Click(object sender, EventArgs e)
 | Lớp đọc ghi dữ liệu | Tên + `Store`, nằm trong `Data/` | `FolderStore`, `StudyStore` |
 | Nút, ô trên màn hình | Tên + loại, đặt ngay khi kéo vào | `saveButton`, `wordTextBox`, `folderListBox` |
 | Hàm sự kiện | Để Visual Studio tự tạo: tên control + `_` + sự kiện | `saveButton_Click`, `searchTextBox_TextChanged` |
-| Bảng, cột SQL | Bảng số nhiều, cột viết hoa chữ đầu | `Flashcards`, `FolderId` |
+| Bảng, cột SQL | Bảng số nhiều, cột viết hoa chữ đầu | `Flashcards`, `FolderId`, `CardProgress` |
 
 Đặt tên control trong ô **(Name)** ở cửa sổ Properties **trước** khi nhấp đúp tạo sự kiện. Đổi tên sau thì hàm sự kiện vẫn giữ tên cũ như `button1_Click`.
 
 ## 7. Trình bày code
 
-File `.editorconfig` ở gốc repo đã đặt sẵn, Visual Studio tự làm theo: thụt lề 4 dấu cách, chữ UTF-8 (giữ đúng dấu tiếng Việt), xuống dòng kiểu Windows. Trước khi gửi code, bấm **Ctrl+K, Ctrl+D** để Visual Studio căn lại cả file.
+Visual Studio đọc `.editorconfig` ở gốc repo để thụt lề 4 dấu cách, giữ mã hóa UTF-8 cho tiếng Việt và dùng kiểu xuống dòng Windows. Trước khi gửi code, bấm **Ctrl+K, Ctrl+D** để căn lại cả file.
 
-Chú thích viết tiếng Việt, ngắn, giải thích **vì sao** làm vậy chứ không đọc lại code:
+Viết chú thích ngắn bằng tiếng Việt. Dùng chú thích để giải thích lý do đằng sau đoạn code.
 
 ```csharp
 // Đổi chỗ thẻ đầu nếu trùng thẻ vừa học, để không gặp cùng một từ hai lần liền
@@ -156,5 +170,6 @@ Màn hình thì ghi `SubType="UserControl"` thay cho `"Form"`.
 - [ ] F5 chạy được, đã thử cả lúc nhập đúng, nhập sai, để trống.
 - [ ] Màn hình mình sửa vẫn mở được trong Designer.
 - [ ] Không viết câu SQL ngoài `Data/`, không sửa file của màn khác.
+- [ ] Đã thử bằng cả tài khoản `admin` và `lan` nếu màn có chỗ khác nhau giữa Admin và User.
 - [ ] Đã bấm Ctrl+K, Ctrl+D để căn lại code.
 - [ ] `git status` không có `bin/`, `obj/`, `.vs/`, `.csproj.user`.
