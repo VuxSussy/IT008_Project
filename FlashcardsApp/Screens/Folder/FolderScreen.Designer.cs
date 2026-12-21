@@ -33,8 +33,6 @@ partial class FolderScreen
         labelFolder = new Label();
         rightPanel = new Panel();
         cardPanel = new Panel();
-        importButton = new StudyButton();
-        addWordButton = new StudyButton();
         wordGrid = new DataGridView();
         colWord = new DataGridViewTextBoxColumn();
         colMean = new DataGridViewTextBoxColumn();
@@ -43,21 +41,13 @@ partial class FolderScreen
         coledit = new DataGridViewButtonColumn();
         coldelete = new DataGridViewButtonColumn();
         searchTextBox = new TextBox();
+        addWordButton = new StudyButton();
+        importButton = new StudyButton();
         folderInfoLabel = new Label();
         folderTitleLabel = new Label();
         bottomPanel = new Panel();
+        countLabel = new Label();
         studyFolderButton = new StudyButton();
-        countLabel = new Label();
-        editColumn = new DataGridViewButtonColumn();
-        deleteColumn = new DataGridViewButtonColumn();
-        searchTextBox = new TextBox();
-        addWordButton = new Button();
-        importButton = new Button();
-        folderInfoLabel = new Label();
-        folderTitleLabel = new Label();
-        bottomPanel = new Panel();
-        countLabel = new Label();
-        studyFolderButton = new Button();
         leftPanel.SuspendLayout();
         rightPanel.SuspendLayout();
         cardPanel.SuspendLayout();
@@ -193,39 +183,6 @@ partial class FolderScreen
         cardPanel.Size = new Size(596, 542);
         cardPanel.TabIndex = 0;
         // 
-        // importButton
-        // 
-        importButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        importButton.BackColor = Color.White;
-        importButton.BorderVisible = false;
-        importButton.FlatAppearance.BorderColor = Color.Silver;
-        importButton.FlatStyle = FlatStyle.System;
-        importButton.Font = new Font("Segoe UI", 10.5F);
-        importButton.ForeColor = Color.FromArgb(51, 65, 85);
-        importButton.Location = new Point(342, 16);
-        importButton.Margin = new Padding(0, 20, 0, 4);
-        importButton.Name = "importButton";
-        importButton.Size = new Size(112, 36);
-        importButton.TabIndex = 8;
-        importButton.Text = "Nhập nhiều từ";
-        importButton.UseVisualStyleBackColor = false;
-        // 
-        // addWordButton
-        // 
-        addWordButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        addWordButton.BackColor = Color.FromArgb(15, 118, 110);
-        addWordButton.BorderVisible = false;
-        addWordButton.FlatStyle = FlatStyle.Flat;
-        addWordButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        addWordButton.ForeColor = Color.White;
-        addWordButton.Location = new Point(454, 16);
-        addWordButton.Margin = new Padding(0, 20, 0, 4);
-        addWordButton.Name = "addWordButton";
-        addWordButton.Size = new Size(122, 36);
-        addWordButton.TabIndex = 7;
-        addWordButton.Text = "+ Thêm từ";
-        addWordButton.UseVisualStyleBackColor = false;
-        // 
         // wordGrid
         // 
         wordGrid.AllowUserToAddRows = false;
@@ -302,37 +259,37 @@ partial class FolderScreen
         colRating.Name = "colRating";
         colRating.ReadOnly = true;
         // 
-        // editColumn
+        // coledit
         // 
-        editColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        coledit.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
         dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleRight;
         dataGridViewCellStyle5.Font = new Font("Segoe UI", 10F);
         dataGridViewCellStyle5.ForeColor = Color.FromArgb(71, 85, 105);
-        editColumn.DefaultCellStyle = dataGridViewCellStyle5;
-        editColumn.FlatStyle = FlatStyle.Flat;
-        editColumn.HeaderText = "THAO";
-        editColumn.MinimumWidth = 50;
-        editColumn.Name = "editColumn";
-        editColumn.ReadOnly = true;
-        editColumn.Text = "✏";
-        editColumn.UseColumnTextForButtonValue = true;
-        editColumn.Width = 50;
+        coledit.DefaultCellStyle = dataGridViewCellStyle5;
+        coledit.FlatStyle = FlatStyle.Flat;
+        coledit.HeaderText = "THAO";
+        coledit.MinimumWidth = 50;
+        coledit.Name = "coledit";
+        coledit.ReadOnly = true;
+        coledit.Text = "✏";
+        coledit.UseColumnTextForButtonValue = true;
+        coledit.Width = 50;
         // 
-        // deleteColumn
+        // coldelete
         // 
-        deleteColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        coldelete.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
         dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleLeft;
         dataGridViewCellStyle6.Font = new Font("Segoe UI", 10F);
         dataGridViewCellStyle6.ForeColor = Color.FromArgb(220, 38, 38);
-        deleteColumn.DefaultCellStyle = dataGridViewCellStyle6;
-        deleteColumn.FlatStyle = FlatStyle.Flat;
-        deleteColumn.HeaderText = "TÁC";
-        deleteColumn.MinimumWidth = 44;
-        deleteColumn.Name = "deleteColumn";
-        deleteColumn.ReadOnly = true;
-        deleteColumn.Text = "🗑";
-        deleteColumn.UseColumnTextForButtonValue = true;
-        deleteColumn.Width = 44;
+        coldelete.DefaultCellStyle = dataGridViewCellStyle6;
+        coldelete.FlatStyle = FlatStyle.Flat;
+        coldelete.HeaderText = "TÁC";
+        coldelete.MinimumWidth = 44;
+        coldelete.Name = "coldelete";
+        coldelete.ReadOnly = true;
+        coldelete.Text = "🗑";
+        coldelete.UseColumnTextForButtonValue = true;
+        coldelete.Width = 44;
         // 
         // searchTextBox
         // 
@@ -349,12 +306,14 @@ partial class FolderScreen
         // 
         addWordButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         addWordButton.BackColor = Color.FromArgb(15, 118, 110);
+        addWordButton.BorderVisible = false;
         addWordButton.Cursor = Cursors.Hand;
         addWordButton.FlatAppearance.BorderSize = 0;
         addWordButton.FlatStyle = FlatStyle.Flat;
         addWordButton.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         addWordButton.ForeColor = Color.White;
         addWordButton.Location = new Point(472, 16);
+        addWordButton.Margin = new Padding(0, 20, 0, 4);
         addWordButton.Name = "addWordButton";
         addWordButton.Size = new Size(104, 36);
         addWordButton.TabIndex = 4;
@@ -365,12 +324,14 @@ partial class FolderScreen
         // 
         importButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         importButton.BackColor = Color.White;
+        importButton.BorderVisible = false;
         importButton.Cursor = Cursors.Hand;
         importButton.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
         importButton.FlatStyle = FlatStyle.Flat;
         importButton.Font = new Font("Segoe UI", 9.5F);
         importButton.ForeColor = Color.FromArgb(51, 65, 85);
         importButton.Location = new Point(346, 16);
+        importButton.Margin = new Padding(0, 20, 0, 4);
         importButton.Name = "importButton";
         importButton.Size = new Size(118, 36);
         importButton.TabIndex = 3;
@@ -411,22 +372,6 @@ partial class FolderScreen
         bottomPanel.Size = new Size(596, 52);
         bottomPanel.TabIndex = 1;
         // 
-        // studyFolderButton
-        // 
-        studyFolderButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        studyFolderButton.BackColor = Color.FromArgb(15, 118, 110);
-        studyFolderButton.BorderVisible = false;
-        studyFolderButton.FlatStyle = FlatStyle.Flat;
-        studyFolderButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        studyFolderButton.ForeColor = Color.White;
-        studyFolderButton.Location = new Point(416, 0);
-        studyFolderButton.Margin = new Padding(0, 20, 0, 4);
-        studyFolderButton.Name = "studyFolderButton";
-        studyFolderButton.Size = new Size(180, 44);
-        studyFolderButton.TabIndex = 9;
-        studyFolderButton.Text = "Học thư mục này";
-        studyFolderButton.UseVisualStyleBackColor = false;
-        // 
         // countLabel
         // 
         countLabel.AutoSize = true;
@@ -442,12 +387,14 @@ partial class FolderScreen
         // 
         studyFolderButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         studyFolderButton.BackColor = Color.FromArgb(15, 118, 110);
+        studyFolderButton.BorderVisible = false;
         studyFolderButton.Cursor = Cursors.Hand;
         studyFolderButton.FlatAppearance.BorderSize = 0;
         studyFolderButton.FlatStyle = FlatStyle.Flat;
         studyFolderButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         studyFolderButton.ForeColor = Color.White;
         studyFolderButton.Location = new Point(432, 4);
+        studyFolderButton.Margin = new Padding(0, 20, 0, 4);
         studyFolderButton.Name = "studyFolderButton";
         studyFolderButton.Size = new Size(164, 42);
         studyFolderButton.TabIndex = 1;
@@ -488,20 +435,17 @@ partial class FolderScreen
     private Label noteLabel;
     private Label folderTitleLabel;
     private Label folderInfoLabel;
-    private Button addWordButton;
-    private Button importButton;
+    private StudyButton addWordButton;
+    private StudyButton importButton;
     private TextBox searchTextBox;
     private DataGridView wordGrid;
     private Label countLabel;
-    private Button studyFolderButton;
+    private StudyButton studyFolderButton;
     private DataGridViewTextBoxColumn colWord;
     private DataGridViewTextBoxColumn colMean;
     private DataGridViewTextBoxColumn colPronunciation;
     private DataGridViewTextBoxColumn colRating;
     private DataGridViewButtonColumn coledit;
     private DataGridViewButtonColumn coldelete;
-    private StudyButton addWordButton;
-    private StudyButton importButton;
-    private StudyButton studyFolderButton;
 }
 

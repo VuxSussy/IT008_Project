@@ -37,6 +37,7 @@ partial class MainWindow
         learnGroupLabel = new SpacedLabel();
         competeGroupLabel = new SpacedLabel();
         adminGroupLabel = new SpacedLabel();
+        savedLabel = new Label();
         userPanel = new Panel();
         avatarBox = new AvatarBox();
         userLabel = new Label();
@@ -503,6 +504,7 @@ partial class MainWindow
     private SpacedLabel learnGroupLabel;
     private SpacedLabel competeGroupLabel;
     private SpacedLabel adminGroupLabel;
+    private Label savedLabel;
     private Panel userPanel;
     private AvatarBox avatarBox;
     private Label userLabel;
