@@ -26,3 +26,9 @@ Bản thử dùng .NET SDK 10.0.401, WinForms và SQL Server cục bộ với Wi
 ## Phần còn lại của #20
 
 Máy thử đã có SQL Server. Chưa có ảnh cài SQL Server Express và SSMS trên máy Windows mới. Khi kiểm tra bản cuối, thực hiện [hướng dẫn cài đặt](01-bat-dau.md), lưu ảnh từng bước, xác nhận giọng đọc tiếng Anh và mở bản main bằng F5. Kiểm tra cơ sở dữ liệu tự tạo theo tên trong Database.cs là `Flashcards`. Thử lại các luồng Admin, lan và đăng ký mới theo [issue #20](https://github.com/VuxSussy/IT008_Project/issues/20), sau đó chuyển ảnh cho phần hướng dẫn #22.
+
+## Kiểm tra bổ sung trên main 77a498d và bản sửa #75
+
+- Bài 2 mở cho lan và còn khóa với minh. Sau khi lan nhớ 8/10 từ bài 2, bài 3 mở cho lan. Tìm theo nghĩa “tò mò” ra curious và nút học mở đúng thư mục.
+- Kiểm tra tên trùng, mật khẩu ngắn, thư mục mặc định sau đăng ký và thư mục riêng giữa hai người. Nhập năm dòng, sai dòng thứ ba, giao diện báo đúng dòng và thêm bốn từ.
+- Khi lịch bắt đầu từ ngày mai, lan chưa thấy thư mục. Đặt từ hôm nay thì thư mục xuất hiện. Sau khi gỡ lịch, bản 77a498d ẩn cả từ đã sai. Bản sửa #75 vẫn ẩn thư mục và [giữ từ Christmas trong Sổ lỗi của lan](assets/learning/season.png). Minh không thấy lỗi của lan. Ghi mức Nhớ thì từ ra khỏi sổ.

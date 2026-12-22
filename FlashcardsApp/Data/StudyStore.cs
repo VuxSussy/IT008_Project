@@ -49,25 +49,18 @@ public static class StudyStore
 
     // Các từ có LastRating là 1 hoặc 2 của người đang đăng nhập, từ sai nhiều lần đứng đầu.
     // Ai gọi: MistakeScreen, MainWindow (số trên nút Sổ lỗi), OverviewScreen (dòng Sổ lỗi).
-    public static List<Flashcard> GetMistakes() 
+    public static List<Flashcard> GetMistakes()
     {
-        // TODO (#12): giống FlashcardStore.GetAll, thêm WHERE LastRating IN (1, 2) ORDER BY WrongCount DESC
+        // Giữ thẻ từng học trong sổ riêng kể cả khi thư mục theo mùa đã ẩn.
         using var conn = new SqlConnection(Database.ConnectionString);
         using var cmd = new SqlCommand("""
             SELECT f.Id, f.FolderId, f.Word, f.Meaning,
                    f.Pronunciation, f.Example, f.ExampleTranslation, f.MemoryNote,
                    ISNULL(p.LastRating, 0), ISNULL(p.WrongCount, 0), ISNULL(p.LastWrongAnswer, '')
             FROM Flashcards f
-            JOIN Folders fo ON fo.Id = f.FolderId
-            LEFT JOIN CardProgress p ON p.CardId = f.Id AND p.UserId = @userId
-
-            WHERE (fo.OwnerId = @userId
-                    OR fo.CourseId IS NOT NULL
-                    OR CAST(GETDATE() AS DATE) BETWEEN fo.StartDate AND fo.EndDate
-                    OR EXISTS (SELECT 1 FROM ChallengeAnswers a
-                               WHERE a.UserId = @userId AND a.CardId = f.Id AND a.IsCorrect = 0))
-               AND p.LastRating IN (1, 2)
-            ORDER BY p.WrongCount DESC
+            JOIN CardProgress p ON p.CardId = f.Id AND p.UserId = @userId
+            WHERE p.LastRating IN (1, 2)
+            ORDER BY p.WrongCount DESC, f.Id
             """, conn);
         cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
 
