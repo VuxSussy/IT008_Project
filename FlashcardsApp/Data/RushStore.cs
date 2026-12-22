@@ -1,30 +1,52 @@
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
-// Kết quả Đua từ (bảng RushResults): gõ đúng nhiều nhất trong 3 phút, 3 mạng.
 public static class RushStore
 {
-    // Lưu điểm một lượt chơi. Ai gọi: RushScreen khi hết lượt.
     public static void Save(int score)
     {
-        // TODO (#41): INSERT INTO RushResults (UserId, Score, PlayedAt) VALUES (@userId, @score, GETDATE()),
-        // rồi gọi ActivityStore.MarkToday()
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        using var cmd = new SqlCommand("INSERT INTO RushResults (UserId, Score) VALUES (@userId, @score)", conn, transaction);
+        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
+        cmd.Parameters.AddWithValue("@score", score);
+        cmd.ExecuteNonQuery();
+        ActivityStore.MarkToday(conn, transaction, DateTime.Today);
+        transaction.Commit();
     }
 
-    // Kỷ lục của người đang đăng nhập; chưa chơi thì 0.
-    // Ai gọi: RushScreen (bestLabel), OverviewScreen (dòng Đua từ).
     public static int GetBest()
     {
-        // TODO (#41): SELECT ISNULL(MAX(Score), 0) FROM RushResults WHERE UserId = @userId
-        return 0;
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("SELECT ISNULL(MAX(Score), 0) FROM RushResults WHERE UserId = @userId", conn);
+        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
+        conn.Open();
+        return (int)cmd.ExecuteScalar()!;
     }
 
-    // Kỷ lục của mỗi tài khoản User, từ cao xuống thấp. Ai gọi: LeaderboardScreen (tab Đua từ).
     public static List<RankRow> GetRanking()
     {
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT u.Id, u.Username, MAX(r.Score), RANK() OVER (ORDER BY MAX(r.Score) DESC)
+            FROM Users u JOIN RushResults r ON r.UserId = u.Id
+            WHERE u.Role = 'User'
+            GROUP BY u.Id, u.Username
+            ORDER BY MAX(r.Score) DESC, u.Username
+            """, conn);
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
         var rows = new List<RankRow>();
-
-        // TODO (#41)
-
+        while (reader.Read())
+            rows.Add(new RankRow
+            {
+                IsMe = reader.GetInt32(0) == Session.CurrentUser!.Id,
+                Username = reader.GetString(1),
+                Score = reader.GetInt32(2),
+                Rank = (int)reader.GetInt64(3)
+            });
         return rows;
     }
 }

@@ -21,6 +21,17 @@ internal static class Icons
 
         switch (name)
         {
+            case "heart":
+            case "heart-empty":
+                using (var heart = new GraphicsPath())
+                {
+                    heart.AddBezier(12, 21, -9, 7, 8, -2, 12, 7);
+                    heart.AddBezier(12, 7, 16, -2, 33, 7, 12, 21);
+                    if (name == "heart") g.FillPath(brush, heart);
+                    g.DrawPath(pen, heart);
+                }
+                break;
+
             case "home": // ngôi nhà
                 g.DrawLines(pen, new PointF[] { new(3, 10), new(12, 3), new(21, 10) });
                 g.DrawLines(pen, new PointF[] { new(5, 9), new(5, 21), new(10, 21), new(10, 14), new(15, 14), new(15, 21), new(20, 21), new(20, 9) });
