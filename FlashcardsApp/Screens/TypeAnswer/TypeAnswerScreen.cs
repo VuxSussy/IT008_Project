@@ -12,6 +12,7 @@ public partial class TypeAnswerScreen : UserControl
     private int wrongCount;
     private bool answered;
     private bool started;
+    private string practiceSource = "Tất cả";
 
     public TypeAnswerScreen()
     {
@@ -25,7 +26,7 @@ public partial class TypeAnswerScreen : UserControl
 
         try
         {
-            Start(FlashcardStore.GetAll());
+            Start(FlashcardStore.GetAll(), "Tất cả");
         }
         catch (SqlException)
         {
@@ -36,9 +37,11 @@ public partial class TypeAnswerScreen : UserControl
     }
 
     // Bắt đầu luyện gõ với danh sách từ được đưa vào. Ai gọi: khi mở màn (tất cả từ), nút Luyện lại ở Sổ lỗi.
-    public void Start(List<Flashcard> cardsToPractice)
+    public void Start(List<Flashcard> cardsToPractice, string source = "Sổ lỗi")
     {
         started = true;
+        practiceSource = source;
+        sourceLabel.Text = "Đang luyện · " + source;
         cards.Clear();
         cards.AddRange(cardsToPractice.Where(card => !string.IsNullOrWhiteSpace(card.Word)
             && !string.IsNullOrWhiteSpace(card.Meaning)));
@@ -67,6 +70,7 @@ public partial class TypeAnswerScreen : UserControl
         answered = false;
         promptLabel.Visible = cards.Count > 0;
         resultPanel.Visible = false;
+        ClearDifference();
         answerTextBox.Clear();
         hintLabel.Text = "";
 
@@ -130,6 +134,7 @@ public partial class TypeAnswerScreen : UserControl
         else
         {
             wrongCount++;
+            ShowDifference(typed, card.Word.Trim());
             ShowFeedback(false, "✕ Sai", $"Đáp án đúng là {card.Word}. Đã ghi vào Sổ lỗi.");
         }
 
@@ -138,6 +143,55 @@ public partial class TypeAnswerScreen : UserControl
         SetAnswerControls(false);
         nextButton.Enabled = true;
         nextButton.Focus();
+    }
+
+    private void ClearDifference()
+    {
+        diffPanel.Visible = false;
+        while (diffPanel.Controls.Count > 0)
+            diffPanel.Controls[0].Dispose();
+        hintLabel.Visible = true;
+    }
+
+    private void ShowDifference(string typed, string answer)
+    {
+        // Khi gõ thừa, chèn ô riêng cho phần thừa để không tô nhầm chữ đúng.
+        int left = 0;
+        int right = answer.Length;
+        int end = typed.Length;
+        while (left < end && left < right && char.ToUpperInvariant(typed[left]) == char.ToUpperInvariant(answer[left]))
+            left++;
+        while (end > left && right > left && char.ToUpperInvariant(typed[end - 1]) == char.ToUpperInvariant(answer[right - 1]))
+        {
+            end--;
+            right--;
+        }
+
+        hintLabel.Visible = false;
+        diffPanel.SuspendLayout();
+        for (int i = 0; i < answer.Length; i++)
+        {
+            if (i == left && left == right) AddLetter("−", true);
+            AddLetter(answer[i].ToString(), i >= left && i < right);
+        }
+        if (left == answer.Length && end > left) AddLetter("−", true);
+        diffPanel.ResumeLayout();
+        diffPanel.Visible = true;
+
+        void AddLetter(string text, bool wrong)
+        {
+            var letter = new Label
+            {
+                Text = text, UseMnemonic = false,
+                TextAlign = ContentAlignment.MiddleCenter, Font = hintLabel.Font,
+                Size = new Size(LogicalToDeviceUnits(23), LogicalToDeviceUnits(23)),
+                Margin = new Padding(1), BackColor = wrong ? StudyTheme.SoftWarning : StudyTheme.SoftTeal,
+                ForeColor = wrong ? StudyTheme.DarkWarning : StudyTheme.DarkTeal
+            };
+            if (wrong)
+                letter.Paint += (_, e) => ControlPaint.DrawBorder(e.Graphics, letter.ClientRectangle, StudyTheme.Warning, ButtonBorderStyle.Solid);
+            diffPanel.Controls.Add(letter);
+        }
     }
 
     private void ShowFeedback(bool correct, string title, string detail)
@@ -163,7 +217,7 @@ public partial class TypeAnswerScreen : UserControl
     {
         if (currentIndex == cards.Count && cards.Count > 0)
         {
-            Start(cards.ToList());
+            Start(cards.ToList(), practiceSource);
             return;
         }
 
@@ -182,6 +236,7 @@ public partial class TypeAnswerScreen : UserControl
         progressLabel.Text = $"Đã luyện {cards.Count}/{cards.Count}";
         progressBar.Value = cards.Count;
         resultPanel.Visible = false;
+        ClearDifference();
         hintLabel.Text = "";
         answerTextBox.Clear();
         SetAnswerControls(false);
