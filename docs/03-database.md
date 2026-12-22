@@ -28,13 +28,13 @@ DailyChallenges: lịch thử thách Admin soạn, mỗi ngày trỏ tới một
 | Cột | Kiểu | Chứa gì |
 |---|---|---|
 | `Id` | INT, máy tự đánh | |
-| `Username` | NVARCHAR(50), không trùng | Tên đăng nhập. SQL Server so không phân biệt hoa thường nên "Lan" trùng "lan" |
-| `PasswordHash` | VARCHAR(64) | Mật khẩu đã mã hóa SHA-256 của "tên viết thường:mật khẩu", 64 chữ hoa và số. Không bao giờ lưu mật khẩu thật |
+| `Username` | NVARCHAR(50), không trùng | Tên đăng nhập. Luồng đăng ký so tên không phân biệt hoa thường nên "Lan" trùng "lan" |
+| `PasswordHash` | VARCHAR(128) | Bản băm PBKDF2-HMAC-SHA256 có salt riêng. Mật khẩu của tài khoản cũ được chuyển sang định dạng này sau lần đăng nhập thành công |
 | `Role` | VARCHAR(10) | `'Admin'` hoặc `'User'`. Đăng ký trong app luôn là User |
 | `Rating` | INT, mặc định 0 | Điểm trình độ (#46, tùy chọn). 0 là chưa có |
 | `CreatedAt` | DATETIME2, mặc định giờ tạo | |
 
-Khi đặt lại mật khẩu (#44), app cập nhật `PasswordHash` theo mật khẩu mặc định "123456".
+Đăng ký lưu tài khoản và thư mục **Chưa phân loại** trong cùng một transaction. Người dùng đổi mật khẩu trong màn Cài đặt. Admin có thể đặt lại mật khẩu của tài khoản User về "123456".
 
 ## Bảng Courses (khóa học)
 
@@ -177,7 +177,7 @@ public sealed class Flashcard
 
 ## Tạo bảng và dữ liệu mẫu (`Data/Database.cs`)
 
-`Data/Database.cs` chứa trực tiếp câu lệnh tạo bảng và thêm dữ liệu mẫu. Repo không tách chúng ra file `.sql`. `EnsureCreated` kết nối vào `master`, cơ sở dữ liệu có sẵn của SQL Server, rồi tạo `Flashcards` nếu chưa có.
+`Data/Database.cs` chứa câu lệnh tạo bảng, thêm dữ liệu mẫu và nâng cấp cơ sở dữ liệu cũ. `EnsureCreated` kết nối vào `master` để tạo `Flashcards` nếu cần. Ví dụ ban đầu bên dưới minh họa cách tạo bảng và thêm dữ liệu mẫu.
 
 ```csharp
 using Microsoft.Data.SqlClient;
@@ -290,7 +290,7 @@ public static class Database
 
     // 3 tài khoản mẫu, mật khẩu đều là 123456:
     //   Id 1 admin (Admin), Id 2 lan (User), Id 3 minh (User)
-    // Mã hóa bằng HASHBYTES cho khớp với UserStore.HashPassword
+    // Ví dụ seed theo định dạng cũ. Database.cs hiện tạo dữ liệu mẫu bằng PasswordHash.Create.
     const string SampleDataSql = """
         INSERT INTO Users (Username, PasswordHash, Role) VALUES
             ('admin', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'admin:123456'), 2), 'Admin'),
@@ -442,4 +442,4 @@ Các lớp `...Store` dùng `SqlConnection` và `SqlCommand` trong gói `Microso
 
 Với tham số có thể là `null`, chẳng hạn `folderId` của `ChallengeStore.SetFolder`, truyền `(object?)folderId ?? DBNull.Value`.
 
-SQL Server so chữ không phân biệt hoa thường, nên `FlashcardStore.Exists` và `UserStore.UsernameExists` so thẳng trong câu SQL được: "Tò mò" trùng "tò mò".
+`FlashcardStore.Exists` so từ và nghĩa theo collation của cơ sở dữ liệu. `UserStore.Login` và `UserStore.Register` chỉ định collation không phân biệt hoa thường cho tên đăng nhập.

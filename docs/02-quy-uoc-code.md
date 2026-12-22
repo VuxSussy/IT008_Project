@@ -19,16 +19,21 @@ FlashcardsApp/
 │   ├── Challenge/      ChallengeScreen     Thử thách hằng ngày
 │   ├── Rush/           RushScreen          Đua từ
 │   ├── Leaderboard/    LeaderboardScreen   Bảng xếp hạng
+│   ├── Profile/        ProfileScreen       Hồ sơ người dùng
+│   ├── Settings/       SettingsScreen      Cài đặt: tài khoản, chế độ màu
 │   └── Admin/          AdminScreen         Quản trị, chỉ Admin thấy; mỗi tab một file:
 │                       AdminCoursePanel, AdminSeasonPanel, AdminChallengePanel, AdminUserPanel
 ├── Dialogs/          Hộp thoại bật lên: LoginDialog, AddCardDialog, ImportWordsDialog
-├── Controls/         Nút, khung vẽ tay và màu chung (StudyButton, CardPanel, ProgressRing, HomeRow,
-│                     ChipLabel, AvatarBox, LogoBox, StudyTheme, Icons)
+├── Controls/         Nút, khung vẽ tay và màu chung (StudyButton, CardPanel, InputPanel, ProgressRing, HomeRow,
+│                     ActivityCard, WordCard, DeckStrip, StatCard, StudyCalendar, ThemeOption, ChipLabel,
+│                     AccountButton, AvatarBox, LogoBox, DimPanel, PageLayout, PaintPause, StudyTheme, Icons)
+├── Fonts/            Font chữ Inter đi kèm app
+├── Assets/           Biểu tượng app
 └── Data/             Lớp dữ liệu và mọi câu SQL
                       Lớp chứa dữ liệu: User, Flashcard, Folder, Course, Lesson, RankRow,
                         ChallengeResult, ChallengeDay, UserSummary
                       Đọc ghi: Database, Session, UserStore, FlashcardStore, FolderStore, StudyStore,
-                        ActivityStore, CourseStore, ChallengeStore, RushStore
+                        ActivityStore, CourseStore, ChallengeStore, RushStore, ProfileStore
 ```
 
 Nhóm đã đặt sẵn tên và tham số cho các hàm chưa viết. Để xem phần việc còn lại, mở **View → Task List** trong Visual Studio và tìm các chú thích `TODO (#số issue)`. Những hàm này trả về danh sách rỗng, `0` hoặc `null` để app vẫn chạy trong lúc nhóm làm từng phần. Giữ tên và tham số vì các màn khác đã gọi chúng.
@@ -124,7 +129,7 @@ private void saveButton_Click(object sender, EventArgs e)
 5. **Kéo thả bằng Designer**, không gõ tay vào `.Designer.cs`. Commit đủ các file của màn: `.cs`, `.Designer.cs`, `.resx` nếu có.
 6. **Mọi file dùng `namespace FlashcardsApp;`**, dù nằm ở thư mục nào. Tạo file trong thư mục con (ví dụ chuột phải `Screens/Study` → **Add → New Item**), Visual Studio tự ghi `namespace FlashcardsApp.Screens.Study`: sửa ngay thành `namespace FlashcardsApp;`, nếu không file đó sẽ không gọi được các lớp khác. Với màn mới, sửa cả file `.cs` lẫn `.Designer.cs`.
 7. **Mỗi lớp nằm trong một file** cùng tên. Ví dụ, lớp `FolderStore` nằm trong `FolderStore.cs`.
-8. **Lấy màu từ `StudyTheme`** (`Controls/StudyTheme.cs`) để các màn dùng chung bảng màu. Đừng gõ mã màu riêng trong từng màn.
+8. **Lấy màu từ `StudyTheme`** (`Controls/StudyTheme.cs`) để các màn dùng chung bảng màu. Đừng gõ mã màu riêng trong từng màn. Chữ cũng vậy: trong Designer cứ để Segoe UI, lúc chạy app tự đổi sang Inter; khi tự vẽ chữ thì dùng `StudyTheme.CreateFont(cỡ, kiểu)`.
 
 ## 6. Đặt tên
 

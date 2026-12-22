@@ -31,7 +31,7 @@ Chỉ các lớp trong `Data/` được viết SQL. Các hàm dữ liệu có th
 | `Update(card)` | `void` | Sửa một từ (tìm theo `card.Id`) | Màn Thư mục, nút sửa trong bảng từ | [#7](https://github.com/VuxSussy/IT008_Project/issues/7) | Chưa có |
 | `Delete(id)` | `void` | Xóa một từ | Màn Thư mục, nút xóa trong bảng từ | [#7](https://github.com/VuxSussy/IT008_Project/issues/7) | Chưa có |
 | `Exists(word, meaning)` | `bool` | `true` nếu đã có từ trùng cả từ lẫn nghĩa, không phân biệt hoa thường (so bằng C#, không so trong SQL) | `AddCardDialog`, `ImportWordsDialog` | [#7](https://github.com/VuxSussy/IT008_Project/issues/7) | Chưa có |
-| `Load(path)`, `Save(path, cards)` | | Đọc ghi file JSON của bản chạy thử. Bỏ khi đã có `GetAll()`; trước khi bỏ, đổi chỗ gọi trong `MainWindow` và `OverviewScreen` | `MainWindow.CountMistakes`, `OverviewScreen.ShowNumbers` | [#4](https://github.com/VuxSussy/IT008_Project/issues/4) | Đã có, sẽ bỏ |
+| `Load(path)`, `Save(path, cards)` | | Đọc ghi file JSON của bản chạy thử. Bỏ khi đã có `GetAll()`; trước khi bỏ, đổi chỗ gọi trong `MainWindow` và `OverviewScreen` | `OverviewScreen.ShowNumbers` | [#4](https://github.com/VuxSussy/IT008_Project/issues/4) | Đã có, sẽ bỏ |
 
 ### `FolderStore` (`Data/FolderStore.cs`)
 
@@ -51,6 +51,16 @@ Thư mục số 1 "Chưa phân loại" không đổi tên, không xóa được.
 | `SaveResult(cardId, rating, typedAnswer)` | `void` | Ghi kết quả học một thẻ theo bảng "Học xong một thẻ thì ghi gì" ở [03 – Database](03-database.md). `typedAnswer` là chữ gõ sai, `null` nếu không gõ hoặc gõ đúng | `StudyScreen.Rate`, màn Gõ đáp án | [#12](https://github.com/VuxSussy/IT008_Project/issues/12) | Chưa có |
 | `GetMistakes()` | `List<Flashcard>` | Các từ có `LastRating` là 1 hoặc 2, từ sai nhiều lần lên đầu | Màn Sổ lỗi, `MainWindow` (số trên nút Sổ lỗi) | [#12](https://github.com/VuxSussy/IT008_Project/issues/12) | Chưa có |
 
+### `ProfileStore` (`Data/ProfileStore.cs`)
+
+Số liệu của người đang đăng nhập cho màn Hồ sơ. Lớp này chỉ đọc.
+
+| Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
+|---|---|---|---|---|---|
+| `GetStudyDays()` | `HashSet<DateTime>` | Mọi ngày có học | `ProfileScreen` | | Đã có |
+| `GetChallengeHistory()` | `List<ChallengeResult>` | Các lượt thử thách, mới nhất đứng đầu | `ProfileScreen` | | Đã có |
+| `GetRushScores()` | `List<int>` | Điểm các lượt Đua từ, cũ nhất đứng đầu | `ProfileScreen` | | Đã có |
+
 ### Lớp chứa dữ liệu
 
 `Flashcard` (`Data/Flashcard.cs`) và `Folder` (`Data/Folder.cs`) chỉ có thuộc tính. Xem danh sách thuộc tính ở [03 – Database](03-database.md). Code tự tính `IsLearned` (`LastRating` từ 3 trở lên) và `Category`, nên hai giá trị này không có cột riêng trong bảng.
@@ -60,10 +70,15 @@ Thư mục số 1 "Chưa phân loại" không đổi tên, không xóa được.
 | Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
 | `ShowScreen(screen)` | `void` | Hiển thị màn trong vùng nội dung và đánh dấu nút tương ứng trên menu | Nút menu, các màn cần chuyển màn: `(FindForm() as MainWindow)?.ShowScreen(...)` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
-| `UpdateMenu()` (riêng) | `void` | Tô nút menu đang chọn, cập nhật số trên nút Sổ lỗi | `ShowScreen` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
-| `CountMistakes()` (riêng) | `int` | Đếm số từ trong sổ lỗi. Đang đọc file JSON; khi có [#12](https://github.com/VuxSussy/IT008_Project/issues/12) thì đổi thành `StudyStore.GetMistakes().Count` | `UpdateMenu` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có, sẽ sửa |
+| `OpenSettings()`, `CloseSettings()` | `void` | Mở khung Cài đặt nổi trên nền mờ, đóng lại thì về màn đang mở trước đó | Nút bánh răng, màn Hồ sơ, `SettingsScreen` | | Đã có |
+| `SelectMenuButton()` (riêng) | `void` | Tô nút menu đang chọn, tô ngay trước khi dựng màn mới | `ShowScreen` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
+| `RefreshMistakeBadge()` | `void` | Đếm số từ trong sổ lỗi bằng `StudyStore.GetMistakes()` rồi hiện lên nút Sổ lỗi | `ShowScreen` | [#3](https://github.com/VuxSussy/IT008_Project/issues/3) | Đã có |
 
-`MainWindow` chuyển phím Space tới `StudyScreen.Flip()` và các phím 1–4 tới `StudyScreen.Rate(rating)`.
+`MainWindow` chuyển phím Space tới `StudyScreen.Flip()` và các phím 1–4 tới `StudyScreen.Rate(rating)`. Khi Cài đặt đang mở thì phím Esc đóng Cài đặt.
+
+`ShowOverlay(isShow)` bật, tắt nền mờ; màn nào mở hộp thoại cũng dùng được, như `FolderScreen` gọi qua sự kiện `OverlayRequested`. `RefreshBackdrop()` chụp lại nền khi cửa sổ đổi cỡ hoặc đổi chế độ màu. `ChangeTheme(mode)` đổi sáng, tối cho cả cửa sổ, Cài đặt gọi khi bấm một ô màu.
+
+Chỗ nào thay nhiều thứ cùng lúc (đổi màn, đổi tab, mở Cài đặt) thì đặt trong `using (new PaintPause(khung)) { ... }` để màn hình chỉ đổi một lần, không chớp. Trong khối đó không mở hộp thoại và không dùng thêm `PaintPause` cho cùng một khung.
 
 ## 3. Các màn hình (`Screens/`)
 
@@ -73,8 +88,14 @@ Các hàm `public` của màn hình trùng với bảng ở [02 – Quy ước c
 
 | Hàm | Trả về | Làm gì | Ai gọi | Issue | Tình trạng |
 |---|---|---|---|---|---|
-| `ShowNumbers()` (riêng) | `void` | Điền 4 ô số, vòng tròn tiến độ và chú thích | Khi mở màn | [#8](https://github.com/VuxSussy/IT008_Project/issues/8) | Đã có, đang đọc file JSON |
-| `ShowWordOfDay()` (riêng) | `void` | Chọn từ chưa thuộc theo ngày (`pool[DateTime.Today.DayOfYear % pool.Count]`), hiện vào `wordOfDayPanel`; không có từ nào thì ẩn | Khi mở màn | [#15](https://github.com/VuxSussy/IT008_Project/issues/15) | Chưa có |
+| `ShowNumbers()` (riêng) | `void` | Điền thẻ từ lớn, số từ chưa thuộc, dải bộ từ và ô Sổ lỗi | Khi mở màn | [#8](https://github.com/VuxSussy/IT008_Project/issues/8) | Đã có |
+| `PickWordForCard(cards)` (riêng) | `Flashcard` | Chọn từ in trên thẻ lớn. Ưu tiên từ chưa học, mỗi ngày một từ | `ShowNumbers` | [#15](https://github.com/VuxSussy/IT008_Project/issues/15) | Đã có |
+
+`ArrangeFeed()` trong `OverviewScreen.Layout.cs` xếp chỗ các khung theo cỡ cửa sổ; `ShowLessons` và `ShowCalendar` điền khung bài học và lịch ngày học.
+
+### Hồ sơ (`ProfileScreen`)
+
+Khi mở màn, `ShowLearned`, `ShowStudyDays`, `ShowChallenges`, `ShowRush` và `ShowCourses` đọc số liệu rồi điền vào các ô. `ShowTab(tabButton)` đổi giữa hai tab.
 
 ### Thư mục (`FolderScreen`)
 
