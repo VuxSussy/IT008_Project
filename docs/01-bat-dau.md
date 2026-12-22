@@ -2,6 +2,8 @@
 
 ## Cài công cụ và chạy ứng dụng
 
+Xem [ảnh từng bước cài SQL Server Express, Visual Studio và SSMS](08-cai-dat-may-moi.md) trên máy Windows mới.
+
 1. Cài [**Git**](https://git-scm.com/download/win).
 2. Cài [**Visual Studio 2026 Community**](https://visualstudio.microsoft.com/) và chọn **.NET desktop development** trong bộ cài.
 3. Cài **SQL Server 2022 Express**, chọn **Basic**. Cài thêm **SQL Server Management Studio** để xem dữ liệu. Lần đầu mở, app sẽ tự tạo cơ sở dữ liệu `Flashcards` (xem [03 – Database](03-database.md)).

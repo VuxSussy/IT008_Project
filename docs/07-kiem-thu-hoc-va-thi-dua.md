@@ -23,9 +23,9 @@ Bản thử dùng .NET SDK 10.0.401, WinForms và SQL Server cục bộ với Wi
 - Tạo khóa học và gắn một bài học. Khi chuyển thư mục của bài sang theo mùa, bài biến mất khỏi khóa học và có trong danh sách theo mùa.
 - Đã mở các màn Thư mục, Khóa học, Ghép cặp, Thử thách và Tổng quan. Nhóm cần đối chiếu các lượt thử chéo còn lại trên bản main sau khi ghép.
 
-## Phần còn lại của #20
+## Cài đặt trên máy mới cho #20
 
-Máy thử đã có SQL Server. Chưa có ảnh cài SQL Server Express và SSMS trên máy Windows mới. Khi kiểm tra bản cuối, thực hiện [hướng dẫn cài đặt](01-bat-dau.md), lưu ảnh từng bước, xác nhận giọng đọc tiếng Anh và mở bản main bằng F5. Kiểm tra cơ sở dữ liệu tự tạo theo tên trong Database.cs là `Flashcards`. Thử lại các luồng Admin, lan và đăng ký mới theo [issue #20](https://github.com/VuxSussy/IT008_Project/issues/20), sau đó chuyển ảnh cho phần hướng dẫn #22.
+Máy dùng cho các bài thử trên đã có SQL Server. Xem [lần cài riêng trên máy Windows mới](08-cai-dat-may-moi.md) để lấy ảnh cài đặt cho báo cáo #22 và đối chiếu tên cơ sở dữ liệu trong [issue #20](https://github.com/VuxSussy/IT008_Project/issues/20).
 
 ## Kiểm tra bổ sung trên main 77a498d và bản sửa #75
 
