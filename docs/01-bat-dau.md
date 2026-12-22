@@ -2,6 +2,8 @@
 
 ## Cài công cụ và chạy ứng dụng
 
+Xem [ảnh từng bước cài SQL Server Express, Visual Studio và SSMS](08-cai-dat-may-moi.md) trên máy Windows mới.
+
 1. Cài [**Git**](https://git-scm.com/download/win).
 2. Cài [**Visual Studio 2026 Community**](https://visualstudio.microsoft.com/) và chọn **.NET desktop development** trong bộ cài.
 3. Cài **SQL Server 2022 Express**, chọn **Basic**. Cài thêm **SQL Server Management Studio** để xem dữ liệu. Lần đầu mở, app sẽ tự tạo cơ sở dữ liệu `Flashcards` (xem [03 – Database](03-database.md)).
@@ -21,10 +23,10 @@ git clone https://github.com/VuxSussy/IT008_Project.git
 | Form không mở trong Designer | Đóng Visual Studio, mở lại `FlashcardsApp.slnx` |
 | Nút phát âm bị mờ hoặc đọc bằng giọng lạ | Vào **Settings → Time & language → Speech → Add voices → English (United States)** để cài giọng tiếng Anh. Bạn cần mạng để tải giọng đọc. Sau khi tải xong, app có thể phát âm khi ngoại tuyến |
 
-## Chạy app với dữ liệu mẫu (sau khi xong thẻ 03, khoảng 7/11)
+## Chạy app với dữ liệu mẫu
 
 1. Chạy `git switch main` rồi `git pull` để lấy code mới nhất.
-2. Bấm **F5** trong Visual Studio. Lần đầu mở, app tự tạo cơ sở dữ liệu `Flashcards`, 3 tài khoản mẫu (`admin`, `lan`, `minh`, mật khẩu `123456`) và 30 từ mẫu.
+2. Bấm **F5** trong Visual Studio. Lần đầu mở, app tự tạo cơ sở dữ liệu `Flashcards`, 3 tài khoản mẫu (`admin`, `lan`, `minh`, mật khẩu `123456`) và 50 thẻ mẫu (30 thẻ trong 3 bài học, 10 thẻ Giáng sinh và 10 thẻ Tết).
 
 ## Làm việc trên macOS
 
