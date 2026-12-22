@@ -198,16 +198,57 @@ public static class ChallengeStore
     // Lịch của days ngày tính từ from. Ngày không có dòng trong DailyChallenges là Tự chọn.
     public static List<ChallengeDay> GetSchedule(DateTime from, int days)
     {
-        var schedule = new List<ChallengeDay>();
-
-        // TODO (#42): tạo đủ days dòng, rồi điền FolderId, FolderName cho ngày nào có trong DailyChallenges
-
+        var schedule = Enumerable.Range(0, days)
+            .Select(i => new ChallengeDay { Date = from.Date.AddDays(i) }).ToList();
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT d.Day, f.Id, f.Name FROM DailyChallenges d
+            JOIN Folders f ON f.Id = d.FolderId
+            WHERE d.Day >= @start AND d.Day < @end
+            """, conn);
+        cmd.Parameters.Add("@start", SqlDbType.Date).Value = from.Date;
+        cmd.Parameters.Add("@end", SqlDbType.Date).Value = from.Date.AddDays(days);
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var day = schedule[(reader.GetDateTime(0) - from.Date).Days];
+            day.FolderId = reader.GetInt32(1);
+            day.FolderName = reader.GetString(2);
+        }
         return schedule;
     }
 
-    // folderId là null thì xóa dòng của ngày đó (thành Tự chọn); có số thì thêm hoặc sửa.
-    public static void SetFolder(DateTime date, int? folderId)
+    public static void SetFolder(DateTime date, int? folderId) =>
+        SaveSchedule([new ChallengeDay { Date = date, FolderId = folderId }]);
+
+    // Lưu cả lịch trong một giao dịch để tránh chỉ cập nhật một phần.
+    public static void SaveSchedule(IEnumerable<ChallengeDay> schedule)
     {
-        // TODO (#42)
+        if (Session.CurrentUser?.IsAdmin != true) throw new UnauthorizedAccessException();
+        using var conn = new SqlConnection(Database.ConnectionString);
+        conn.Open();
+        using var transaction = conn.BeginTransaction();
+        using var cmd = new SqlCommand("""
+            IF @folder IS NULL
+                DELETE FROM DailyChallenges WHERE Day = @day;
+            ELSE IF NOT EXISTS (SELECT 1 FROM Folders WHERE Id = @folder AND OwnerId = @admin)
+                THROW 50001, N'Thư mục không còn khả dụng.', 1;
+            ELSE
+            BEGIN
+                UPDATE DailyChallenges WITH (UPDLOCK, HOLDLOCK) SET FolderId = @folder WHERE Day = @day;
+                IF @@ROWCOUNT = 0 INSERT INTO DailyChallenges (Day, FolderId) VALUES (@day, @folder);
+            END
+            """, conn, transaction);
+        cmd.Parameters.AddWithValue("@admin", Session.CurrentUser.Id);
+        var date = cmd.Parameters.Add("@day", SqlDbType.Date);
+        var folder = cmd.Parameters.Add("@folder", SqlDbType.Int);
+        foreach (var day in schedule)
+        {
+            date.Value = day.Date.Date;
+            folder.Value = (object?)day.FolderId ?? DBNull.Value;
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
     }
 }
