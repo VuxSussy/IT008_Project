@@ -60,3 +60,23 @@ SELECT COUNT(*) AS SoThe FROM dbo.Flashcards;
 ## 5. Kiểm tra giọng đọc
 
 Trong màn Học, chọn một thẻ và bấm nút phát âm. Nếu nút bị mờ hoặc máy thiếu giọng tiếng Anh, trên Windows 11 mở **Settings → Time & language → Speech → Add voices**, chọn **English (United States)**. Chờ tải xong rồi mở lại ứng dụng và nghe thử. Khi dùng máy ảo, kiểm tra thêm thiết bị âm thanh của máy khách.
+
+Trên Windows Server, nếu máy đã có giọng tiếng Anh nhưng vẫn [báo lỗi phát âm](assets/setup/audio-error.png), mở **Services → Windows Audio**. Nếu trạng thái là **Stopped**, chọn **Start**, đặt **Startup type** thành **Automatic** rồi bấm **OK**. Mở lại ứng dụng và thử phát âm. Trong lần kiểm thử này, dịch vụ ban đầu ở chế độ Manual và chưa chạy.
+
+![Windows Audio đã chạy trên máy ảo](assets/setup/audio-service.png)
+
+## 6. Kết quả kiểm thử ngày 22/12/2026
+
+Bản gốc trên máy ảo được chạy bằng F5 hai lần, đều mở được [màn đăng nhập](assets/setup/first-f5.png). Trước lần chạy đầu chưa tạo cơ sở dữ liệu thủ công. Sau lần chạy đầu, truy vấn trực tiếp bằng SqlClient trên `.\SQLEXPRESS` ghi nhận `Flashcards` có 3 tài khoản và 50 thẻ, gồm 30 thẻ bài học và 20 thẻ theo mùa. Truy vấn trong SSMS ở mục 4 dành cho người cài muốn kiểm tra lại.
+
+Các bước bên dưới dùng bản sao cùng commit trên máy ảo, thay điểm vào chương trình bằng mã kiểm thử gọi các màn WinForms và lớp dữ liệu trên chính cơ sở dữ liệu vừa tạo. Đăng nhập và đăng ký gọi qua UserStore. Việc tạo khóa học và đặt mùa gọi qua CourseStore và FolderStore. Các ảnh ghi lại giao diện trong lúc chạy tự động. Điểm và thời gian trả lời dùng để kiểm tra lưu dữ liệu.
+
+| Bước | Kết quả và ảnh |
+| --- | --- |
+| Quản trị | Tạo khóa học Review, đặt mùa Giáng sinh từ ngày thử đến ba ngày sau. Chọn Giáng sinh trong [lịch thử thách hôm nay](assets/setup/admin-schedule.png) và lưu thành công. |
+| Học với lan | Mở [Khóa học](assets/setup/lan-courses.png), [lật thẻ](assets/setup/lan-flip.png) và thử phát âm. Gõ sai Christmas, thấy từ này trong [Sổ lỗi](assets/setup/lan-errors.png). |
+| Thi đua với lan | [Thử thách đạt 10/10](assets/setup/lan-challenge.png). [Đua từ đạt 22 điểm](assets/setup/lan-rush.png), đứng trên minh với 21 điểm trong [bảng xếp hạng](assets/setup/lan-rank.png). |
+| Tài khoản mới | Đăng ký review094843, đăng nhập và [hoàn thành thử thách 10/10](assets/setup/registered-challenge.png) độc lập với lan. |
+| Khởi động lại | Tiến trình kiểm thử mới đọc được 4 tài khoản, 50 thẻ, khóa học đã tạo, lỗi Christmas và cả hai điểm của lan. Sau khi bật Windows Audio, hai lần thử nút phát âm đều đưa luồng đọc vào trạng thái đang phát trên Speakers với giọng Microsoft David Desktop (English, United States), mã kết quả 0. Chưa đánh giá âm thanh bằng tai. |
+
+![Kết quả kiểm tra dữ liệu sau khi mở lại và trạng thái giọng đọc](assets/setup/restart-audio.png)
