@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
