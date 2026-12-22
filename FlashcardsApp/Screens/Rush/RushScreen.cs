@@ -1,54 +1,168 @@
+using System.Diagnostics;
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
-// Màn Đua từ: gõ đúng nhiều nhất trong 3 phút, 3 mạng. Màn trống từ #35, phần bên trong làm ở #41. Xem docs/04-gui.md.
-// Màn này không gọi StudyStore.SaveResult, nên Đua từ không đổi sổ lỗi.
 public partial class RushScreen : UserControl
 {
-    // TODO (#41): thêm biến cho lượt chơi: cards, index, score, lives (3), secondsLeft (180)
+    private readonly System.Windows.Forms.Timer rushTimer;
+    private readonly Stopwatch clock = new();
+    private Flashcard[] cards = [];
+    private int index, score, lives, best;
+    private TimeSpan resumeAt;
+    private static readonly TimeSpan Duration = TimeSpan.FromMinutes(3);
 
     public RushScreen()
     {
         InitializeComponent();
+        rushTimer = new System.Windows.Forms.Timer(components!) { Interval = 100 };
+        rushTimer.Tick += TickRound;
     }
 
-    // Gọi khi mở màn: startPanel ghi "3 phút · 3 mạng" và bestLabel "Kỷ lục của bạn: 19".
-    private void ShowStart()
+    protected override void OnLoad(EventArgs e)
     {
-        // TODO (#41): bestLabel.Text = "Kỷ lục của bạn: " + RushStore.GetBest();
-        // FlashcardStore.GetAll() dưới 10 từ thì báo "Cần ít nhất 10 từ để chơi" và tắt nút Bắt đầu
+        base.OnLoad(e);
+        if (DesignMode) return;
+        try
+        {
+            bestLabel.Text = $"Kỷ lục của bạn: {RushStore.GetBest()}";
+        }
+        catch (SqlException)
+        {
+            bestLabel.Text = "Chưa đọc được kỷ lục.";
+        }
     }
 
-    // Nút Bắt đầu và nút Chơi lại
-    private void StartGame()
+    private void Start_Click(object? sender, EventArgs e)
     {
-        // TODO (#41): cards = FlashcardStore.GetAll() đã xáo; score = 0, lives = 3, secondsLeft = 180; bật rushTimer
+        try
+        {
+            cards = FlashcardStore.GetAll().ToArray();
+            best = RushStore.GetBest();
+        }
+        catch (SqlException)
+        {
+            MessageBox.Show("Không tải được dữ liệu. Vui lòng thử lại.");
+            return;
+        }
+        if (cards.Length < 10)
+        {
+            bestLabel.Text = "Cần ít nhất 10 từ để chơi";
+            startPanel.Visible = true;
+            endPanel.Visible = false;
+            return;
+        }
+
+        score = 0;
+        lives = 3;
+        index = cards.Length;
+        startPanel.Visible = endPanel.Visible = false;
+        playPanel.Visible = true;
+        livesPanel.Invalidate();
+        clock.Restart();
+        NextWord();
+        TickRound(this, EventArgs.Empty);
+        rushTimer.Start();
     }
 
-    // Phím Enter. Không có nút Kiểm tra để gõ cho nhanh.
-    private void CheckCurrent()
+    private void NextWord()
     {
-        // TODO (#41): đúng (TypeAnswerScreen.CheckAnswer) thì score + 1 và sang từ khác ngay.
-        // Sai hoặc ô trống thì lives - 1, hiện đáp án đúng trong 1 giây rồi sang từ khác. Hết mạng thì EndGame().
-        // Dùng hết từ thì xáo lại.
+        if (index == cards.Length)
+        {
+            Random.Shared.Shuffle(cards);
+            index = 0;
+        }
+        meaningLabel.Text = cards[index++].Meaning;
+        scoreLabel.Text = $"Điểm · {score}";
+        feedbackLabel.Visible = false;
+        answerTextBox.Clear();
+        answerTextBox.Enabled = true;
+        answerTextBox.Focus();
     }
 
-    // rushTimer chạy mỗi giây: đếm ngược, dưới 10 giây chữ chuyển cam, về 0 thì EndGame()
-    private void Tick()
+    private void Answer_KeyDown(object? sender, KeyEventArgs e)
     {
-        // TODO (#41)
+        if (e.KeyCode != Keys.Enter) return;
+        e.SuppressKeyPress = true;
+        if (!clock.IsRunning || !answerTextBox.Enabled) return;
+        if (clock.Elapsed >= Duration)
+        {
+            Finish("Hết giờ");
+            return;
+        }
+
+        string answer = cards[index - 1].Word;
+        if (TypeAnswerScreen.CheckAnswer(answerTextBox.Text, answer))
+        {
+            score++;
+            NextWord();
+            return;
+        }
+
+        lives--;
+        livesPanel.Invalidate();
+        if (lives == 0)
+        {
+            Finish("Hết mạng");
+            return;
+        }
+        answerTextBox.Enabled = false;
+        feedbackLabel.Text = $"Sai · Đáp án đúng: {answer}";
+        feedbackLabel.BackColor = StudyTheme.SoftWarning;
+        feedbackLabel.ForeColor = StudyTheme.DarkWarning;
+        feedbackLabel.Visible = true;
+        resumeAt = clock.Elapsed + TimeSpan.FromSeconds(1);
     }
 
-    // endPanel: điểm, "Kỷ lục mới!" nếu vượt kỷ lục cũ, nút Chơi lại, nút Xem bảng xếp hạng
-    private void EndGame()
+    // Dùng thời gian thực để không cộng thêm giây khi giao diện bận.
+    private void TickRound(object? sender, EventArgs e)
     {
-        // TODO (#41): so với RushStore.GetBest() trước khi gọi RushStore.Save(score)
+        var remaining = Duration - clock.Elapsed;
+        if (remaining <= TimeSpan.Zero)
+        {
+            Finish("Hết giờ");
+            return;
+        }
+        int seconds = (int)Math.Ceiling(remaining.TotalSeconds);
+        timeLabel.Text = $"{seconds / 60}:{seconds % 60:00}";
+        timeLabel.ForeColor = seconds < 10 ? StudyTheme.Warning : StudyTheme.Teal;
+        if (!answerTextBox.Enabled && clock.Elapsed >= resumeAt) NextWord();
     }
 
-    // Nút Xem bảng xếp hạng
-    private void OpenLeaderboard()
+    private void Finish(string reason)
     {
-        var leaderboard = new LeaderboardScreen();
-        (FindForm() as MainWindow)?.ShowScreen(leaderboard);
-        leaderboard.ShowTab(LeaderboardScreen.RushTab);
+        if (!clock.IsRunning) return;
+        rushTimer.Stop();
+        clock.Stop();
+        playPanel.Visible = false;
+        endPanel.Visible = true;
+        reasonLabel.Text = reason;
+        resultLabel.Text = $"{score} điểm";
+        try
+        {
+            RushStore.Save(score);
+            recordLabel.Text = score > best ? "Kỷ lục mới!" : $"Kỷ lục của bạn: {best}";
+        }
+        catch (SqlException)
+        {
+            recordLabel.Text = "Không lưu được điểm lượt này.";
+        }
+    }
+
+    private void LivesPanel_Paint(object? sender, PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        int size = Math.Min(livesPanel.Width / 3, livesPanel.Height);
+        for (int i = 0; i < 3; i++)
+            Icons.Draw(e.Graphics, i < lives ? "heart" : "heart-empty",
+                new Rectangle(i * size, 0, size, size), StudyTheme.Warning);
+    }
+
+    private void Ranking_Click(object? sender, EventArgs e)
+    {
+        if (FindForm() is not MainWindow window) return;
+        var board = new LeaderboardScreen();
+        window.ShowScreen(board);
+        board.ShowTab(LeaderboardScreen.RushTab);
     }
 }

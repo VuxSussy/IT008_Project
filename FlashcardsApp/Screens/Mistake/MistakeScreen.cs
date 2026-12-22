@@ -1,29 +1,77 @@
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
-// Màn Sổ lỗi. Xem docs/04-gui.md.
 public partial class MistakeScreen : UserControl
 {
+    private List<Flashcard> mistakes = [];
+    private List<Flashcard> visibleCards = [];
+
     public MistakeScreen()
     {
         InitializeComponent();
+        mistakeGrid.Columns.Add("word", "Từ");
+        mistakeGrid.Columns.Add("meaning", "Nghĩa");
+        mistakeGrid.Columns.Add("typed", "Bạn đã gõ");
+        mistakeGrid.Columns.Add("count", "Số lần sai");
+        mistakeGrid.Columns.Add("reason", "Lý do");
+        mistakeGrid.Columns["typed"]!.DefaultCellStyle.ForeColor = StudyTheme.Warning;
+        mistakeGrid.Columns["typed"]!.DefaultCellStyle.SelectionForeColor = StudyTheme.Warning;
+        mistakeGrid.DefaultCellStyle.SelectionBackColor = StudyTheme.SoftTeal;
+        mistakeGrid.DefaultCellStyle.SelectionForeColor = StudyTheme.Ink;
     }
 
-    // Đổ StudyStore.GetMistakes() vào mistakeGrid theo nút lọc đang chọn. Gọi khi mở màn và khi bấm nút lọc.
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (!DesignMode) LoadMistakes();
+    }
+
     private void LoadMistakes()
     {
-        // TODO (#13):
-        //   - Tất cả: mọi từ trong sổ
-        //   - Gõ sai: từ có LastWrongAnswer
-        //   - Quên/Khó: từ không có LastWrongAnswer
-        // Ghi số lên từng nút lọc, ví dụ "Tất cả · 7". Cột "Bạn đã gõ" chữ cam.
+        try
+        {
+            mistakes = StudyStore.GetMistakes();
+            ApplyFilter(filterAllButton);
+        }
+        catch (SqlException)
+        {
+            retryButton.Enabled = false;
+            statusLabel.Text = "Chưa tải được sổ lỗi. Hãy mở lại màn hình.";
+        }
     }
 
-    // Nút Luyện lại: sang màn Gõ đáp án với các từ trong sổ.
-    private void RetryMistakes()
+    private void Filter_Click(object? sender, EventArgs e) => ApplyFilter((Button)sender!);
+
+    private void ApplyFilter(Button selected)
     {
-        // TODO (#13):
-        //     var typeScreen = new TypeAnswerScreen();
-        //     (FindForm() as MainWindow)?.ShowScreen(typeScreen);
-        //     typeScreen.Start(StudyStore.GetMistakes());
+        var typed = mistakes.Where(card => card.LastWrongAnswer.Length > 0).ToList();
+        var forgot = mistakes.Where(card => card.LastWrongAnswer.Length == 0).ToList();
+        filterAllButton.Text = $"Tất cả · {mistakes.Count}";
+        filterTypedButton.Text = $"Gõ sai · {typed.Count}";
+        filterForgotButton.Text = $"Quên / Khó · {forgot.Count}";
+        foreach (var button in new[] { filterAllButton, filterTypedButton, filterForgotButton })
+        {
+            button.BackColor = button == selected ? StudyTheme.DarkTeal : Color.White;
+            button.ForeColor = button == selected ? Color.White : StudyTheme.Slate;
+        }
+
+        visibleCards = selected == filterTypedButton ? typed : selected == filterForgotButton ? forgot : mistakes;
+        mistakeGrid.Rows.Clear();
+        foreach (var card in visibleCards)
+        {
+            string reason = card.LastWrongAnswer.Length > 0 ? "Gõ sai" : card.LastRating == 1 ? "Quên" : "Khó";
+            mistakeGrid.Rows.Add(card.Word, card.Meaning, card.LastWrongAnswer, card.WrongCount, reason);
+        }
+        retryButton.Enabled = visibleCards.Count > 0;
+        statusLabel.Text = retryButton.Enabled ? "" : "Không có từ nào cần luyện.";
+    }
+
+    private void Retry_Click(object? sender, EventArgs e)
+    {
+        if (FindForm() is not MainWindow window || visibleCards.Count == 0) return;
+        var practice = new TypeAnswerScreen();
+        practice.Start(visibleCards);
+        window.ShowScreen(practice);
     }
 }

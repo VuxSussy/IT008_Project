@@ -6,41 +6,75 @@ partial class AdminChallengePanel
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && (components != null))
-        {
-            components.Dispose();
-        }
+        if (disposing) components?.Dispose();
         base.Dispose(disposing);
     }
 
-    #region Component Designer generated code
-
     private void InitializeComponent()
     {
-        placeholderLabel = new Label();
+        components = new System.ComponentModel.Container();
+        todayInfoLabel = new Label();
+        saveButton = new StudyButton();
+        scheduleGrid = new DataGridView();
+        statusLabel = new Label();
         SuspendLayout();
-        //
-        // placeholderLabel
-        //
-        placeholderLabel.Dock = DockStyle.Fill;
-        placeholderLabel.Font = new Font("Segoe UI", 14F);
-        placeholderLabel.ForeColor = Color.FromArgb(93, 105, 125);
-        placeholderLabel.Name = "placeholderLabel";
-        placeholderLabel.Text = "Tab Quản trị · Thử thách (đang làm, #42)";
-        placeholderLabel.TextAlign = ContentAlignment.MiddleCenter;
-        //
-        // AdminChallengePanel
-        //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(247, 249, 250);
-        Controls.Add(placeholderLabel);
-        Name = "AdminChallengePanel";
-        Size = new Size(1040, 800);
+        BackColor = StudyTheme.Canvas;
+        ForeColor = StudyTheme.Ink;
+        Size = new Size(960, 600);
+        todayInfoLabel.Name = "todayInfoLabel";
+        todayInfoLabel.Location = new Point(18, 6);
+        todayInfoLabel.Size = new Size(658, 48);
+        todayInfoLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        todayInfoLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        todayInfoLabel.TextAlign = ContentAlignment.MiddleCenter;
+        todayInfoLabel.UseMnemonic = false;
+        saveButton.Name = "saveButton";
+        saveButton.Location = new Point(734, 8);
+        saveButton.Size = new Size(204, 42);
+        saveButton.Text = "Lưu 14 ngày";
+        saveButton.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        saveButton.BackColor = StudyTheme.Teal;
+        saveButton.ForeColor = Color.White;
+        scheduleGrid.Name = "scheduleGrid";
+        scheduleGrid.Location = new Point(18, 64);
+        scheduleGrid.Size = new Size(920, 480);
+        scheduleGrid.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+        scheduleGrid.Font = new Font("Segoe UI", 11F);
+        scheduleGrid.AllowUserToAddRows = false;
+        scheduleGrid.AllowUserToDeleteRows = false;
+        scheduleGrid.RowHeadersVisible = false;
+        scheduleGrid.BackgroundColor = Color.White;
+        scheduleGrid.BorderStyle = BorderStyle.None;
+        scheduleGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        scheduleGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        scheduleGrid.MultiSelect = false;
+        scheduleGrid.ColumnHeadersHeight = 38;
+        scheduleGrid.RowTemplate.Height = 38;
+        scheduleGrid.GridColor = StudyTheme.Line;
+        statusLabel.Name = "statusLabel";
+        statusLabel.Location = new Point(18, 550);
+        statusLabel.Size = new Size(920, 42);
+        statusLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        statusLabel.Font = new Font("Segoe UI", 10F);
+        statusLabel.TextAlign = ContentAlignment.MiddleCenter;
+        statusLabel.UseMnemonic = false;
+        saveButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        saveButton.Enabled = false;
+        todayInfoLabel.TextAlign = ContentAlignment.MiddleLeft;
+        statusLabel.Anchor = AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
+        scheduleGrid.EditMode = DataGridViewEditMode.EditOnEnter;
+        saveButton.Click += Save_Click;
+        Controls.Add(todayInfoLabel);
+        Controls.Add(saveButton);
+        Controls.Add(scheduleGrid);
+        Controls.Add(statusLabel);
         ResumeLayout(false);
     }
 
-    #endregion
-
-    private Label placeholderLabel;
+    private Label todayInfoLabel;
+    private StudyButton saveButton;
+    private DataGridView scheduleGrid;
+    private Label statusLabel;
 }

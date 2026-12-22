@@ -29,6 +29,7 @@ partial class TypeAnswerScreen
         checkButton = new StudyButton();
         hintButton = new StudyButton();
         hintLabel = new Label();
+        diffPanel = new FlowLayoutPanel();
         resultPanel = new CardPanel();
         resultTitleLabel = new Label();
         resultDetailLabel = new Label();
@@ -129,6 +130,7 @@ partial class TypeAnswerScreen
         practicePanel.Controls.Add(answerTextBox);
         practicePanel.Controls.Add(checkButton);
         practicePanel.Controls.Add(hintButton);
+        practicePanel.Controls.Add(diffPanel);
         practicePanel.Controls.Add(hintLabel);
         practicePanel.Controls.Add(resultPanel);
         practicePanel.Controls.Add(nextButton);
@@ -233,6 +235,13 @@ partial class TypeAnswerScreen
         //
         // hintLabel
         //
+        diffPanel.Name = "diffPanel";
+        diffPanel.Location = new Point(42, 287);
+        diffPanel.Size = new Size(636, 33);
+        diffPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        diffPanel.AutoScroll = true;
+        diffPanel.WrapContents = false;
+        diffPanel.Visible = false;
         hintLabel.Font = new Font("Consolas", 12F, FontStyle.Bold);
         hintLabel.ForeColor = StudyTheme.Teal;
         hintLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -361,6 +370,7 @@ partial class TypeAnswerScreen
     private TextBox answerTextBox;
     private StudyButton checkButton;
     private StudyButton hintButton;
+    private FlowLayoutPanel diffPanel;
     private Label hintLabel;
     private CardPanel resultPanel;
     private Label resultTitleLabel;

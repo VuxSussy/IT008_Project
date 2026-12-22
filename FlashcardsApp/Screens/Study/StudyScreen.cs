@@ -126,7 +126,7 @@ public partial class StudyScreen : UserControl
         bool hasCard = card is not null;
         categoryLabel.Text = string.IsNullOrWhiteSpace(card?.Category) ? "TỪ VỰNG" : card.Category;
         categoryLabel.Visible = hasCard;
-        wordLabel.Text = card?.Word ?? "Chưa có từ để học";
+        wordLabel.Text = card?.Word ?? "Thư mục này chưa có từ.";
         pronunciationLabel.Text = card?.Pronunciation ?? "";
         pronunciationLabel.Visible = !string.IsNullOrWhiteSpace(pronunciationLabel.Text);
         pronunciationRow.Visible = hasCard;
@@ -138,7 +138,7 @@ public partial class StudyScreen : UserControl
         }
         answerPanel.Visible = false;
         ratingLayout.Visible = false;
-        ratingPromptLabel.Text = "Hãy thêm từ vào thư mục để bắt đầu.";
+        ratingPromptLabel.Text = "Hãy thêm từ trước.";
         ratingPromptLabel.Visible = !hasCard;
         QueueWordFit();
     }
@@ -318,11 +318,7 @@ public partial class StudyScreen : UserControl
     private void StartRound()
     {
         round++;
-        for (int i = cards.Count - 1; i > 0; i--)
-        {
-            int j = Random.Shared.Next(i + 1);
-            (cards[i], cards[j]) = (cards[j], cards[i]);
-        }
+        Random.Shared.Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(cards));
         if (cards.Count > 1 && cards[0].Id == lastCardId)
         {
             (cards[0], cards[1]) = (cards[1], cards[0]);
