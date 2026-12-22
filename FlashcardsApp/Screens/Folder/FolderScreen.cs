@@ -170,12 +170,21 @@ public partial class FolderScreen : UserControl
 
         if (isSelected)
         {
-            // Thư mục được chọn: Card trắng bo góc có viền xanh Teal #0F766E
+            var oldSmoothingMode = e.Graphics.SmoothingMode;
+            var oldPixelOffsetMode = e.Graphics.PixelOffsetMode;
+
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+
             using var whiteBrush = new SolidBrush(Color.White);
-            using var tealPen = new Pen(StudyTheme.Teal, StudyTheme.Scale(this, 1.5f));
+            using var tealPen = new Pen(StudyTheme.Teal, S(1.5f));
             using var path = StudyTheme.RoundedRectangle(cardBounds, S(8));
+
             e.Graphics.FillPath(whiteBrush, path);
             e.Graphics.DrawPath(tealPen, path);
+
+            e.Graphics.SmoothingMode = oldSmoothingMode;
+            e.Graphics.PixelOffsetMode = oldPixelOffsetMode;
         }
 
         // Tên thư mục

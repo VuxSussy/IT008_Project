@@ -127,10 +127,10 @@ partial class FolderScreen
         folderListBox.DrawMode = DrawMode.OwnerDrawFixed;
         folderListBox.Font = new Font("Segoe UI", 10F);
         folderListBox.FormattingEnabled = true;
-        folderListBox.ItemHeight = 48;
+        folderListBox.ItemHeight = 60;
         folderListBox.Location = new Point(16, 44);
         folderListBox.Name = "folderListBox";
-        folderListBox.Size = new Size(228, 384);
+        folderListBox.Size = new Size(228, 240);
         folderListBox.TabIndex = 2;
         // 
         // noteLabel
