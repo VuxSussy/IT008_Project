@@ -8,6 +8,9 @@ namespace FlashcardsApp;
 // Trên cùng để sẵn eventPanel trống cho thư mục theo mùa (#43).
 public partial class CourseScreen : UserControl
 {
+    private const TextFormatFlags CourseTitleFlags = TextFormatFlags.WordBreak
+        | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis;
+
     private List<Course> courses = new();
     private readonly Dictionary<int, List<Lesson>> lessonsByCourse = new();
 
@@ -19,14 +22,13 @@ public partial class CourseScreen : UserControl
         courseListBox.Resize += (_, _) => courseListBox.Invalidate();
         eventPanel.Resize += (_, _) => ResizeEventCards();
         lessonPanel.Resize += (_, _) => ResizeLessonCards();
-        DpiChangedAfterParent += (_, _) => UpdateCourseListItemHeight();
+        courseListBox.HandleCreated += (_, _) => UpdateCourseListItemHeight();
+        courseListBox.DpiChangedAfterParent += (_, _) => UpdateCourseListItemHeight();
         Load += CourseScreen_Load;
-        UpdateCourseListItemHeight();
     }
 
     private void CourseScreen_Load(object? sender, EventArgs e)
     {
-        UpdateCourseListItemHeight();
         if (DesignMode) return;
 
         ShowEvents();
@@ -35,11 +37,13 @@ public partial class CourseScreen : UserControl
 
     private void UpdateCourseListItemHeight()
     {
-        using var titleFont = new Font("Segoe UI", 10F, FontStyle.Bold);
-        using var subFont = new Font("Segoe UI", 9F);
-        int titleHeight = TextRenderer.MeasureText("Ag", titleFont).Height;
-        int subHeight = TextRenderer.MeasureText("Ag", subFont).Height;
-        courseListBox.ItemHeight = titleHeight + subHeight + S(26);
+        using var graphics = courseListBox.CreateGraphics();
+        using var titleFont = new Font(courseListBox.Font, FontStyle.Bold);
+        using var subFont = new Font(courseListBox.Font.FontFamily, 9F);
+        const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+        int titleHeight = TextRenderer.MeasureText(graphics, "Ag", titleFont, Size.Empty, flags).Height;
+        int subHeight = TextRenderer.MeasureText(graphics, "Ag", subFont, Size.Empty, flags).Height;
+        courseListBox.ItemHeight = Math.Min(255, titleHeight * 2 + subHeight + S(26));
     }
 
     private int S(float value) => (int)StudyTheme.Scale(this, value);
@@ -177,7 +181,8 @@ public partial class CourseScreen : UserControl
         using var canvasBrush = new SolidBrush(StudyTheme.Canvas);
         e.Graphics.FillRectangle(canvasBrush, e.Bounds);
 
-        var cardBounds = new Rectangle(e.Bounds.X + 1, e.Bounds.Y + S(4), e.Bounds.Width - 2, e.Bounds.Height - S(8));
+        var cardBounds = new Rectangle(1, e.Bounds.Y + S(4), courseListBox.ClientSize.Width - 2, e.Bounds.Height - S(8));
+        if (cardBounds.Width <= S(24) || cardBounds.Height <= 0) return;
         if (isSelected)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -192,23 +197,25 @@ public partial class CourseScreen : UserControl
         int totalCount = lessons?.Count ?? 0;
         int doneCount = lessons?.Count(l => l.IsDone) ?? 0;
 
-        using var titleFont = new Font("Segoe UI", 10F, FontStyle.Bold);
-        using var subFont = new Font("Segoe UI", 9F);
-        int titleHeight = TextRenderer.MeasureText(e.Graphics, "Ag", titleFont).Height;
-        int subHeight = TextRenderer.MeasureText(e.Graphics, "Ag", subFont).Height;
+        using var titleFont = new Font(courseListBox.Font, FontStyle.Bold);
+        using var subFont = new Font(courseListBox.Font.FontFamily, 9F);
+        const TextFormatFlags lineFlags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+        int lineHeight = TextRenderer.MeasureText(e.Graphics, "Ag", titleFont, Size.Empty, lineFlags).Height;
+        int subHeight = TextRenderer.MeasureText(e.Graphics, "Ag", subFont, Size.Empty, lineFlags).Height;
         int padX = S(12);
-        int padY = S(8);
         int gap = S(2);
+        int width = cardBounds.Width - padX * 2;
+        int titleHeight = Math.Min(lineHeight * 2,
+            TextRenderer.MeasureText(e.Graphics, course.Title, titleFont, new Size(width, int.MaxValue), CourseTitleFlags).Height);
+        int top = cardBounds.Top + Math.Max(0, (cardBounds.Height - titleHeight - subHeight - gap) / 2);
 
-        Color titleColor = isSelected ? StudyTheme.DarkTeal : StudyTheme.Ink;
-        var titleRect = new Rectangle(cardBounds.Left + padX, cardBounds.Top + padY, cardBounds.Width - padX * 2, titleHeight);
-        TextRenderer.DrawText(e.Graphics, course.Title, titleFont, titleRect, titleColor,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        var titleRect = new Rectangle(cardBounds.Left + padX, top, width, titleHeight);
+        TextRenderer.DrawText(e.Graphics, course.Title, titleFont, titleRect,
+            isSelected ? StudyTheme.DarkTeal : StudyTheme.Ink, CourseTitleFlags);
 
-        Color subColor = isSelected ? StudyTheme.Teal : StudyTheme.Muted;
-        var subRect = new Rectangle(cardBounds.Left + padX, titleRect.Bottom + gap, cardBounds.Width - padX * 2, subHeight);
-        TextRenderer.DrawText(e.Graphics, $"{doneCount}/{totalCount} bài", subFont, subRect, subColor,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        var subRect = new Rectangle(titleRect.Left, titleRect.Bottom + gap, width, subHeight);
+        TextRenderer.DrawText(e.Graphics, $"{doneCount}/{totalCount} bài", subFont, subRect,
+            isSelected ? StudyTheme.AccentText : StudyTheme.Muted, lineFlags);
     }
 
     private CardPanel CreateLessonCard(IReadOnlyList<Lesson> lessons, int index)

@@ -127,7 +127,8 @@ partial class FolderScreen
         folderListBox.DrawMode = DrawMode.OwnerDrawFixed;
         folderListBox.Font = new Font("Segoe UI", 10F);
         folderListBox.FormattingEnabled = true;
-        folderListBox.ItemHeight = 60;
+        folderListBox.IntegralHeight = false;
+        folderListBox.ItemHeight = 48;
         folderListBox.Location = new Point(16, 44);
         folderListBox.Name = "folderListBox";
         folderListBox.Size = new Size(228, 240);

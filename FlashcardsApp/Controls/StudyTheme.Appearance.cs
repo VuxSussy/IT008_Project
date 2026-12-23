@@ -74,6 +74,11 @@ internal static partial class StudyTheme
         root.ControlAdded += ChildAdded;
         root.HandleCreated -= HandleCreated;
         root.HandleCreated += HandleCreated;
+        if (root is DataGridView or ListView)
+        {
+            root.DpiChangedAfterParent -= HandleCreated;
+            root.DpiChangedAfterParent += HandleCreated;
+        }
         ApplyControl(root);
         if (root.IsHandleCreated) HandleCreated(root, EventArgs.Empty); // control đã hiện trước khi được theo dõi
         foreach (Control child in root.Controls)

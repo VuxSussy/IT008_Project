@@ -111,7 +111,7 @@ partial class CourseScreen
         // 
         // courseListBox
         // 
-        courseListBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        courseListBox.Dock = DockStyle.Fill;
         courseListBox.BackColor = Color.FromArgb(247, 249, 250);
         courseListBox.BorderStyle = BorderStyle.None;
         courseListBox.DrawMode = DrawMode.OwnerDrawFixed;
@@ -119,9 +119,9 @@ partial class CourseScreen
         courseListBox.FormattingEnabled = true;
         courseListBox.IntegralHeight = false;
         courseListBox.ItemHeight = 68;
-        courseListBox.Location = new Point(12, 46);
+        courseListBox.Location = new Point(16, 46);
         courseListBox.Name = "courseListBox";
-        courseListBox.Size = new Size(236, 660);
+        courseListBox.Size = new Size(228, 682);
         courseListBox.TabIndex = 3;
         // 
         // noteLabel
@@ -137,12 +137,12 @@ partial class CourseScreen
         // 
         // labelFolder
         // 
-        labelFolder.AutoSize = true;
+        labelFolder.Dock = DockStyle.Top;
         labelFolder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         labelFolder.ForeColor = Color.FromArgb(100, 116, 139);
-        labelFolder.Location = new Point(16, 18);
+        labelFolder.Location = new Point(16, 16);
         labelFolder.Name = "labelFolder";
-        labelFolder.Size = new Size(69, 15);
+        labelFolder.Size = new Size(228, 30);
         labelFolder.TabIndex = 2;
         labelFolder.Text = "KHÓA HỌC";
         // 

@@ -7,6 +7,9 @@ namespace FlashcardsApp;
 // Các nút thêm, sửa, xóa thư mục và từ là việc của #11 (cần các hàm của #7).
 public partial class FolderScreen : UserControl
 {
+    private const TextFormatFlags FolderTextFlags = TextFormatFlags.SingleLine
+        | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis;
+
     private List<Folder> folders = new();
     private Dictionary<int, int> cardCounts = new();   // số từ của mỗi thư mục, theo Id thư mục
     private List<Flashcard> allCardsInFolder = new();
@@ -19,6 +22,8 @@ public partial class FolderScreen : UserControl
         InitializeComponent();
 
         this.folderListBox.DrawItem += folderListBox_DrawItem;
+        this.folderListBox.HandleCreated += (_, _) => UpdateFolderItemHeight();
+        this.folderListBox.DpiChangedAfterParent += (_, _) => UpdateFolderItemHeight();
         this.folderListBox.SelectedIndexChanged += folderListBox_SelectedIndexChanged;
         this.folderListBox.MouseWheel += (_, _) => BeginInvoke(UpdateFolderActionButtons);
 
@@ -90,21 +95,28 @@ public partial class FolderScreen : UserControl
             "Thư mục", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
+    private void UpdateFolderItemHeight()
+    {
+        using var graphics = folderListBox.CreateGraphics();
+        using var titleFont = new Font(folderListBox.Font, FontStyle.Bold);
+        using var subtitleFont = new Font(folderListBox.Font.FontFamily, 8F);
+        int titleHeight = TextRenderer.MeasureText(graphics, "Ag", titleFont, Size.Empty, FolderTextFlags).Height;
+        int subtitleHeight = TextRenderer.MeasureText(graphics, "Ag", subtitleFont, Size.Empty, FolderTextFlags).Height;
+        folderListBox.ItemHeight = Math.Min(255, titleHeight + subtitleHeight + S(20));
+        UpdateFolderLayout();
+    }
+
     private void UpdateFolderLayout()
     {
-        int count = folders.Count;
         int itemHeight = folderListBox.ItemHeight;
-        int contentHeight = count * itemHeight;
-
-        // Vị trí tối đa cho phép trước khi đụng noteLabel ở đáy cột
         int maxBottom = noteLabel.Top - S(16) - newFolderButton.Height - S(12);
         int availableHeight = Math.Max(itemHeight, maxBottom - folderListBox.Top);
 
-        // Chiều cao ListBox ôm khít số lượng thư mục (không vượt quá vùng cho phép)
-        folderListBox.Height = Math.Min(contentHeight, availableHeight);
-
-        // Đặt nút "+ Thư mục mới" nằm ngay sát dưới thư mục cuối cùng (cách 12px)
+        // Chỉ hiện các hàng trọn vẹn để dòng phụ không bị cắt ở đáy danh sách.
+        int visibleRows = Math.Min(folders.Count, availableHeight / itemHeight);
+        folderListBox.Height = visibleRows * itemHeight;
         newFolderButton.Top = folderListBox.Bottom + S(12);
+        UpdateFolderActionButtons();
     }
 
     // Đếm số từ của mọi thư mục bằng một lần đọc, thay vì gọi GetByFolder cho từng thư mục
@@ -143,8 +155,15 @@ public partial class FolderScreen : UserControl
         }
 
         var rect = folderListBox.GetItemRectangle(folderListBox.SelectedIndex);
-        int btnY = folderListBox.Top + rect.Top + (rect.Height - S(24)) / 2;
-        int rightMargin = folderListBox.Left + rect.Width - S(36); // Trước vị trí số lượng từ
+        if (!folderListBox.ClientRectangle.Contains(rect.Location) || rect.Bottom > folderListBox.ClientSize.Height)
+        {
+            renameFolderButton.Visible = false;
+            deleteFolderButton.Visible = false;
+            return;
+        }
+
+        int btnY = folderListBox.Top + rect.Top + (rect.Height - deleteFolderButton.Height) / 2;
+        int rightMargin = folderListBox.Left + folderListBox.ClientSize.Width - S(36); // Trước vị trí số lượng từ
 
         deleteFolderButton.Location = new Point(rightMargin - S(22), btnY);
         renameFolderButton.Location = new Point(rightMargin - S(46), btnY);
@@ -166,7 +185,9 @@ public partial class FolderScreen : UserControl
         using var canvasBrush = new SolidBrush(StudyTheme.Canvas);
         e.Graphics.FillRectangle(canvasBrush, e.Bounds);
 
-        var cardBounds = new Rectangle(e.Bounds.X + S(2), e.Bounds.Y + S(4), e.Bounds.Width - S(4), e.Bounds.Height - S(8));
+        var cardBounds = new Rectangle(S(2), e.Bounds.Y + S(4),
+            folderListBox.ClientSize.Width - S(4), e.Bounds.Height - S(8));
+        if (cardBounds.Width <= S(85) || cardBounds.Height <= 0) return;
 
         if (isSelected)
         {
@@ -176,7 +197,7 @@ public partial class FolderScreen : UserControl
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
 
-            using var whiteBrush = new SolidBrush(Color.White);
+            using var whiteBrush = new SolidBrush(StudyTheme.Surface);
             using var tealPen = new Pen(StudyTheme.Teal, S(1.5f));
             using var path = StudyTheme.RoundedRectangle(cardBounds, S(8));
 
@@ -189,7 +210,7 @@ public partial class FolderScreen : UserControl
 
         // Tên thư mục
         string displayName = item.IsDefault ? $"🔒  {item.Name}" : item.Name;
-        using var font = new Font("Segoe UI", 10F, isSelected ? FontStyle.Bold : FontStyle.Regular);
+        using var font = new Font(folderListBox.Font, isSelected ? FontStyle.Bold : FontStyle.Regular);
         Color textColor = isSelected ? StudyTheme.Ink : StudyTheme.Slate;
 
         string? subtitle = null;
@@ -206,23 +227,25 @@ public partial class FolderScreen : UserControl
             }
         }
 
-        if (!string.IsNullOrEmpty(subtitle))
+        var textRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top, cardBounds.Width - S(85), cardBounds.Height);
+        if (string.IsNullOrEmpty(subtitle))
         {
-            var titleRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top + S(2), cardBounds.Width - S(85), S(18));
-            TextRenderer.DrawText(e.Graphics, displayName, font, titleRect, textColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-
-            using var subFont = new Font("Segoe UI", 8F);
-            Color subColor = isSelected ? StudyTheme.Teal : StudyTheme.Muted;
-            var subRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top + S(20), cardBounds.Width - S(85), S(14));
-            TextRenderer.DrawText(e.Graphics, subtitle, subFont, subRect, subColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(e.Graphics, displayName, font, textRect, textColor,
+                FolderTextFlags | TextFormatFlags.VerticalCenter);
         }
         else
         {
-            var textRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top, cardBounds.Width - S(85), cardBounds.Height);
-            TextRenderer.DrawText(e.Graphics, displayName, font, textRect, textColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            using var subFont = new Font(folderListBox.Font.FontFamily, 8F);
+            int titleHeight = TextRenderer.MeasureText(e.Graphics, "Ag", font, Size.Empty, FolderTextFlags).Height;
+            int subtitleHeight = TextRenderer.MeasureText(e.Graphics, "Ag", subFont, Size.Empty, FolderTextFlags).Height;
+            int gap = S(2);
+            int top = textRect.Top + Math.Max(0, (textRect.Height - titleHeight - subtitleHeight - gap) / 2);
+
+            var titleRect = new Rectangle(textRect.Left, top, textRect.Width, titleHeight);
+            var subtitleRect = new Rectangle(textRect.Left, titleRect.Bottom + gap, textRect.Width, subtitleHeight);
+            TextRenderer.DrawText(e.Graphics, displayName, font, titleRect, textColor, FolderTextFlags);
+            TextRenderer.DrawText(e.Graphics, subtitle, subFont, subtitleRect,
+                isSelected ? StudyTheme.AccentText : StudyTheme.Muted, FolderTextFlags);
         }
 
         // Số lượng từ ở mép phải
