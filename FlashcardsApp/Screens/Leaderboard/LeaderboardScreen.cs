@@ -168,12 +168,12 @@ public partial class LeaderboardScreen : UserControl
     private void formatButton_activate(System.Windows.Forms.Button button)
     {
         button.BackColor = StudyTheme.Slate;
-        button.ForeColor = Color.White;
+        button.ForeColor = StudyTheme.Canvas;
     }
     //Reset màu button đang chọn
     private void formatButton(System.Windows.Forms.Button button)
     {
-        button.BackColor = Color.White;
+        button.BackColor = StudyTheme.Surface;
         button.ForeColor = StudyTheme.Ink;
     }
     //Ẩn/Hiện rank người đăng nhập

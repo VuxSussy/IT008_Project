@@ -63,7 +63,7 @@ public partial class MatchScreen : UserControl
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 10),
             FlatStyle = FlatStyle.Flat,
-            BackColor = Color.White,
+            BackColor = StudyTheme.Canvas,
             ForeColor = StudyTheme.Ink,
             Font = new Font("Segoe UI", 12F, FontStyle.Bold),
             Text = isWord ? card.Word : card.Meaning,
@@ -121,7 +121,7 @@ public partial class MatchScreen : UserControl
     private static void SetSelectedButton(Button? button, bool selected)
     {
         if (button is null) return;
-        button.BackColor = selected ? StudyTheme.SoftTeal : Color.White;
+        button.BackColor = selected ? StudyTheme.SoftTeal : StudyTheme.Canvas;
         button.FlatAppearance.BorderColor = selected ? StudyTheme.DarkTeal : StudyTheme.Line;
         button.FlatAppearance.BorderSize = selected ? 2 : 1;
     }
