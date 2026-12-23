@@ -21,6 +21,7 @@ partial class LoginDialog
         brandPanel = new Panel();
         loginButton = new StudyButton();
         usernameTextBox = new TextBox();
+        usernamePanel = new InputPanel();
         confirmPasswordLabel = new Label();
         passwordLabel = new Label();
         usernameLabel = new Label();
@@ -28,7 +29,9 @@ partial class LoginDialog
         modeLinkLabel = new LinkLabel();
         errorLabel = new Label();
         confirmPasswordTextBox = new TextBox();
+        confirmPasswordPanel = new InputPanel();
         passwordTextBox = new TextBox();
+        passwordPanel = new InputPanel();
         titleLabel = new Label();
         logoPanel = new LogoBox();
         brandLabel = new SpacedLabel();
@@ -46,11 +49,11 @@ partial class LoginDialog
         formLayout.Controls.Add(brandPanel, 0, 0);
         formLayout.Controls.Add(titleLabel, 0, 1);
         formLayout.Controls.Add(usernameLabel, 0, 2);
-        formLayout.Controls.Add(usernameTextBox, 0, 3);
+        formLayout.Controls.Add(usernamePanel, 0, 3);
         formLayout.Controls.Add(passwordLabel, 0, 4);
-        formLayout.Controls.Add(passwordTextBox, 0, 5);
+        formLayout.Controls.Add(passwordPanel, 0, 5);
         formLayout.Controls.Add(confirmPasswordLabel, 0, 6);
-        formLayout.Controls.Add(confirmPasswordTextBox, 0, 7);
+        formLayout.Controls.Add(confirmPasswordPanel, 0, 7);
         formLayout.Controls.Add(errorLabel, 0, 8);
         formLayout.Controls.Add(loginButton, 0, 9);
         formLayout.Controls.Add(modeLinkLabel, 0, 10);
@@ -89,12 +92,22 @@ partial class LoginDialog
         loginButton.UseVisualStyleBackColor = false;
         loginButton.Click += loginButton_Click;
         // 
+        // usernamePanel
+        //
+        usernamePanel.BackColor = Color.White;
+        usernamePanel.Controls.Add(usernameTextBox);
+        usernamePanel.Dock = DockStyle.Fill;
+        usernamePanel.Margin = new Padding(0, 0, 0, 12);
+        usernamePanel.Name = "usernamePanel";
+        usernamePanel.Size = new Size(320, 38);
+        usernamePanel.TabIndex = 0;
+        //
         // usernameTextBox
         // 
         usernameTextBox.Cursor = Cursors.IBeam;
         usernameTextBox.ForeColor = SystemColors.WindowText;
-        usernameTextBox.Margin = new Padding(0, 0, 0, 12);
-        usernameTextBox.Dock = DockStyle.Fill;
+        usernameTextBox.BackColor = Color.White;
+        usernameTextBox.BorderStyle = BorderStyle.None;
         usernameTextBox.MaxLength = 20;
         usernameTextBox.Name = "usernameTextBox";
         usernameTextBox.Size = new Size(318, 25);
@@ -146,7 +159,9 @@ partial class LoginDialog
         // 
         // modeLinkLabel
         // 
+        modeLinkLabel.ActiveLinkColor = StudyTheme.DarkTeal;
         modeLinkLabel.AutoSize = true;
+        modeLinkLabel.LinkColor = StudyTheme.Teal;
         modeLinkLabel.Margin = new Padding(0, 12, 0, 0);
         modeLinkLabel.Anchor = AnchorStyles.None;
         modeLinkLabel.Name = "modeLinkLabel";
@@ -159,10 +174,10 @@ partial class LoginDialog
         // errorLabel
         // 
         errorLabel.AutoSize = true;
-        errorLabel.BackColor = Color.PeachPuff;
+        errorLabel.BackColor = StudyTheme.SoftWarning;
         errorLabel.FlatStyle = FlatStyle.Flat;
         errorLabel.Font = new Font("Segoe UI", 10F);
-        errorLabel.ForeColor = Color.OrangeRed;
+        errorLabel.ForeColor = StudyTheme.DarkWarning;
         errorLabel.Margin = new Padding(0, 0, 0, 8);
         errorLabel.Dock = DockStyle.Fill;
         errorLabel.Name = "errorLabel";
@@ -171,22 +186,42 @@ partial class LoginDialog
         errorLabel.TabIndex = 8;
         errorLabel.Text = "errorLabel";
         // 
+        // confirmPasswordPanel
+        //
+        confirmPasswordPanel.BackColor = Color.White;
+        confirmPasswordPanel.Controls.Add(confirmPasswordTextBox);
+        confirmPasswordPanel.Dock = DockStyle.Fill;
+        confirmPasswordPanel.Margin = new Padding(0, 0, 0, 12);
+        confirmPasswordPanel.Name = "confirmPasswordPanel";
+        confirmPasswordPanel.Size = new Size(320, 38);
+        confirmPasswordPanel.TabIndex = 2;
+        //
         // confirmPasswordTextBox
         // 
         confirmPasswordTextBox.Cursor = Cursors.IBeam;
-        confirmPasswordTextBox.Margin = new Padding(0, 0, 0, 12);
-        confirmPasswordTextBox.Dock = DockStyle.Fill;
+        confirmPasswordTextBox.BackColor = Color.White;
+        confirmPasswordTextBox.BorderStyle = BorderStyle.None;
         confirmPasswordTextBox.MaxLength = 50;
         confirmPasswordTextBox.Name = "confirmPasswordTextBox";
         confirmPasswordTextBox.PasswordChar = '•';
         confirmPasswordTextBox.Size = new Size(318, 25);
         confirmPasswordTextBox.TabIndex = 2;
         // 
+        // passwordPanel
+        //
+        passwordPanel.BackColor = Color.White;
+        passwordPanel.Controls.Add(passwordTextBox);
+        passwordPanel.Dock = DockStyle.Fill;
+        passwordPanel.Margin = new Padding(0, 0, 0, 12);
+        passwordPanel.Name = "passwordPanel";
+        passwordPanel.Size = new Size(320, 38);
+        passwordPanel.TabIndex = 1;
+        //
         // passwordTextBox
         // 
         passwordTextBox.Cursor = Cursors.IBeam;
-        passwordTextBox.Margin = new Padding(0, 0, 0, 12);
-        passwordTextBox.Dock = DockStyle.Fill;
+        passwordTextBox.BackColor = Color.White;
+        passwordTextBox.BorderStyle = BorderStyle.None;
         passwordTextBox.MaxLength = 50;
         passwordTextBox.Name = "passwordTextBox";
         passwordTextBox.PasswordChar = '•';
@@ -263,13 +298,16 @@ partial class LoginDialog
     private Label taglineLabel;
     private Label titleLabel;
     private TextBox passwordTextBox;
+    private InputPanel passwordPanel;
     private Label errorLabel;
     private TextBox confirmPasswordTextBox;
+    private InputPanel confirmPasswordPanel;
     private Label confirmPasswordLabel;
     private Label passwordLabel;
     private Label usernameLabel;
     private Button exitButton;
     private LinkLabel modeLinkLabel;
     private TextBox usernameTextBox;
+    private InputPanel usernamePanel;
     private StudyButton loginButton;
 }
