@@ -42,7 +42,7 @@ public partial class AdminScreen : UserControl
         tabContentPanel.Controls.Add(panel);
         if (selectedTab != null)
         {
-            selectedTab.BackColor = StudyTheme.Canvas;
+            selectedTab.BackColor = StudyTheme.Surface;
             selectedTab.ForeColor = StudyTheme.Ink;
             selectedTab.FlatAppearance.BorderColor = StudyTheme.Line;
         }

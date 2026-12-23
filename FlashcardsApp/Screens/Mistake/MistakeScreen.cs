@@ -52,8 +52,8 @@ public partial class MistakeScreen : UserControl
         filterForgotButton.Text = $"Quên / Khó · {forgot.Count}";
         foreach (var button in new[] { filterAllButton, filterTypedButton, filterForgotButton })
         {
-            button.BackColor = button == selected ? StudyTheme.DarkTeal : StudyTheme.Canvas;
-            button.ForeColor = button == selected ? StudyTheme.Canvas : StudyTheme.Slate;
+            button.BackColor = button == selected ? StudyTheme.DarkTeal : StudyTheme.Surface;
+            button.ForeColor = button == selected ? StudyTheme.Surface : StudyTheme.Slate;
         }
 
         visibleCards = selected == filterTypedButton ? typed : selected == filterForgotButton ? forgot : mistakes;
