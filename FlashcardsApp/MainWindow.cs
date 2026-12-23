@@ -12,7 +12,8 @@ public partial class MainWindow : Form
     public MainWindow()
     {
         InitializeComponent();
-        InitializeOverlay(); 
+        InitializeOverlay();
+        menuScrollPanel.Resize += (_, _) => UpdateMenuHeight();
     }
 
     private void MainWindow_Load(object? sender, EventArgs e)
@@ -25,10 +26,33 @@ public partial class MainWindow : Form
         CenterToScreen();
 
         ShowUser();
+        UpdateMenuHeight();
         ShowScreen(new OverviewScreen());
     }
 
-    // Ô tài khoản cuối menu, và nhóm QUẢN TRỊ chỉ hiện với tài khoản Admin
+    // Thu gọn các hàng trên cửa sổ thấp. Ô tài khoản nằm ngoài vùng cuộn.
+    private void UpdateMenuHeight()
+    {
+        var buttons = menuLayout.Controls.OfType<StudyButton>()
+            .Where(button => button != adminButton)
+            .ToList();
+        bool isAdmin = Session.CurrentUser?.IsAdmin == true;
+        int buttonCount = buttons.Count + (isAdmin ? 1 : 0);
+        int adminGap = isAdmin ? adminButton.Margin.Top : 0;
+        float headingHeight = StudyTheme.Scale(this, 72 + 3 * 28);
+        float availableHeight = menuScrollPanel.ClientSize.Height - headingHeight - adminGap;
+        int buttonHeight = (int)Math.Clamp(
+            availableHeight / buttonCount, StudyTheme.Scale(this, 32), StudyTheme.Scale(this, 42));
+
+        menuLayout.SuspendLayout();
+        foreach (var button in buttons)
+            menuLayout.RowStyles[menuLayout.GetRow(button)].Height = buttonHeight;
+
+        menuLayout.RowStyles[menuLayout.GetRow(adminButton)].Height = isAdmin ? buttonHeight + adminGap : 0;
+        menuLayout.ResumeLayout();
+    }
+
+    // Ô tài khoản cuối menu và mục Quản trị dành cho Admin.
     private void ShowUser()
     {
         var user = Session.CurrentUser;
@@ -36,7 +60,6 @@ public partial class MainWindow : Form
 
         avatarBox.Text = user.Username;
         userLabel.Text = user.Username + "\n" + (user.IsAdmin ? "Admin" : "User");
-        adminGroupLabel.Visible = user.IsAdmin;
         adminButton.Visible = user.IsAdmin;
     }
 
