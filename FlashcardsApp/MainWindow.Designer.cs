@@ -18,6 +18,7 @@ partial class MainWindow
     private void InitializeComponent()
     {
         menuPanel = new Panel();
+        menuScrollPanel = new Panel();
         menuLayout = new TableLayoutPanel();
         brandPanel = new Panel();
         logoPanel = new LogoBox();
@@ -34,10 +35,9 @@ partial class MainWindow
         leaderboardButton = new StudyButton();
         matchButton = new StudyButton();
         adminButton = new StudyButton();
-        learnGroupLabel = new SpacedLabel();
+        wordsGroupLabel = new SpacedLabel();
         competeGroupLabel = new SpacedLabel();
-        adminGroupLabel = new SpacedLabel();
-        savedLabel = new Label();
+        practiceGroupLabel = new SpacedLabel();
         userPanel = new Panel();
         avatarBox = new AvatarBox();
         userLabel = new Label();
@@ -45,6 +45,7 @@ partial class MainWindow
         menuBorder = new Panel();
         contentPanel = new Panel();
         menuPanel.SuspendLayout();
+        menuScrollPanel.SuspendLayout();
         menuLayout.SuspendLayout();
         brandPanel.SuspendLayout();
         userPanel.SuspendLayout();
@@ -52,10 +53,9 @@ partial class MainWindow
         // 
         // menuPanel
         //
-        menuPanel.AutoScroll = true;
-        menuPanel.AutoScrollMinSize = new Size(0, 706);
         menuPanel.BackColor = Color.White;
-        menuPanel.Controls.Add(menuLayout);
+        menuPanel.Controls.Add(menuScrollPanel);
+        menuPanel.Controls.Add(userPanel);
         menuPanel.Dock = DockStyle.Left;
         menuPanel.Location = new Point(0, 0);
         menuPanel.Name = "menuPanel";
@@ -63,49 +63,58 @@ partial class MainWindow
         menuPanel.Size = new Size(239, 800);
         menuPanel.TabIndex = 0;
         // 
+        // menuScrollPanel
+        //
+        menuScrollPanel.AutoScroll = true;
+        menuScrollPanel.Controls.Add(menuLayout);
+        menuScrollPanel.Dock = DockStyle.Fill;
+        menuScrollPanel.Location = new Point(16, 20);
+        menuScrollPanel.Name = "menuScrollPanel";
+        menuScrollPanel.Size = new Size(207, 712);
+        menuScrollPanel.TabIndex = 0;
+        //
         // menuLayout
         // 
+        menuLayout.AutoSize = true;
+        menuLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         menuLayout.ColumnCount = 1;
         menuLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         menuLayout.Controls.Add(brandPanel, 0, 0);
         menuLayout.Controls.Add(overviewButton, 0, 1);
-        menuLayout.Controls.Add(learnGroupLabel, 0, 2);
+        menuLayout.Controls.Add(wordsGroupLabel, 0, 2);
         menuLayout.Controls.Add(courseButton, 0, 3);
         menuLayout.Controls.Add(folderButton, 0, 4);
-        menuLayout.Controls.Add(studyButton, 0, 5);
-        menuLayout.Controls.Add(typeButton, 0, 6);
-        menuLayout.Controls.Add(mistakeButton, 0, 7);
-        menuLayout.Controls.Add(competeGroupLabel, 0, 8);
-        menuLayout.Controls.Add(challengeButton, 0, 9);
-        menuLayout.Controls.Add(rushButton, 0, 10);
-        menuLayout.Controls.Add(leaderboardButton, 0, 11);
-        menuLayout.Controls.Add(matchButton, 0, 12);
-        menuLayout.Controls.Add(adminGroupLabel, 0, 13);
+        menuLayout.Controls.Add(mistakeButton, 0, 5);
+        menuLayout.Controls.Add(practiceGroupLabel, 0, 6);
+        menuLayout.Controls.Add(studyButton, 0, 7);
+        menuLayout.Controls.Add(typeButton, 0, 8);
+        menuLayout.Controls.Add(matchButton, 0, 9);
+        menuLayout.Controls.Add(competeGroupLabel, 0, 10);
+        menuLayout.Controls.Add(challengeButton, 0, 11);
+        menuLayout.Controls.Add(rushButton, 0, 12);
+        menuLayout.Controls.Add(leaderboardButton, 0, 13);
         menuLayout.Controls.Add(adminButton, 0, 14);
-        menuLayout.Controls.Add(userPanel, 0, 16);
-        menuLayout.Dock = DockStyle.Fill;
-        menuLayout.Location = new Point(16, 20);
+        menuLayout.Dock = DockStyle.Top;
+        menuLayout.Location = new Point(0, 0);
         menuLayout.Margin = new Padding(0);
         menuLayout.Name = "menuLayout";
-        menuLayout.RowCount = 17;
+        menuLayout.RowCount = 15;
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 72F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
-        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        menuLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
-        menuLayout.Size = new Size(207, 764);
+        menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
+        menuLayout.Size = new Size(207, 630);
         menuLayout.TabIndex = 0;
         // 
         // brandPanel
@@ -146,7 +155,7 @@ partial class MainWindow
         taglineLabel.Name = "taglineLabel";
         taglineLabel.Size = new Size(155, 36);
         taglineLabel.TabIndex = 2;
-        taglineLabel.Text = "Học từng chút, nhớ thật lâu.";
+        taglineLabel.Text = "Học từng chút,\nnhớ thật lâu.";
         // 
         // overviewButton
         // 
@@ -161,24 +170,24 @@ partial class MainWindow
         overviewButton.Margin = new Padding(0, 0, 0, 4);
         overviewButton.Name = "overviewButton";
         overviewButton.Size = new Size(207, 38);
-        overviewButton.TabIndex = 2;
+        overviewButton.TabIndex = 1;
         overviewButton.Text = "Tổng quan";
         overviewButton.TextAlign = ContentAlignment.MiddleLeft;
         overviewButton.UseVisualStyleBackColor = false;
         overviewButton.Click += overviewButton_Click;
         //
-        // learnGroupLabel
+        // wordsGroupLabel
         //
-        learnGroupLabel.Dock = DockStyle.Fill;
-        learnGroupLabel.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-        learnGroupLabel.ForeColor = Color.FromArgb(93, 105, 125);
-        learnGroupLabel.LetterSpacing = 1.2F;
-        learnGroupLabel.Margin = new Padding(14, 8, 0, 0);
-        learnGroupLabel.Name = "learnGroupLabel";
-        learnGroupLabel.Size = new Size(193, 20);
-        learnGroupLabel.TabIndex = 3;
-        learnGroupLabel.Text = "HỌC";
-        learnGroupLabel.TextAlign = ContentAlignment.MiddleLeft;
+        wordsGroupLabel.Dock = DockStyle.Fill;
+        wordsGroupLabel.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        wordsGroupLabel.ForeColor = Color.FromArgb(93, 105, 125);
+        wordsGroupLabel.LetterSpacing = 1.2F;
+        wordsGroupLabel.Margin = new Padding(14, 8, 0, 0);
+        wordsGroupLabel.Name = "wordsGroupLabel";
+        wordsGroupLabel.Size = new Size(193, 20);
+        wordsGroupLabel.TabIndex = 2;
+        wordsGroupLabel.Text = "TỪ VỰNG";
+        wordsGroupLabel.TextAlign = ContentAlignment.MiddleLeft;
         //
         // courseButton
         //
@@ -191,7 +200,7 @@ partial class MainWindow
         courseButton.Margin = new Padding(0, 0, 0, 4);
         courseButton.Name = "courseButton";
         courseButton.Size = new Size(207, 38);
-        courseButton.TabIndex = 4;
+        courseButton.TabIndex = 3;
         courseButton.Text = "Khóa học";
         courseButton.TextAlign = ContentAlignment.MiddleLeft;
         courseButton.Click += courseButton_Click;
@@ -209,7 +218,7 @@ partial class MainWindow
         folderButton.Margin = new Padding(0, 0, 0, 4);
         folderButton.Name = "folderButton";
         folderButton.Size = new Size(207, 38);
-        folderButton.TabIndex = 5;
+        folderButton.TabIndex = 4;
         folderButton.Text = "Thư mục của tôi";
         folderButton.TextAlign = ContentAlignment.MiddleLeft;
         folderButton.UseVisualStyleBackColor = false;
@@ -228,7 +237,7 @@ partial class MainWindow
         studyButton.Margin = new Padding(0, 0, 0, 4);
         studyButton.Name = "studyButton";
         studyButton.Size = new Size(207, 38);
-        studyButton.TabIndex = 6;
+        studyButton.TabIndex = 7;
         studyButton.Text = "Học lật thẻ";
         studyButton.TextAlign = ContentAlignment.MiddleLeft;
         studyButton.UseVisualStyleBackColor = false;
@@ -247,7 +256,7 @@ partial class MainWindow
         typeButton.Margin = new Padding(0, 0, 0, 4);
         typeButton.Name = "typeButton";
         typeButton.Size = new Size(207, 38);
-        typeButton.TabIndex = 7;
+        typeButton.TabIndex = 8;
         typeButton.Text = "Gõ đáp án";
         typeButton.TextAlign = ContentAlignment.MiddleLeft;
         typeButton.UseVisualStyleBackColor = false;
@@ -268,7 +277,7 @@ partial class MainWindow
         mistakeButton.Margin = new Padding(0, 0, 0, 4);
         mistakeButton.Name = "mistakeButton";
         mistakeButton.Size = new Size(207, 38);
-        mistakeButton.TabIndex = 8;
+        mistakeButton.TabIndex = 5;
         mistakeButton.Text = "Sổ lỗi";
         mistakeButton.TextAlign = ContentAlignment.MiddleLeft;
         mistakeButton.UseVisualStyleBackColor = false;
@@ -283,7 +292,7 @@ partial class MainWindow
         competeGroupLabel.Margin = new Padding(14, 8, 0, 0);
         competeGroupLabel.Name = "competeGroupLabel";
         competeGroupLabel.Size = new Size(193, 20);
-        competeGroupLabel.TabIndex = 9;
+        competeGroupLabel.TabIndex = 10;
         competeGroupLabel.Text = "THI ĐUA";
         competeGroupLabel.TextAlign = ContentAlignment.MiddleLeft;
         //
@@ -298,7 +307,7 @@ partial class MainWindow
         challengeButton.Margin = new Padding(0, 0, 0, 4);
         challengeButton.Name = "challengeButton";
         challengeButton.Size = new Size(207, 38);
-        challengeButton.TabIndex = 10;
+        challengeButton.TabIndex = 11;
         challengeButton.Text = "Thử thách";
         challengeButton.TextAlign = ContentAlignment.MiddleLeft;
         challengeButton.Click += challengeButton_Click;
@@ -314,7 +323,7 @@ partial class MainWindow
         rushButton.Margin = new Padding(0, 0, 0, 4);
         rushButton.Name = "rushButton";
         rushButton.Size = new Size(207, 38);
-        rushButton.TabIndex = 11;
+        rushButton.TabIndex = 12;
         rushButton.Text = "Đua từ";
         rushButton.TextAlign = ContentAlignment.MiddleLeft;
         rushButton.Click += rushButton_Click;
@@ -330,15 +339,13 @@ partial class MainWindow
         leaderboardButton.Margin = new Padding(0, 0, 0, 4);
         leaderboardButton.Name = "leaderboardButton";
         leaderboardButton.Size = new Size(207, 38);
-        leaderboardButton.TabIndex = 12;
+        leaderboardButton.TabIndex = 13;
         leaderboardButton.Text = "Bảng xếp hạng";
         leaderboardButton.TextAlign = ContentAlignment.MiddleLeft;
         leaderboardButton.Click += leaderboardButton_Click;
         //
         // matchButton
         //
-        matchButton.Badge = "TÙY CHỌN";
-        matchButton.BadgeColor = Color.FromArgb(55, 48, 163);
         matchButton.BorderVisible = false;
         matchButton.Dock = DockStyle.Fill;
         matchButton.FlatStyle = FlatStyle.Flat;
@@ -349,39 +356,24 @@ partial class MainWindow
         matchButton.Margin = new Padding(0, 0, 0, 4);
         matchButton.Name = "matchButton";
         matchButton.Size = new Size(207, 38);
-        matchButton.TabIndex = 13;
+        matchButton.TabIndex = 9;
         matchButton.Text = "Ghép cặp";
         matchButton.TextAlign = ContentAlignment.MiddleLeft;
         matchButton.UseVisualStyleBackColor = false;
         matchButton.Click += matchButton_Click;
         // 
-        // savedLabel
-        // 
-        savedLabel.BackColor = Color.FromArgb(241, 245, 249);
-        savedLabel.Dock = DockStyle.Fill;
-        savedLabel.Font = new Font("Segoe UI", 9F);
-        savedLabel.ForeColor = Color.FromArgb(51, 65, 85);
-        savedLabel.Location = new Point(0, 716);
-        savedLabel.Margin = new Padding(0);
-        savedLabel.Name = "savedLabel";
-        savedLabel.Size = new Size(207, 36);
-        savedLabel.TabIndex = 8;
-        savedLabel.Text = "Đã lưu vào máy";
-        savedLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        // practiceGroupLabel
         //
-        // adminGroupLabel
-        //
-        adminGroupLabel.Dock = DockStyle.Fill;
-        adminGroupLabel.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-        adminGroupLabel.ForeColor = Color.FromArgb(93, 105, 125);
-        adminGroupLabel.LetterSpacing = 1.2F;
-        adminGroupLabel.Margin = new Padding(14, 8, 0, 0);
-        adminGroupLabel.Name = "adminGroupLabel";
-        adminGroupLabel.Size = new Size(193, 20);
-        adminGroupLabel.TabIndex = 14;
-        adminGroupLabel.Text = "QUẢN TRỊ";
-        adminGroupLabel.TextAlign = ContentAlignment.MiddleLeft;
+        practiceGroupLabel.Dock = DockStyle.Fill;
+        practiceGroupLabel.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+        practiceGroupLabel.ForeColor = Color.FromArgb(93, 105, 125);
+        practiceGroupLabel.LetterSpacing = 1.2F;
+        practiceGroupLabel.Margin = new Padding(14, 8, 0, 0);
+        practiceGroupLabel.Name = "practiceGroupLabel";
+        practiceGroupLabel.Size = new Size(193, 20);
+        practiceGroupLabel.TabIndex = 6;
+        practiceGroupLabel.Text = "LUYỆN TẬP";
+        practiceGroupLabel.TextAlign = ContentAlignment.MiddleLeft;
         //
         // adminButton
         //
@@ -391,10 +383,10 @@ partial class MainWindow
         adminButton.ForeColor = Color.FromArgb(51, 65, 85);
         adminButton.IconName = "admin";
         adminButton.IconSize = 16;
-        adminButton.Margin = new Padding(0, 0, 0, 4);
+        adminButton.Margin = new Padding(0, 12, 0, 4);
         adminButton.Name = "adminButton";
         adminButton.Size = new Size(207, 38);
-        adminButton.TabIndex = 15;
+        adminButton.TabIndex = 14;
         adminButton.Text = "Quản trị";
         adminButton.TextAlign = ContentAlignment.MiddleLeft;
         adminButton.Click += adminButton_Click;
@@ -404,11 +396,12 @@ partial class MainWindow
         userPanel.Controls.Add(avatarBox);
         userPanel.Controls.Add(userLabel);
         userPanel.Controls.Add(logoutButton);
-        userPanel.Dock = DockStyle.Fill;
+        userPanel.Dock = DockStyle.Bottom;
+        userPanel.Location = new Point(16, 732);
         userPanel.Margin = new Padding(0);
         userPanel.Name = "userPanel";
         userPanel.Size = new Size(207, 52);
-        userPanel.TabIndex = 17;
+        userPanel.TabIndex = 1;
         //
         // avatarBox
         //
@@ -476,6 +469,8 @@ partial class MainWindow
         Text = "Flashcards";
         Load += MainWindow_Load;
         menuPanel.ResumeLayout(false);
+        menuScrollPanel.ResumeLayout(false);
+        menuScrollPanel.PerformLayout();
         menuLayout.ResumeLayout(false);
         brandPanel.ResumeLayout(false);
         userPanel.ResumeLayout(false);
@@ -485,6 +480,7 @@ partial class MainWindow
     #endregion
 
     private Panel menuPanel;
+    private Panel menuScrollPanel;
     private TableLayoutPanel menuLayout;
     private Panel brandPanel;
     private LogoBox logoPanel;
@@ -501,10 +497,9 @@ partial class MainWindow
     private StudyButton leaderboardButton;
     private StudyButton matchButton;
     private StudyButton adminButton;
-    private SpacedLabel learnGroupLabel;
+    private SpacedLabel wordsGroupLabel;
     private SpacedLabel competeGroupLabel;
-    private SpacedLabel adminGroupLabel;
-    private Label savedLabel;
+    private SpacedLabel practiceGroupLabel;
     private Panel userPanel;
     private AvatarBox avatarBox;
     private Label userLabel;
