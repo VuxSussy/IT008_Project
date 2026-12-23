@@ -88,7 +88,7 @@ public partial class LoginDialog : Form
 
         formLayout.SuspendLayout();
         confirmPasswordLabel.Visible = isRegisterMode;
-        confirmPasswordTextBox.Visible = isRegisterMode;
+        confirmPasswordPanel.Visible = isRegisterMode;
         errorLabel.Hide();
         errorLabel.Text = string.Empty;
 
