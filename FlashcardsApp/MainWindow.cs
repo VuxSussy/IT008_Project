@@ -20,12 +20,17 @@ public partial class MainWindow : Form
 
     private void MainWindow_Load(object? sender, EventArgs e)
     {
-        // Cửa sổ không to hơn màn hình máy đang dùng (laptop màn nhỏ)
-        var screenArea = Screen.FromControl(this).WorkingArea;
-        var width = Math.Min(Width, screenArea.Width - 24);
-        var height = Math.Min(Height, screenArea.Height - 24);
-        Size = new Size(width, height);
-        CenterToScreen();
+        // Lấy vùng làm việc để cửa sổ vừa màn hình, kể cả trên laptop có DPI cao.
+        Rectangle area = Screen.FromControl(this).WorkingArea;
+        int inset = (int)StudyTheme.Scale(this, 24);
+        int maxWidth = Math.Max(1, area.Width - inset);
+        int maxHeight = Math.Max(1, area.Height - inset);
+
+        MinimumSize = new Size(Math.Min(MinimumSize.Width, maxWidth), Math.Min(MinimumSize.Height, maxHeight));
+        int height = Math.Min(Math.Max(Height, area.Height * 4 / 5), maxHeight);
+        int width = Math.Min(Math.Max(Width, height * 16 / 10), maxWidth);
+        Bounds = new Rectangle(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2,
+            width, height);
 
         SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
         ShowUser();

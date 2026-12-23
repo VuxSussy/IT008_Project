@@ -10,7 +10,9 @@ internal static partial class StudyTheme
 
     private static void HandleCreated(object? sender, EventArgs e)
     {
-        if (sender is Control control) ApplyNativeTheme(control);
+        if (sender is not Control control) return;
+        ScaleTable(control);
+        ApplyNativeTheme(control);
     }
 
     private static void ApplyNativeTheme(Control control)
