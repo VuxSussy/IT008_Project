@@ -41,7 +41,7 @@ public static class Database
             using var createTables = new SqlCommand(CreateTablesSql + SampleDataSql, conn, transaction);
             createTables.ExecuteNonQuery();
         }
-        using var migrate = new SqlCommand(ChallengeAnswersSql, conn, transaction);
+        using var migrate = new SqlCommand(ChallengeAnswersSql + AccountRolesSql, conn, transaction);
         migrate.ExecuteNonQuery();
         transaction.Commit();
     }
@@ -61,12 +61,57 @@ public static class Database
             );
         """;
 
+    // Chuyển dữ liệu cũ sang ba loại tài khoản trong cùng giao dịch khởi tạo.
+    const string AccountRolesSql = """
+        IF OBJECT_ID('dbo.CK_Users_AccountRole', 'C') IS NULL
+        BEGIN
+            DECLARE @roleMigrationLock INT;
+            EXEC @roleMigrationLock = sys.sp_getapplock
+                @Resource = N'Flashcards.AccountRoles', @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+            IF @roleMigrationLock < 0
+                THROW 50001, N'Không thể khóa dữ liệu để cập nhật loại tài khoản.', 1;
+        END;
+
+        IF OBJECT_ID('dbo.CK_Users_AccountRole', 'C') IS NULL
+        BEGIN
+            DECLARE @usersTableId INT = OBJECT_ID('dbo.Users', 'U');
+            DECLARE @roleColumnId INT = COLUMNPROPERTY(@usersTableId, 'Role', 'ColumnId');
+            DECLARE @oldRoleCheck SYSNAME = (
+                SELECT name FROM sys.check_constraints
+                WHERE parent_object_id = @usersTableId AND parent_column_id = @roleColumnId
+                    AND definition LIKE '%''User''%'
+            );
+            DECLARE @oldRoleDefault SYSNAME = (
+                SELECT name FROM sys.default_constraints
+                WHERE parent_object_id = @usersTableId AND parent_column_id = @roleColumnId
+            );
+
+            DECLARE @dropConstraint NVARCHAR(300);
+            IF @oldRoleCheck IS NOT NULL
+            BEGIN
+                SET @dropConstraint = N'ALTER TABLE dbo.Users DROP CONSTRAINT ' + QUOTENAME(@oldRoleCheck);
+                EXEC sys.sp_executesql @dropConstraint;
+            END;
+            IF @oldRoleDefault IS NOT NULL
+            BEGIN
+                SET @dropConstraint = N'ALTER TABLE dbo.Users DROP CONSTRAINT ' + QUOTENAME(@oldRoleDefault);
+                EXEC sys.sp_executesql @dropConstraint;
+            END;
+
+            UPDATE dbo.Users SET Role = 'Free Plan' WHERE Role = 'User';
+            ALTER TABLE dbo.Users ADD CONSTRAINT DF_Users_Role DEFAULT 'Free Plan' FOR Role;
+            ALTER TABLE dbo.Users WITH CHECK ADD CONSTRAINT CK_Users_AccountRole
+                CHECK (Role IN ('Free Plan', 'Pro Plan', 'Admin'));
+        END;
+        """;
+
     const string CreateTablesSql = """
         CREATE TABLE Users (
             Id           INT IDENTITY PRIMARY KEY,           -- máy tự đánh số
             Username     NVARCHAR(50)  NOT NULL UNIQUE,
             PasswordHash VARCHAR(64)   NOT NULL,
-            Role         VARCHAR(10)   NOT NULL DEFAULT 'User' CHECK (Role IN ('Admin', 'User')),
+            Role         VARCHAR(10)   NOT NULL CONSTRAINT DF_Users_Role DEFAULT 'Free Plan'
+                CONSTRAINT CK_Users_AccountRole CHECK (Role IN ('Free Plan', 'Pro Plan', 'Admin')),
             Rating       INT           NOT NULL DEFAULT 0,
             CreatedAt    DATETIME2     NOT NULL DEFAULT SYSDATETIME()
         );
@@ -147,8 +192,8 @@ public static class Database
     -- Tài khoản
     INSERT INTO Users (Username, PasswordHash, Role) VALUES
         ('admin', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'admin:admin123'), 2), 'Admin'),
-        ('lan',   CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'lan:123456'),   2), 'User'),
-        ('minh',  CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'minh:123456'),  2), 'User');
+        ('lan',   CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'lan:123456'),   2), 'Free Plan'),
+        ('minh',  CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'minh:123456'),  2), 'Free Plan');
     DECLARE @admin INT = (SELECT Id FROM Users WHERE Username = 'admin');
     DECLARE @lan   INT = (SELECT Id FROM Users WHERE Username = 'lan');
     DECLARE @minh  INT = (SELECT Id FROM Users WHERE Username = 'minh');

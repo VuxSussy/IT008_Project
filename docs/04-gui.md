@@ -17,19 +17,22 @@ Cột menu bên trái của cửa sổ chính rộng 240. Phần còn lại hi�
 |---|---|---|
 | `brandLabel`, `taglineLabel` | Label | "FLASHCARDS" và "Học từng chút, nhớ thật lâu." |
 | `menuPanel`, `menuLayout` | Panel Dock Left rộng 240, TableLayoutPanel | Chứa nút menu, chia 3 nhóm. Màn thấp thì cột menu tự có thanh cuộn |
-| `learnGroupLabel`, `competeGroupLabel`, `adminGroupLabel` | SpacedLabel | Tên nhóm chữ nhỏ in hoa: HỌC, THI ĐUA, QUẢN TRỊ |
+| `wordsGroupLabel`, `practiceGroupLabel`, `competeGroupLabel` | SpacedLabel | TỪ VỰNG, LUYỆN TẬP, THI ĐUA |
 | `overviewButton` | Button | Tổng quan, nằm trên cùng, không thuộc nhóm nào |
-| `courseButton`, `folderButton`, `studyButton`, `typeButton`, `mistakeButton` | Button | Nhóm HỌC: Khóa học, Thư mục của tôi, Học lật thẻ, Gõ đáp án, Sổ lỗi |
-| `challengeButton`, `rushButton`, `leaderboardButton`, `matchButton` | Button | Nhóm THI ĐUA: Thử thách, Đua từ, Bảng xếp hạng, Ghép cặp (nhãn "TÙY CHỌN") |
-| `adminButton` | Button | Nhóm QUẢN TRỊ. Cả nhóm chỉ hiện khi `Session.CurrentUser.IsAdmin` |
+| `courseButton`, `folderButton`, `mistakeButton` | Button | Từ vựng gồm Khóa học, Thư mục của tôi và Sổ lỗi |
+| `studyButton`, `typeButton`, `matchButton` | Button | Luyện tập gồm Học lật thẻ, Gõ đáp án và Ghép cặp |
+| `challengeButton`, `rushButton`, `leaderboardButton` | Button | Thi đua gồm Thử thách, Đua từ và Bảng xếp hạng |
+| `adminButton` | Button | Mục Quản trị chỉ hiện khi `Session.CurrentUser.IsAdmin` |
 | `mistakeButton` | Button | Bên phải có số cam = số từ trong sổ lỗi (`StudyStore.GetMistakes().Count`, #12), đếm lại mỗi lần đổi màn |
-| `userPanel`: `avatarBox`, `userLabel`, `logoutButton` | Panel, AvatarBox, Label, Button | Cuối cột menu: chữ cái đầu trong hình tròn, "lan" và dòng dưới "User" hoặc "Admin". Đăng xuất gọi `Application.Restart()` để mở lại hộp đăng nhập |
+| `userPanel` | Panel | Cuối cột menu có ảnh đại diện, tên đăng nhập, loại tài khoản và nút Cài đặt |
 | `contentPanel` | Panel, Dock Fill | Chỗ hiện màn hình con, đổi bằng `ShowScreen(screen)` |
 
 Nút đang chọn có nền `#E3F5F1` và chữ đậm. Giữ phím tắt trong `ProcessCmdKey` để chuyển phím bấm cho `StudyScreen` khi màn Học đang mở.
-**Khác bản trước:** menu chia nhóm; "Thư mục" đổi thành "Thư mục của tôi", "Học thẻ" thành "Học lật thẻ"; bỏ dòng "Đã lưu vào máy" vì dữ liệu sẽ nằm trên SQL Server, thay bằng ô tài khoản và nút Đăng xuất; nhãn "MỚI" ở Ghép cặp đổi thành "TÙY CHỌN".
+### Cài đặt
 
-**Xong khi:** admin thấy nhóm QUẢN TRỊ, lan không thấy; bấm từng nút menu thì hiện đúng màn; số ở nút Sổ lỗi đúng; Đăng xuất thì app mở lại hộp đăng nhập.
+Nút bánh răng mở cửa sổ Cài đặt. Tab **Tài khoản** hiển thị tên đăng nhập, loại tài khoản và ngày tham gia, đồng thời cho phép đổi mật khẩu. Tab **Giao diện** lưu chế độ Sáng, Tối hoặc Theo hệ thống trên máy. Nút **Đăng xuất** ở cột tab mở lại hộp đăng nhập.
+
+Trong **Quản trị → Người dùng**, Admin có thể chọn một tài khoản thường và đổi giữa Free Plan và Pro Plan. Màn Cài đặt hiển thị gói mới khi tài khoản đó đăng nhập lại.
 
 ## 1. Tổng quan · `OverviewScreen`
 

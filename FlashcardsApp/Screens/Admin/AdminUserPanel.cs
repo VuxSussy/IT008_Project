@@ -69,6 +69,30 @@ public partial class AdminUserPanel : UserControl
         }
     }
 
+    private void changePlanButton_Click(object? sender, EventArgs e)
+    {
+        if (userGrid.CurrentRow?.DataBoundItem is not UserSummary user) return;
+
+        string nextPlan = user.Role == User.ProPlan ? User.FreePlan : User.ProPlan;
+        var answer = MessageBox.Show(this, $"Đổi gói của {user.Username} sang {nextPlan}?", "Đổi gói tài khoản",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes) return;
+
+        try
+        {
+            if (!UserStore.ChangePlan(user.UserId, user.Role, nextPlan))
+                MessageBox.Show(this, "Gói tài khoản đã thay đổi. Hãy chọn lại tài khoản.", "Đổi gói tài khoản",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LoadUsers();
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không lưu được gói tài khoản. Hãy thử lại.", "Đổi gói tài khoản",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
     private void AdminUserPanel_Load(object sender, EventArgs e)
     {
 

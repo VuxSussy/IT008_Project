@@ -4,6 +4,7 @@ namespace FlashcardsApp;
 public sealed class UserSummary
 {
     public int UserId { get; set; }
+    public string Role { get; set; } = User.FreePlan;
     public string Username { get; set; } = "";
     public DateTime CreatedAt { get; set; }
     public int LearnedCount { get; set; } // số từ đã nhớ

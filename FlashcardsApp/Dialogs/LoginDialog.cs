@@ -15,6 +15,7 @@ public partial class LoginDialog : Form
         InitializeComponent();
         this.StartPosition = FormStartPosition.CenterScreen;
         ToggleMode();
+        StudyTheme.Observe(this);
     }
 
     // Nút Đăng nhập / Đăng ký

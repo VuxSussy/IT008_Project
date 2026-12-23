@@ -165,7 +165,7 @@ public static class ChallengeStore
             SELECT u.Id, u.Username, SUM(r.Score), SUM(r.Seconds),
                    CAST(RANK() OVER (ORDER BY SUM(r.Score) DESC, SUM(r.Seconds)) AS INT)
             FROM ChallengeResults r JOIN Users u ON u.Id = r.UserId
-            WHERE u.Role = 'User' AND r.Day BETWEEN @from AND @to
+            WHERE u.Role IN ('Free Plan', 'Pro Plan') AND r.Day BETWEEN @from AND @to
             GROUP BY u.Id, u.Username
             ORDER BY SUM(r.Score) DESC, SUM(r.Seconds), u.Username
             """, conn);

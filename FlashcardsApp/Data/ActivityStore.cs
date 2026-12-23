@@ -125,7 +125,7 @@ public static class ActivityStore
         using var cmd = new SqlCommand("""
             SELECT Id, Username
             FROM Users
-            WHERE Role = 'User'
+            WHERE Role IN ('Free Plan', 'Pro Plan')
             """, conn);
 
         {

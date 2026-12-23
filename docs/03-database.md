@@ -30,7 +30,7 @@ DailyChallenges: lịch thử thách Admin soạn, mỗi ngày trỏ tới một
 | `Id` | INT, máy tự đánh | |
 | `Username` | NVARCHAR(50), không trùng | Tên đăng nhập. SQL Server so không phân biệt hoa thường nên "Lan" trùng "lan" |
 | `PasswordHash` | VARCHAR(64) | Mật khẩu đã mã hóa SHA-256 của "tên viết thường:mật khẩu", 64 chữ hoa và số. Không bao giờ lưu mật khẩu thật |
-| `Role` | VARCHAR(10) | `'Admin'` hoặc `'User'`. Đăng ký trong app luôn là User |
+| `Role` | VARCHAR(10) | `'Free Plan'`, `'Pro Plan'` hoặc `'Admin'`. Tài khoản đăng ký mới và tài khoản `User` cũ mặc định là `'Free Plan'` |
 | `Rating` | INT, mặc định 0 | Điểm trình độ (#46, tùy chọn). 0 là chưa có |
 | `CreatedAt` | DATETIME2, mặc định giờ tạo | |
 
@@ -217,7 +217,7 @@ public static class Database
             Id           INT IDENTITY PRIMARY KEY,           -- máy tự đánh số
             Username     NVARCHAR(50)  NOT NULL UNIQUE,
             PasswordHash VARCHAR(64)   NOT NULL,
-            Role         VARCHAR(10)   NOT NULL DEFAULT 'User' CHECK (Role IN ('Admin', 'User')),
+            Role         VARCHAR(10)   NOT NULL DEFAULT 'Free Plan' CHECK (Role IN ('Free Plan', 'Pro Plan', 'Admin')),
             Rating       INT           NOT NULL DEFAULT 0,
             CreatedAt    DATETIME2     NOT NULL DEFAULT SYSDATETIME()
         );
@@ -289,13 +289,13 @@ public static class Database
         """;
 
     // 3 tài khoản mẫu, mật khẩu đều là 123456:
-    //   Id 1 admin (Admin), Id 2 lan (User), Id 3 minh (User)
+    //   Id 1 admin (Admin), Id 2 lan (Free Plan), Id 3 minh (Free Plan)
     // Mã hóa bằng HASHBYTES cho khớp với UserStore.HashPassword
     const string SampleDataSql = """
         INSERT INTO Users (Username, PasswordHash, Role) VALUES
             ('admin', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'admin:123456'), 2), 'Admin'),
-            ('lan',   CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'lan:123456'),   2), 'User'),
-            ('minh',  CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'minh:123456'),  2), 'User');
+            ('lan',   CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'lan:123456'),   2), 'Free Plan'),
+            ('minh',  CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'minh:123456'),  2), 'Free Plan');
 
         -- Mỗi người một thư mục "Chưa phân loại"
         INSERT INTO Folders (Name, OwnerId, IsDefault) VALUES

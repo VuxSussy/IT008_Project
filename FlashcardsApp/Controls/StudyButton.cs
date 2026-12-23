@@ -140,8 +140,7 @@ public class StudyButton : Button
         var color = Selected ? StudyTheme.SoftTeal : BackColor;
         if (hovered && Enabled)
         {
-            // Rê chuột vào thì nền tối đi một chút, bấm giữ thì tối hơn nữa
-            color = ControlPaint.Dark(color, pressed ? .08f : .025f);
+            color = StudyTheme.Hover(color, pressed ? .08f : .05f);
         }
         return color;
     }

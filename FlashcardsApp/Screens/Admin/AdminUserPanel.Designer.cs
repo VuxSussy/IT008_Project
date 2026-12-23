@@ -24,6 +24,8 @@ partial class AdminUserPanel
         DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
         userGrid = new DataGridView();
         button_ResetPassword = new StudyButton();
+        changePlanButton = new StudyButton();
+        accountRole = new DataGridViewTextBoxColumn();
         cardPanel1 = new CardPanel();
         username = new DataGridViewTextBoxColumn();
         createdAt = new DataGridViewTextBoxColumn();
@@ -57,7 +59,7 @@ partial class AdminUserPanel
         dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
         userGrid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
         userGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        userGrid.Columns.AddRange(new DataGridViewColumn[] { username, createdAt, streak, score, bestRush, todayChallenge });
+        userGrid.Columns.AddRange(new DataGridViewColumn[] { username, accountRole, createdAt, streak, score, bestRush, todayChallenge });
         dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
         dataGridViewCellStyle3.BackColor = Color.White;
         dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -100,6 +102,22 @@ partial class AdminUserPanel
         button_ResetPassword.UseVisualStyleBackColor = false;
         button_ResetPassword.Click += button_ResetPassword_Click;
         // 
+        // changePlanButton
+        //
+        changePlanButton.Location = new Point(234, 443);
+        changePlanButton.Name = "changePlanButton";
+        changePlanButton.Size = new Size(184, 48);
+        changePlanButton.TabIndex = 4;
+        changePlanButton.Text = "Đổi gói tài khoản";
+        changePlanButton.Click += changePlanButton_Click;
+        //
+        // accountRole
+        //
+        accountRole.DataPropertyName = "Role";
+        accountRole.HeaderText = "GÓI";
+        accountRole.Name = "accountRole";
+        accountRole.ReadOnly = true;
+        //
         // cardPanel1
         // 
         cardPanel1.BackColor = Color.White;
@@ -180,6 +198,7 @@ partial class AdminUserPanel
         BackColor = Color.FromArgb(247, 249, 250);
         Controls.Add(cardPanel1);
         Controls.Add(button_ResetPassword);
+        Controls.Add(changePlanButton);
         Name = "AdminUserPanel";
         Padding = new Padding(1);
         Size = new Size(1040, 800);
@@ -195,6 +214,8 @@ partial class AdminUserPanel
     private DataGridView userGrid;
     private Panel pnlTable;
     private StudyButton button_ResetPassword;
+    private StudyButton changePlanButton;
+    private DataGridViewTextBoxColumn accountRole;
     private CardPanel cardPanel1;
     private DataGridViewTextBoxColumn username;
     private DataGridViewTextBoxColumn createdAt;

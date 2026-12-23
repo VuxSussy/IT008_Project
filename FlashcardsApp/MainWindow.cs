@@ -1,4 +1,5 @@
 using Microsoft.Data.SqlClient;
+using Microsoft.Win32;
 
 namespace FlashcardsApp;
 
@@ -14,6 +15,7 @@ public partial class MainWindow : Form
         InitializeComponent();
         InitializeOverlay();
         menuScrollPanel.Resize += (_, _) => UpdateMenuHeight();
+        StudyTheme.Observe(this);
     }
 
     private void MainWindow_Load(object? sender, EventArgs e)
@@ -25,10 +27,25 @@ public partial class MainWindow : Form
         Size = new Size(width, height);
         CenterToScreen();
 
+        SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
         ShowUser();
         UpdateMenuHeight();
         ShowScreen(new OverviewScreen());
     }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged;
+        base.OnFormClosed(e);
+    }
+
+    private void SystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category == UserPreferenceCategory.General && IsHandleCreated)
+            BeginInvoke(() => StudyTheme.Refresh(this));
+    }
+
+    internal bool ChangeTheme(ThemeMode mode) => StudyTheme.SetMode(mode, this);
 
     // Thu gọn các hàng trên cửa sổ thấp. Ô tài khoản nằm ngoài vùng cuộn.
     private void UpdateMenuHeight()
@@ -59,7 +76,7 @@ public partial class MainWindow : Form
         if (user == null) return;
 
         avatarBox.Text = user.Username;
-        userLabel.Text = user.Username + "\n" + (user.IsAdmin ? "Admin" : "User");
+        userLabel.Text = user.Username + "\n" + user.Role;
         adminButton.Visible = user.IsAdmin;
     }
 
@@ -198,17 +215,33 @@ public partial class MainWindow : Form
         ShowScreen(new AdminScreen());
     }
 
-    // Mở lại app từ đầu: Session mất, Program.cs mở lại hộp đăng nhập (#36)
-    private void logoutButton_Click(object? sender, EventArgs e)
+    private void settingsButton_Click(object? sender, EventArgs e)
     {
-        Application.Restart();
+        int margin = (int)StudyTheme.Scale(this, 24);
+        var screen = Screen.FromControl(this).WorkingArea;
+        var settings = new SettingsScreen { Dock = DockStyle.Fill };
+        using var dialog = new Form
+        {
+            Text = "Flashcards · Cài đặt",
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            ShowInTaskbar = false,
+            ClientSize = new Size(
+                Math.Min((int)StudyTheme.Scale(this, 1080), screen.Width - 2 * margin),
+                Math.Min((int)StudyTheme.Scale(this, 700), screen.Height - 2 * margin))
+        };
+        dialog.Controls.Add(settings);
+        StudyTheme.Observe(dialog);
+        dialog.ShowDialog(this);
     }
 
     // Phím tắt của màn Học: Space để lật thẻ, 1–4 để chọn Quên/Khó/Nhớ/Dễ.
     // Ở màn khác thì không bắt phím, Space và số vẫn gõ vào ô như thường.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (currentScreen is StudyScreen studyScreen && !studyScreen.FolderPickerOpen)
+        if (!settingsButton.Focused && currentScreen is StudyScreen studyScreen && !studyScreen.FolderPickerOpen)
         {
             if (keyData == Keys.Space && studyScreen.CanFlip)
             {
