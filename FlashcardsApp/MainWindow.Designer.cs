@@ -41,7 +41,7 @@ partial class MainWindow
         userPanel = new Panel();
         avatarBox = new AvatarBox();
         userLabel = new Label();
-        logoutButton = new StudyButton();
+        settingsButton = new StudyButton();
         menuBorder = new Panel();
         contentPanel = new Panel();
         menuPanel.SuspendLayout();
@@ -395,7 +395,7 @@ partial class MainWindow
         //
         userPanel.Controls.Add(avatarBox);
         userPanel.Controls.Add(userLabel);
-        userPanel.Controls.Add(logoutButton);
+        userPanel.Controls.Add(settingsButton);
         userPanel.Dock = DockStyle.Bottom;
         userPanel.Location = new Point(16, 732);
         userPanel.Margin = new Padding(0);
@@ -418,21 +418,24 @@ partial class MainWindow
         userLabel.ForeColor = Color.FromArgb(15, 23, 42);
         userLabel.Location = new Point(42, 6);
         userLabel.Name = "userLabel";
-        userLabel.Size = new Size(78, 40);
+        userLabel.AutoEllipsis = true;
+        userLabel.Size = new Size(117, 40);
         userLabel.TabIndex = 1;
-        userLabel.Text = "lan\nUser";
+        userLabel.Text = "lan\nFree Plan";
         userLabel.TextAlign = ContentAlignment.MiddleLeft;
         //
-        // logoutButton
+        // settingsButton
         //
-        logoutButton.Font = new Font("Segoe UI", 9F);
-        logoutButton.ForeColor = Color.FromArgb(51, 65, 85);
-        logoutButton.Location = new Point(122, 11);
-        logoutButton.Name = "logoutButton";
-        logoutButton.Size = new Size(85, 30);
-        logoutButton.TabIndex = 2;
-        logoutButton.Text = "Đăng xuất";
-        logoutButton.Click += logoutButton_Click;
+        settingsButton.AccessibleName = "Cài đặt";
+        settingsButton.BorderVisible = false;
+        settingsButton.Dock = DockStyle.Right;
+        settingsButton.ForeColor = Color.FromArgb(51, 65, 85);
+        settingsButton.IconName = "settings";
+        settingsButton.IconSize = 18;
+        settingsButton.Name = "settingsButton";
+        settingsButton.Size = new Size(44, 52);
+        settingsButton.TabIndex = 2;
+        settingsButton.Click += settingsButton_Click;
         //
         // menuBorder
         // 
@@ -503,7 +506,7 @@ partial class MainWindow
     private Panel userPanel;
     private AvatarBox avatarBox;
     private Label userLabel;
-    private StudyButton logoutButton;
+    private StudyButton settingsButton;
     private Panel menuBorder;
     private Panel contentPanel;
 }

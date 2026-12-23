@@ -32,7 +32,7 @@ public static class RushStore
         using var cmd = new SqlCommand("""
             SELECT u.Id, u.Username, MAX(r.Score), RANK() OVER (ORDER BY MAX(r.Score) DESC)
             FROM Users u JOIN RushResults r ON r.UserId = u.Id
-            WHERE u.Role = 'User'
+            WHERE u.Role IN ('Free Plan', 'Pro Plan')
             GROUP BY u.Id, u.Username
             ORDER BY MAX(r.Score) DESC, u.Username
             """, conn);

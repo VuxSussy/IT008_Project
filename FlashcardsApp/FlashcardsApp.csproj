@@ -52,6 +52,9 @@
     <Compile Update="Screens\Admin\AdminChallengePanel.Designer.cs" DependentUpon="AdminChallengePanel.cs" />
     <Compile Update="Screens\Admin\AdminUserPanel.cs" SubType="UserControl" />
     <Compile Update="Screens\Admin\AdminUserPanel.Designer.cs" DependentUpon="AdminUserPanel.cs" />
+    <Compile Update="Screens\Settings\SettingsScreen.cs" SubType="UserControl" />
+    <Compile Update="Screens\Settings\SettingsScreen.Designer.cs" DependentUpon="SettingsScreen.cs" />
+    <Compile Update="Dialogs\ChangePasswordDialog.cs" SubType="Form" />
     <Compile Update="MainWindow.cs" SubType="Form" />
     <Compile Update="MainWindow.Designer.cs" DependentUpon="MainWindow.cs" />
     <Compile Update="Dialogs\AddCardDialog.Designer.cs" DependentUpon="AddCardDialog.cs" />

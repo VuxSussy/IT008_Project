@@ -73,17 +73,17 @@ public static class UserStore
         return false;
     }
 
-    // Tạo tài khoản quyền User và một thư mục "Chưa phân loại" (IsDefault = 1) cho người đó.
+    // Tạo tài khoản Free Plan và một thư mục "Chưa phân loại" (IsDefault = 1) cho người đó.
     // Ai gọi: LoginDialog, nút Đăng ký (sau khi đã kiểm tra ô nhập).
     public static void Register(string username, string password)
     {
-        // TODO (#36): INSERT INTO Users (Username, PasswordHash, Role) VALUES (@username, @hash, 'User');
+        // TODO (#36): INSERT INTO Users (Username, PasswordHash, Role) VALUES (@username, @hash, 'Free Plan');
         // lấy Id vừa tạo bằng SCOPE_IDENTITY(), rồi INSERT INTO Folders (Name, OwnerId, IsDefault) VALUES (N'Chưa phân loại', @id, 1)
         using (SqlConnection conn = new SqlConnection(Database.ConnectionString))
         {
             conn.Open();
             string sql = @"INSERT INTO Users (Username, PasswordHash, Role)
-                        VALUES (@username, @hash, 'User');
+                        VALUES (@username, @hash, 'Free Plan');
                         DECLARE @id INT = SCOPE_IDENTITY();
                         INSERT INTO Folders (Name, OwnerId, IsDefault)
                         VALUES (N'Chưa phân loại', @id, 1);";
@@ -97,12 +97,12 @@ public static class UserStore
         }
     }
 
-    // Mọi tài khoản User kèm số liệu học, cho tab Quản trị · Người dùng.
+    // Mọi tài khoản Free Plan và Pro Plan kèm số liệu học, cho tab Quản trị · Người dùng.
     public static List<UserSummary> GetAllUsers()
     {
         var users = new List<UserSummary>();
 
-        // TODO (#44): đọc các dòng Role = 'User', kèm số từ đã nhớ (CardProgress, LastRating >= 3),
+        // TODO (#44): đọc các dòng Role IN ('Free Plan', 'Pro Plan'), kèm số từ đã nhớ (CardProgress, LastRating >= 3),
         // chuỗi ngày (ActivityStore.GetStreakRanking), kỷ lục đua từ (MAX của RushResults) và điểm thử thách hôm nay
         using var conn = new SqlConnection(Database.ConnectionString);
         using var cmd = new SqlCommand("""
@@ -110,13 +110,14 @@ public static class UserStore
                 COUNT(  DISTINCT CASE WHEN cp.LastRating >= 3 THEN cp.CardId END),
                 ISNULL( MAX( r.Score ), 0),
                 cr.Score,
-                cr.Total
+                cr.Total,
+                u.Role
             FROM Users u 
                 LEFT JOIN CardProgress cp ON u.Id = cp.UserId
                 LEFT JOIN RushResults r ON u.Id = r.UserId
                 LEFT JOIN ChallengeResults cr ON cr.UserId = u.Id AND cr.Day = CAST(GETDATE() AS date)
-            WHERE u.Role = 'User'
-            GROUP BY u.Id, u.Username, u.CreatedAt, cr.Score, cr.Total
+            WHERE u.Role IN ('Free Plan', 'Pro Plan')
+            GROUP BY u.Id, u.Username, u.CreatedAt, cr.Score, cr.Total, u.Role
             ORDER BY u.Id
             """, conn);
 
@@ -132,6 +133,7 @@ public static class UserStore
                 UserId = reader.GetInt32(0),
                 Username = reader.GetString(1),
                 CreatedAt = reader.GetDateTime(2),
+                Role = reader.GetString(7),
                 LearnedCount = reader.GetInt32(3),
                 BestRush = reader.GetInt32(4),
                 TodayScore = reader.IsDBNull(5) ? "-"
@@ -149,6 +151,39 @@ public static class UserStore
             }
         }
         return users;
+    }
+
+    internal static bool ChangePassword(User user, string currentPassword, string newPassword)
+    {
+        if (Session.CurrentUser?.Id != user.Id) throw new UnauthorizedAccessException();
+
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            UPDATE dbo.Users SET PasswordHash = @newHash
+            WHERE Id = @id AND PasswordHash = @currentHash;
+            """, conn);
+        cmd.Parameters.AddWithValue("@id", user.Id);
+        cmd.Parameters.Add("@currentHash", System.Data.SqlDbType.VarChar, 64).Value = HashPassword(user.Username, currentPassword);
+        cmd.Parameters.Add("@newHash", System.Data.SqlDbType.VarChar, 64).Value = HashPassword(user.Username, newPassword);
+        conn.Open();
+        return cmd.ExecuteNonQuery() == 1;
+    }
+
+    internal static bool ChangePlan(int userId, string currentPlan, string newPlan)
+    {
+        if (Session.CurrentUser?.IsAdmin != true) throw new UnauthorizedAccessException();
+        if (newPlan is not (User.FreePlan or User.ProPlan)) throw new ArgumentOutOfRangeException(nameof(newPlan));
+
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            UPDATE dbo.Users SET Role = @plan
+            WHERE Id = @id AND Role = @currentPlan AND Role IN ('Free Plan', 'Pro Plan');
+            """, conn);
+        cmd.Parameters.AddWithValue("@id", userId);
+        cmd.Parameters.Add("@currentPlan", System.Data.SqlDbType.VarChar, 10).Value = currentPlan;
+        cmd.Parameters.Add("@plan", System.Data.SqlDbType.VarChar, 10).Value = newPlan;
+        conn.Open();
+        return cmd.ExecuteNonQuery() == 1;
     }
 
     // Đặt mật khẩu về 123456. Ai gọi: AdminUserPanel, nút Đặt lại mật khẩu (sau khi hỏi lại).

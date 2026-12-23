@@ -57,7 +57,7 @@ public class InputPanel : CardPanel
 
         if (!ContainsFocus) return;
 
-        using var pen = new Pen(StudyTheme.Teal, StudyTheme.Scale(this, 1.5f));
+        using var pen = new Pen(StudyTheme.AccentText, StudyTheme.Scale(this, 1.5f));
         using var path = StudyTheme.RoundedRectangle(new RectangleF(1, 1, Width - 2, Height - 2), StudyTheme.Scale(this, 12));
         e.Graphics.DrawPath(pen, path);
     }
