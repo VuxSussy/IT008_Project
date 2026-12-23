@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Microsoft.Data.SqlClient;
+
 namespace FlashcardsApp;
 
 // Màn Ghép cặp (tùy chọn). Xem docs/04-gui.md.
@@ -21,39 +24,47 @@ public partial class MatchScreen : UserControl
     // Lấy ngẫu nhiên 6 từ, xáo cột nghĩa, đặt lại giờ và số lần nhầm. Gọi khi mở màn và nút Chơi lại.
     private void NewGame()
     {
-        var allCards = FlashcardStore.GetAll();
-        if (allCards.Count < 6)
+        try
         {
-            instructionLabel.Text = "Cần ít nhất 6 từ để chơi ghép cặp.";
-            wordTable.Controls.Clear();
-            meaningTable.Controls.Clear();
+            var allCards = FlashcardStore.GetAll();
+            if (allCards.Count < 6)
+            {
+                instructionLabel.Text = "Cần ít nhất 6 từ để chơi ghép cặp.";
+                wordTable.Controls.Clear();
+                meaningTable.Controls.Clear();
+                matchedLabel.Text = "Đã ghép 0/6";
+                wrongCountLabel.Text = "Ghép nhầm 0";
+                timeLabel.Text = "Thời gian 00:00";
+                matchTimer.Stop();
+                return;
+            }
+
+            cards = allCards.OrderBy(_ => random.Next()).Take(6).ToList();
+            selectedCard = null;
+            selectedButton = null;
+            matchedCount = 0;
+            wrongCount = 0;
+            elapsedSeconds = 0;
+            gameFinished = false;
             matchedLabel.Text = "Đã ghép 0/6";
             wrongCountLabel.Text = "Ghép nhầm 0";
             timeLabel.Text = "Thời gian 00:00";
-            matchTimer.Stop();
-            return;
+            instructionLabel.Text = "Bấm một từ tiếng Anh, rồi bấm nghĩa đúng của nó. Ghép hết 6 cặp để xem thời gian.";
+
+            wordTable.Controls.Clear();
+            meaningTable.Controls.Clear();
+            foreach (var card in cards)
+                wordTable.Controls.Add(CreateMatchButton(card, true));
+            foreach (var card in cards.OrderBy(_ => random.Next()))
+                meaningTable.Controls.Add(CreateMatchButton(card, false));
+
+            matchTimer.Start();
         }
-
-        cards = allCards.OrderBy(_ => random.Next()).Take(6).ToList();
-        selectedCard = null;
-        selectedButton = null;
-        matchedCount = 0;
-        wrongCount = 0;
-        elapsedSeconds = 0;
-        gameFinished = false;
-        matchedLabel.Text = "Đã ghép 0/6";
-        wrongCountLabel.Text = "Ghép nhầm 0";
-        timeLabel.Text = "Thời gian 00:00";
-        instructionLabel.Text = "Bấm một từ tiếng Anh, rồi bấm nghĩa đúng của nó. Ghép hết 6 cặp để xem thời gian.";
-
-        wordTable.Controls.Clear();
-        meaningTable.Controls.Clear();
-        foreach (var card in cards)
-            wordTable.Controls.Add(CreateMatchButton(card, true));
-        foreach (var card in cards.OrderBy(_ => random.Next()))
-            meaningTable.Controls.Add(CreateMatchButton(card, false));
-
-        matchTimer.Start();
+        catch (Exception ex) when (ex is SqlException or IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+        {
+            MessageBox.Show(this, "Không đọc được dữ liệu. Hãy tắt app, mở lại rồi thử lần nữa.\n\n" + ex.Message,
+                "Ghép cặp", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private Button CreateMatchButton(Flashcard card, bool isWord)

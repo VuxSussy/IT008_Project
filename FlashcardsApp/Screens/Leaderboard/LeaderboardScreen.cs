@@ -130,7 +130,7 @@ public partial class LeaderboardScreen : UserControl
         }
         catch (SqlException ex)
         {
-            MessageBox.Show(this, "Lỗi khi đọc dữ liệu\n\n" + ex.Message,
+            MessageBox.Show(this, "Không đọc được dữ liệu\n\n" + ex.Message,
                 "Bảng xếp hạng", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
@@ -167,7 +167,7 @@ public partial class LeaderboardScreen : UserControl
     //Tô màu button đang chọn
     private void formatButton_activate(System.Windows.Forms.Button button)
     {
-        button.BackColor = StudyTheme.Slate;
+        button.BackColor = StudyTheme.DarkTeal;
         button.ForeColor = StudyTheme.Canvas;
     }
     //Reset màu button đang chọn
