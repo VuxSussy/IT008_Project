@@ -6,8 +6,13 @@ public partial class AdminScreen : UserControl
 {
     private StudyButton? selectedTab;
 
-    public AdminScreen()
+    private int? selectedCourseId;
+
+    public AdminScreen() : this(null) { }
+
+    internal AdminScreen(int? initialCourseId)
     {
+        selectedCourseId = initialCourseId;
         InitializeComponent();
     }
 
@@ -37,7 +42,11 @@ public partial class AdminScreen : UserControl
         }
 
         if (tabContentPanel.Controls.Count > 0)
+        {
+            if (tabContentPanel.Controls[0] is AdminCoursePanel coursePanel)
+                selectedCourseId = coursePanel.SelectedCourseId;
             tabContentPanel.Controls[0].Dispose();
+        }
 
         panel.Dock = DockStyle.Fill;
         tabContentPanel.Controls.Add(panel);
@@ -57,7 +66,7 @@ public partial class AdminScreen : UserControl
     }
 
     private void courseButton_Click(object? sender, EventArgs e)
-        => ShowTab(courseButton, "Tạo hoặc chọn khóa ở bên trái, rồi chọn thư mục để thêm thành bài học.", () => new AdminCoursePanel());
+        => ShowTab(courseButton, "Tạo hoặc chọn khóa ở bên trái, rồi chọn thư mục để thêm thành bài học.", () => new AdminCoursePanel(selectedCourseId));
 
     private void seasonButton_Click(object? sender, EventArgs e)
         => ShowTab(seasonButton, "Chọn thư mục và khoảng ngày hiển thị. Chọn một dòng trong bảng để sửa lịch đã lưu.", () => new AdminSeasonPanel());

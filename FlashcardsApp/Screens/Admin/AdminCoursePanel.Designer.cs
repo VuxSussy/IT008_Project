@@ -261,11 +261,11 @@ partial class AdminCoursePanel
         lessonsLayout.BackColor = Color.White;
         lessonsLayout.ColumnCount = 1;
         lessonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        lessonsLayout.Controls.Add(lessonPanel, 0, 3);
+        lessonsLayout.Controls.Add(lessonPanel, 0, 4);
         lessonsLayout.Controls.Add(lessonsTitleLabel, 0, 0);
         lessonsLayout.Controls.Add(addLessonLayout, 0, 1);
         lessonsLayout.Controls.Add(folderStatusLabel, 0, 2);
-        lessonsLayout.Controls.Add(noteLabel, 0, 4);
+        lessonsLayout.Controls.Add(noteLabel, 0, 3);
         lessonsLayout.Dock = DockStyle.Fill;
         lessonsLayout.Location = new Point(5, 5);
         lessonsLayout.Margin = new Padding(8, 0, 0, 0);
@@ -275,8 +275,8 @@ partial class AdminCoursePanel
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
         lessonsLayout.Size = new Size(611, 684);
         lessonsLayout.TabIndex = 2;
         // 
@@ -359,7 +359,6 @@ partial class AdminCoursePanel
         // 
         // noteLabel
         // 
-        noteLabel.BackColor = Color.FromArgb(247, 249, 250);
         noteLabel.Dock = DockStyle.Fill;
         noteLabel.ForeColor = Color.FromArgb(51, 65, 85);
         noteLabel.Location = new Point(17, 634);
@@ -367,7 +366,7 @@ partial class AdminCoursePanel
         noteLabel.Padding = new Padding(8, 0, 0, 0);
         noteLabel.Size = new Size(577, 36);
         noteLabel.TabIndex = 4;
-        noteLabel.Text = "Dùng ↑ và ↓ để đổi thứ tự bài. Sửa từ trong Thư mục của tôi.";
+        noteLabel.Text = "Dùng ↑ và ↓ để đổi thứ tự bài.";
         noteLabel.TextAlign = ContentAlignment.MiddleLeft;
         // 
         // AdminCoursePanel

@@ -6,10 +6,17 @@ namespace FlashcardsApp;
 
 public partial class AdminCoursePanel : UserControl
 {
-    public AdminCoursePanel()
+    private readonly int? initialCourseId;
+
+    public AdminCoursePanel() : this(null) { }
+
+    internal AdminCoursePanel(int? initialCourseId)
     {
+        this.initialCourseId = initialCourseId;
         InitializeComponent();
     }
+
+    internal int? SelectedCourseId => SelectedCourse?.Id;
 
     private Course? SelectedCourse => courseListBox.SelectedItem as Course;
     private Folder? SelectedFolder => folderComboBox.SelectedItem is Folder { Id: > 0 } folder ? folder : null;
@@ -19,7 +26,7 @@ public partial class AdminCoursePanel : UserControl
         base.OnLoad(e);
         if (DesignMode) return;
 
-        Run(() => LoadCourses());
+        Run(() => LoadCourses(initialCourseId));
     }
 
     private void LoadCourses(int? selectedId = null)
@@ -29,9 +36,8 @@ public partial class AdminCoursePanel : UserControl
         try
         {
             courseListBox.DataSource = courses;
-            courseListBox.SelectedIndex = selectedId is int id
-                ? courses.FindIndex(course => course.Id == id)
-                : courses.Count > 0 ? 0 : -1;
+            int requestedIndex = selectedId.HasValue ? courses.FindIndex(course => course.Id == selectedId) : -1;
+            courseListBox.SelectedIndex = courses.Count == 0 ? -1 : Math.Max(0, requestedIndex);
         }
         finally
         {
@@ -74,7 +80,9 @@ public partial class AdminCoursePanel : UserControl
             }
 
             var lessons = CourseStore.GetLessons(course.Id);
-            var folders = FolderStore.GetMine().Where(folder => folder.CourseId == null).ToList();
+            var myFolders = FolderStore.GetMine();
+            var editableFolderIds = myFolders.Select(folder => folder.Id).ToHashSet();
+            var folders = myFolders.Where(folder => folder.CourseId == null).ToList();
 
             if (lessons.Count == 0)
                 AddLessonMessage("Khóa học chưa có bài.");
@@ -87,13 +95,15 @@ public partial class AdminCoursePanel : UserControl
                 var row = new TableLayoutPanel
                 {
                     BackColor = StudyTheme.Canvas,
-                    ColumnCount = 4,
+                    ColumnCount = 5,
+                    TabIndex = i,
                     Dock = DockStyle.Top,
                     Height = ScaleSize(54),
                     Padding = new Padding(ScaleSize(8), 0, ScaleSize(4), 0),
                     RowCount = 1
                 };
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(75)));
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(44)));
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(44)));
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(52)));
@@ -107,19 +117,35 @@ public partial class AdminCoursePanel : UserControl
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleLeft
                 };
-                var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 0 };
-                var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 1 };
-                var removeButton = new StudyButton { Text = "Gỡ", Dock = DockStyle.Fill, TabIndex = 2 };
+                var editWordsButton = new StudyButton
+                {
+                    Text = "Sửa từ",
+                    AccessibleName = $"Mở thư mục của bài {title}",
+                    Dock = DockStyle.Fill,
+                    Enabled = editableFolderIds.Contains(lesson.FolderId),
+                    TabIndex = 0
+                };
+                var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 1 };
+                var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 2 };
+                var removeButton = new StudyButton { Text = "Gỡ", Dock = DockStyle.Fill, TabIndex = 3 };
                 upButton.AccessibleName = $"Đưa {title} lên";
                 downButton.AccessibleName = $"Đưa {title} xuống";
                 removeButton.AccessibleName = $"Gỡ {title} khỏi khóa";
-                upButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, -1), "Đã đưa bài lên.");
-                downButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, 1), "Đã đưa bài xuống.");
-                removeButton.Click += (_, _) => ChangeLessons(() => CourseStore.RemoveLesson(lesson.FolderId), "Đã gỡ bài khỏi khóa. Thư mục vẫn được giữ.");
+                editWordsButton.Click += (_, _) => (FindForm() as MainWindow)?.OpenFolders(lesson.FolderId, course.Id);
+                upButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, -1), $"Đã đưa “{title}” lên.");
+                downButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, 1), $"Đã đưa “{title}” xuống.");
+                removeButton.Click += (_, _) =>
+                {
+                    var answer = MessageBox.Show(this, $"Gỡ “{title}” khỏi khóa? Thư mục và các từ bên trong vẫn được giữ.",
+                        "Gỡ bài khỏi khóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                    if (answer == DialogResult.Yes)
+                        ChangeLessons(() => CourseStore.RemoveLesson(lesson.FolderId), $"Đã gỡ “{title}” khỏi khóa.");
+                };
                 row.Controls.Add(label, 0, 0);
-                row.Controls.Add(upButton, 1, 0);
-                row.Controls.Add(downButton, 2, 0);
-                row.Controls.Add(removeButton, 3, 0);
+                row.Controls.Add(editWordsButton, 1, 0);
+                row.Controls.Add(upButton, 2, 0);
+                row.Controls.Add(downButton, 3, 0);
+                row.Controls.Add(removeButton, 4, 0);
                 lessonPanel.Controls.Add(row);
                 row.BringToFront();
             }

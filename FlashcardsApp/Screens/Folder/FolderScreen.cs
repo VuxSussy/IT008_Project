@@ -17,7 +17,9 @@ public partial class FolderScreen : UserControl
     private Dictionary<int, string> courseTitles = new();
     public event Action<bool>? OverlayRequested; // Sự kiện để làm mờ main screen
 
-    public FolderScreen()
+    public FolderScreen() : this(null) { }
+
+    internal FolderScreen(int? folderId)
     {
         InitializeComponent();
 
@@ -39,8 +41,10 @@ public partial class FolderScreen : UserControl
         this.importButton.Click += importButton_Click;
         this.leftPanel.Resize += (_, _) => UpdateFolderLayout();
 
-        if (!DesignMode) LoadFolders();
+        if (!DesignMode) LoadFolders(folderId);
     }
+
+    internal int? SelectedFolderId => selectedFolder?.Id;
 
     public void LoadFolders()
     {
