@@ -7,6 +7,8 @@ namespace FlashcardsApp;
 // Xem docs/04-gui.md.
 public partial class AdminUserPanel : UserControl
 {
+    private List<UserSummary> users = [];
+
     private UserSummary? SelectedUser => userGrid.SelectedRows.Count == 0
         ? null : userGrid.SelectedRows[0].DataBoundItem as UserSummary;
 
@@ -18,6 +20,10 @@ public partial class AdminUserPanel : UserControl
         userGrid.AutoGenerateColumns = false;
         userGrid.MultiSelect = false;
         userGrid.SelectionChanged += (_, _) => UpdateSelection();
+        planFilter.Items.AddRange(["Tất cả gói", User.FreePlan, User.ProPlan]);
+        planFilter.SelectedIndex = 0;
+        userSearch.TextChanged += (_, _) => ApplyFilter(SelectedUser?.UserId);
+        planFilter.SelectedIndexChanged += (_, _) => ApplyFilter(SelectedUser?.UserId);
     }
 
     protected override void OnLoad(EventArgs e)
@@ -37,8 +43,16 @@ public partial class AdminUserPanel : UserControl
 
     private void LoadUsers(int? selectedId = null)
     {
-        var users = UserStore.GetAllUsers();
-        userGrid.DataSource = users;
+        users = UserStore.GetAllUsers();
+        ApplyFilter(selectedId);
+    }
+
+    private void ApplyFilter(int? selectedId)
+    {
+        string query = userSearch.Text.Trim();
+        string? plan = planFilter.SelectedIndex > 0 ? planFilter.SelectedItem as string : null;
+        userGrid.DataSource = users.Where(user => user.Username.Contains(query, StringComparison.OrdinalIgnoreCase)
+            && (plan == null || user.Role == plan)).ToList();
         userGrid.CurrentCell = null;
         userGrid.ClearSelection();
         foreach (DataGridViewRow row in userGrid.Rows)
@@ -57,31 +71,64 @@ public partial class AdminUserPanel : UserControl
         changePlanButton.Enabled = button_ResetPassword.Enabled = user != null;
         changePlanButton.Text = user == null ? "Đổi gói tài khoản" : $"Chuyển sang {OtherPlan(user)}";
         selectionLabel.Text = user != null ? $"{user.Username} · {user.Role}"
-            : userGrid.Rows.Count == 0 ? "Chưa có tài khoản Free Plan hoặc Pro Plan." : "Chưa chọn tài khoản.";
+            : userGrid.Rows.Count > 0 ? "Chọn một tài khoản để thao tác."
+            : users.Count == 0 ? "Chưa có tài khoản Free Plan hoặc Pro Plan." : "Không có tài khoản khớp bộ lọc.";
     }
 
     private static string OtherPlan(UserSummary user) => user.Role == User.ProPlan ? User.FreePlan : User.ProPlan;
 
-    // Nút Đặt lại mật khẩu, với dòng đang chọn trong userGrid
     private void ResetPassword(UserSummary user)
     {
-        var answer = MessageBox.Show(this, $"Đặt lại mật khẩu của {user.Username} về 123456?", "Đặt lại mật khẩu",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        var answer = MessageBox.Show(this,
+            $"Tạo mật khẩu tạm cho {user.Username}? Mật khẩu hiện tại sẽ hết hiệu lực ngay.",
+            "Tạo mật khẩu tạm", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 
-        // TODO (#44): gọi UserStore.ResetPassword(user.UserId) trong try/catch, lỗi thì báo bằng câu tiếng Việt (docs/02 quy tắc 3)
         try
         {
-            UserStore.ResetPassword(user.UserId);
+            string? password = UserStore.CreateTemporaryPassword(user.UserId);
+            if (password == null)
+            {
+                MessageBox.Show(this, "Không thể cấp mật khẩu tạm cho tài khoản này.", "Tạo mật khẩu tạm",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            MessageBox.Show(this, $"Đã đặt lại mật khẩu của {user.Username} về 123456.", "Đặt lại mật khẩu",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var dialog = new Form
+            {
+                Text = $"Mật khẩu tạm của {user.Username}",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ShowInTaskbar = false,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                AutoScaleDimensions = new SizeF(96, 96),
+                AutoScaleMode = AutoScaleMode.Dpi,
+                ClientSize = new Size(420, 136),
+                Padding = new Padding(16)
+            };
+            var notice = new Label
+            {
+                Text = "Mật khẩu tạm có hiệu lực 30 phút. Người dùng phải đổi mật khẩu trước khi vào app.",
+                Dock = DockStyle.Top, Height = 45
+            };
+            var passwordField = new TextBox
+            {
+                Text = password, ReadOnly = true, Dock = DockStyle.Top, AccessibleName = "Mật khẩu tạm"
+            };
+            var closeButton = new StudyButton { Text = "Đóng", Dock = DockStyle.Bottom, DialogResult = DialogResult.OK };
+            dialog.Controls.Add(passwordField);
+            dialog.Controls.Add(notice);
+            dialog.Controls.Add(closeButton);
+            dialog.AcceptButton = dialog.CancelButton = closeButton;
+            dialog.Shown += (_, _) => { passwordField.Focus(); passwordField.SelectAll(); };
+            StudyTheme.Observe(dialog);
+            dialog.ShowDialog(this);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is SqlException or UnauthorizedAccessException)
         {
-            Debug.WriteLine(ex); // giữ chi tiết lỗi cho dev, không cho người dùng thấy
-
-            MessageBox.Show(this, "Không thể đặt lại mật khẩu. Vui lòng thử lại sau.", "Lỗi",
+            Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không thể cấp mật khẩu tạm. Hãy thử lại.", "Tạo mật khẩu tạm",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

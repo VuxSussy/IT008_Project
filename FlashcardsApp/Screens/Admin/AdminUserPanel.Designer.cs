@@ -25,6 +25,9 @@ partial class AdminUserPanel
         userGrid = new DataGridView();
         accountActions = new FlowLayoutPanel();
         selectionLabel = new Label();
+        userFilters = new TableLayoutPanel();
+        userSearch = new TextBox();
+        planFilter = new ComboBox();
         button_ResetPassword = new StudyButton();
         changePlanButton = new StudyButton();
         accountRole = new DataGridViewTextBoxColumn();
@@ -100,7 +103,7 @@ partial class AdminUserPanel
         button_ResetPassword.Size = new Size(222, 48);
         button_ResetPassword.TabIndex = 1;
         button_ResetPassword.Enabled = false;
-        button_ResetPassword.Text = "Đặt lại mật khẩu";
+        button_ResetPassword.Text = "Tạo mật khẩu tạm";
         button_ResetPassword.TextAlign = ContentAlignment.MiddleLeft;
         button_ResetPassword.UseVisualStyleBackColor = false;
         button_ResetPassword.Click += button_ResetPassword_Click;
@@ -131,7 +134,7 @@ partial class AdminUserPanel
         cardPanel1.Name = "cardPanel1";
         cardPanel1.Padding = new Padding(6);
         cardPanel1.Size = new Size(1038, 436);
-        cardPanel1.TabIndex = 0;
+        cardPanel1.TabIndex = 1;
         // 
         // username
         // 
@@ -202,7 +205,7 @@ partial class AdminUserPanel
         accountActions.Dock = DockStyle.Top;
         accountActions.Height = 56;
         accountActions.Name = "accountActions";
-        accountActions.TabIndex = 1;
+        accountActions.TabIndex = 2;
         //
         // selectionLabel
         //
@@ -213,6 +216,26 @@ partial class AdminUserPanel
         selectionLabel.TextAlign = ContentAlignment.MiddleLeft;
         selectionLabel.UseMnemonic = false;
         //
+        // userFilters
+        //
+        userFilters.ColumnCount = 2;
+        userFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        userFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 158F));
+        userFilters.Controls.Add(userSearch, 0, 0);
+        userFilters.Controls.Add(planFilter, 1, 0);
+        userFilters.Dock = DockStyle.Top;
+        userFilters.Height = 40;
+        userFilters.Name = "userFilters";
+        userFilters.TabIndex = 0;
+        userSearch.AccessibleName = "Tìm tên đăng nhập";
+        userSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        userSearch.PlaceholderText = "Tìm tên đăng nhập";
+        userSearch.TabIndex = 0;
+        planFilter.AccessibleName = "Lọc theo gói";
+        planFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        planFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+        planFilter.TabIndex = 1;
+        //
         // AdminUserPanel
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -221,6 +244,7 @@ partial class AdminUserPanel
         Controls.Add(cardPanel1);
         Controls.Add(accountActions);
         Controls.Add(selectionLabel);
+        Controls.Add(userFilters);
         Name = "AdminUserPanel";
         Padding = new Padding(1);
         Size = new Size(1040, 800);
@@ -236,6 +260,9 @@ partial class AdminUserPanel
     private DataGridView userGrid;
     private FlowLayoutPanel accountActions;
     private Label selectionLabel;
+    private TableLayoutPanel userFilters;
+    private TextBox userSearch;
+    private ComboBox planFilter;
     private Panel pnlTable;
     private StudyButton button_ResetPassword;
     private StudyButton changePlanButton;

@@ -183,7 +183,7 @@ public static class FolderStore
     
     public static void SetSeason(int id, DateTime start, DateTime end)
     {
-        // TODO (#43): UPDATE Folders SET StartDate = @start, EndDate = @end, CourseId = NULL, LessonOrder = NULL WHERE Id = @id
+        if (Session.CurrentUser is not { IsAdmin: true } admin) throw new UnauthorizedAccessException();
         using var conn = new SqlConnection(Database.ConnectionString);
         conn.Open();
 
@@ -194,10 +194,11 @@ public static class FolderStore
             int? courseId;
 
             using (var cmd = new SqlCommand(
-                "SELECT CourseId FROM Folders WHERE Id = @id",
+                "SELECT CourseId FROM Folders WHERE Id = @id AND OwnerId = @ownerId",
                 conn, tran))
             {
                 cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@ownerId", admin.Id);
                 courseId = cmd.ExecuteScalar() as int?;
             }
 
@@ -207,13 +208,14 @@ public static class FolderStore
                 EndDate = @end,
                 CourseId = NULL,
                 LessonOrder = NULL
-            WHERE Id = @id
+            WHERE Id = @id AND OwnerId = @ownerId
             """, conn, tran))
             {
                 cmd.Parameters.AddWithValue("@id", id);
                 cmd.Parameters.AddWithValue("@start", start.Date);
                 cmd.Parameters.AddWithValue("@end", end.Date);
-                cmd.ExecuteNonQuery();
+                cmd.Parameters.AddWithValue("@ownerId", admin.Id);
+                if (cmd.ExecuteNonQuery() != 1) throw new UnauthorizedAccessException();
             }
 
             if (courseId.HasValue)
@@ -249,17 +251,18 @@ public static class FolderStore
     // Bỏ hai ngày: User không thấy thư mục này nữa, từ sai vẫn nằm trong sổ lỗi.
     public static void ClearSeason(int id)
     {
-        // TODO (#43): UPDATE Folders SET StartDate = NULL, EndDate = NULL WHERE Id = @id
+        if (Session.CurrentUser is not { IsAdmin: true } admin) throw new UnauthorizedAccessException();
         using var conn = new SqlConnection(Database.ConnectionString);
         using var cmd = new SqlCommand("""
             UPDATE Folders
             SET StartDate = NULL,
                 EndDate = NULL
-            WHERE Id = @id
+            WHERE Id = @id AND OwnerId = @ownerId
             """, conn);
         cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@ownerId", admin.Id);
         conn.Open();
-        cmd.ExecuteNonQuery();
+        if (cmd.ExecuteNonQuery() != 1) throw new UnauthorizedAccessException();
     }
 
     // Thư mục có hôm nay nằm trong khoảng ngày, tính cả ngày đầu và ngày cuối.

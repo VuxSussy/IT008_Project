@@ -359,7 +359,8 @@ Ngày để "Tự chọn" thì app lấy từ mọi bài và thư mục theo mù
 
 | Tên | Loại | Làm gì |
 |---|---|---|
-| `userGrid` | DataGridView | `UserStore.GetAllUsers()`: Tên, Ngày tạo, Đã nhớ, Chuỗi ngày, Kỷ lục đua từ, Thử thách hôm nay. Chỉ tài khoản User |
-| `resetPasswordButton` | Button | Chọn một dòng rồi bấm: hỏi lại bằng MessageBox (đã viết sẵn) "Đặt lại mật khẩu của lan về 123456?", Có thì gọi `UserStore.ResetPassword` |
+| `userGrid` | DataGridView | `UserStore.GetAllUsers()`: Tên, Ngày tạo, Đã nhớ, Chuỗi ngày, Kỷ lục đua từ, Thử thách hôm nay. Tài khoản Free Plan và Pro Plan |
+| `userSearch`, `planFilter` | TextBox, ComboBox | Tìm tên đăng nhập và lọc theo gói |
+| `button_ResetPassword` | Button | Chọn một tài khoản và xác nhận cấp mật khẩu tạm có hiệu lực 30 phút |
 
-**Xong khi:** thấy lan và minh với số khớp màn Tổng quan của từng người; đặt lại mật khẩu lan rồi đăng nhập lan/123456 được.
+**Xong khi:** thấy lan và minh với số khớp màn Tổng quan của từng người; tài khoản thử phải đổi mật khẩu tạm trước khi vào app. Mật khẩu tạm mất hiệu lực sau khi đổi thành công.

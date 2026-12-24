@@ -65,7 +65,12 @@ public partial class AdminChallengePanel : UserControl
         statusLabel.Text = "Chọn Tự chọn để app lấy từ các bài học và thư mục theo mùa đang diễn ra.";
     }
 
-    private string CountText(int id) => id == 0 ? "—" : counts.GetValueOrDefault(id).ToString();
+    private string CountText(int id)
+    {
+        if (id == 0) return "—";
+        int count = counts.GetValueOrDefault(id);
+        return count < ChallengeStore.MinimumWordCount ? $"{count} · Chưa đủ (cần {ChallengeStore.MinimumWordCount})" : count.ToString();
+    }
 
     private void CommitChoice(object? sender, EventArgs e)
     {

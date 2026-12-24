@@ -115,9 +115,10 @@ public partial class AdminSeasonPanel : UserControl
             LoadSeasons(folder.Id);
             noteLabel.Text = $"Đã lưu lịch cho “{folder.Name}”.";
         }
-        catch (SqlException ex)
+        catch (Exception ex) when (ex is SqlException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Không lưu được ngày theo mùa. Vui lòng thử lại.\n\n" + ex.Message,
+            System.Diagnostics.Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không lưu được lịch theo mùa. Kiểm tra thư mục rồi thử lại.",
                 "Theo mùa", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -154,9 +155,10 @@ public partial class AdminSeasonPanel : UserControl
             LoadSeasons(option.Folder.Id);
             noteLabel.Text = $"Đã gỡ lịch của “{option.Folder.Name}”.";
         }
-        catch (SqlException ex)
+        catch (Exception ex) when (ex is SqlException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Không bỏ được ngày theo mùa. Vui lòng thử lại.\n\n" + ex.Message,
+            System.Diagnostics.Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không bỏ được lịch theo mùa. Kiểm tra thư mục rồi thử lại.",
                 "Theo mùa", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

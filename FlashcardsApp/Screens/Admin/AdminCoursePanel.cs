@@ -103,10 +103,10 @@ public partial class AdminCoursePanel : UserControl
                     RowCount = 1
                 };
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-                row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(75)));
+                row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(94)));
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(44)));
                 row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(44)));
-                row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(52)));
+                row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ScaleSize(64)));
                 row.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
                 var label = new Label
@@ -120,6 +120,7 @@ public partial class AdminCoursePanel : UserControl
                 var editWordsButton = new StudyButton
                 {
                     Text = "Sửa từ",
+                    Font = Font,
                     AccessibleName = $"Mở thư mục của bài {title}",
                     Dock = DockStyle.Fill,
                     Enabled = editableFolderIds.Contains(lesson.FolderId),
@@ -127,7 +128,7 @@ public partial class AdminCoursePanel : UserControl
                 };
                 var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 1 };
                 var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 2 };
-                var removeButton = new StudyButton { Text = "Gỡ", Dock = DockStyle.Fill, TabIndex = 3 };
+                var removeButton = new StudyButton { Text = "Gỡ", Font = Font, Dock = DockStyle.Fill, TabIndex = 3 };
                 upButton.AccessibleName = $"Đưa {title} lên";
                 downButton.AccessibleName = $"Đưa {title} xuống";
                 removeButton.AccessibleName = $"Gỡ {title} khỏi khóa";
@@ -206,7 +207,14 @@ public partial class AdminCoursePanel : UserControl
 
     private void courseListBox_SelectedIndexChanged(object? sender, EventArgs e) => Run(ShowSelectedCourse);
 
-    private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e) => UpdateAddLessonButton();
+    private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        UpdateAddLessonButton();
+        if (SelectedFolder is { } folder)
+            folderStatusLabel.Text = folder.StartDate is DateTime start && folder.EndDate is DateTime end
+                ? $"Thư mục có lịch theo mùa từ {start:dd/MM/yyyy} đến {end:dd/MM/yyyy}. Thêm bài sẽ gỡ lịch này."
+                : "";
+    }
 
     private void UpdateAddLessonButton()
         => addLessonButton.Enabled = folderComboBox.Enabled && SelectedCourse != null && SelectedFolder != null;
@@ -262,8 +270,8 @@ public partial class AdminCoursePanel : UserControl
     {
         if (SelectedCourse is Course course && SelectedFolder is Folder folder)
         {
-            if (folder.StartDate.HasValue && MessageBox.Show(this,
-                $"Thêm “{folder.Name}” vào khóa sẽ bỏ lịch theo mùa của thư mục. Bạn muốn tiếp tục?",
+            if (folder.StartDate is DateTime start && folder.EndDate is DateTime end && MessageBox.Show(this,
+                $"Thêm “{folder.Name}” vào khóa “{course.Title}” và gỡ lịch theo mùa từ {start:dd/MM/yyyy} đến {end:dd/MM/yyyy}?\n\nThư mục sẽ ngừng hiển thị trong mục theo mùa. Các từ vẫn nằm trong thư mục.",
                 "Thêm bài học", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
