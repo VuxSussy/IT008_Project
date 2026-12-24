@@ -25,8 +25,8 @@ partial class FolderScreen
         DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
         leftPanel = new Panel();
-        deleteFolderButton = new Button();
-        renameFolderButton = new Button();
+        deleteFolderButton = new StudyButton();
+        renameFolderButton = new StudyButton();
         newFolderButton = new Button();
         folderListBox = new ListBox();
         noteLabel = new Label();
@@ -40,6 +40,7 @@ partial class FolderScreen
         colRating = new DataGridViewTextBoxColumn();
         coledit = new DataGridViewButtonColumn();
         coldelete = new DataGridViewButtonColumn();
+        searchPanel = new InputPanel();
         searchTextBox = new TextBox();
         addWordButton = new StudyButton();
         importButton = new StudyButton();
@@ -83,7 +84,10 @@ partial class FolderScreen
         deleteFolderButton.Name = "deleteFolderButton";
         deleteFolderButton.Size = new Size(24, 24);
         deleteFolderButton.TabIndex = 6;
-        deleteFolderButton.Text = "🗑";
+        deleteFolderButton.AccessibleName = "Xóa thư mục";
+        deleteFolderButton.BorderVisible = false;
+        deleteFolderButton.IconName = "trash";
+        deleteFolderButton.IconSize = 16;
         deleteFolderButton.UseVisualStyleBackColor = false;
         deleteFolderButton.Visible = false;
         // 
@@ -99,7 +103,10 @@ partial class FolderScreen
         renameFolderButton.Name = "renameFolderButton";
         renameFolderButton.Size = new Size(24, 24);
         renameFolderButton.TabIndex = 5;
-        renameFolderButton.Text = "✏";
+        renameFolderButton.AccessibleName = "Đổi tên thư mục";
+        renameFolderButton.BorderVisible = false;
+        renameFolderButton.IconName = "edit";
+        renameFolderButton.IconSize = 16;
         renameFolderButton.UseVisualStyleBackColor = false;
         renameFolderButton.Visible = false;
         // 
@@ -173,7 +180,7 @@ partial class FolderScreen
         cardPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         cardPanel.BackColor = Color.White;
         cardPanel.Controls.Add(wordGrid);
-        cardPanel.Controls.Add(searchTextBox);
+        cardPanel.Controls.Add(searchPanel);
         cardPanel.Controls.Add(addWordButton);
         cardPanel.Controls.Add(importButton);
         cardPanel.Controls.Add(folderInfoLabel);
@@ -272,7 +279,7 @@ partial class FolderScreen
         coledit.MinimumWidth = 50;
         coledit.Name = "coledit";
         coledit.ReadOnly = true;
-        coledit.Text = "✏";
+        coledit.Text = "Sửa từ";
         coledit.UseColumnTextForButtonValue = true;
         coledit.Width = 50;
         // 
@@ -288,21 +295,31 @@ partial class FolderScreen
         coldelete.MinimumWidth = 44;
         coldelete.Name = "coldelete";
         coldelete.ReadOnly = true;
-        coldelete.Text = "🗑";
+        coldelete.Text = "Xóa từ";
         coldelete.UseColumnTextForButtonValue = true;
         coldelete.Width = 44;
         // 
+        // searchPanel
+        //
+        searchPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        searchPanel.BackColor = Color.White;
+        searchPanel.Controls.Add(searchTextBox);
+        searchPanel.IconName = "search";
+        searchPanel.Location = new Point(20, 84);
+        searchPanel.Name = "searchPanel";
+        searchPanel.Size = new Size(556, 34);
+        searchPanel.TabIndex = 5;
+        //
         // searchTextBox
-        // 
-        searchTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        searchTextBox.BorderStyle = BorderStyle.FixedSingle;
+        //
+        searchTextBox.AccessibleName = "Tìm theo từ hoặc nghĩa";
+        searchTextBox.BackColor = Color.White;
+        searchTextBox.BorderStyle = BorderStyle.None;
         searchTextBox.Font = new Font("Segoe UI", 10F);
-        searchTextBox.Location = new Point(20, 84);
         searchTextBox.Name = "searchTextBox";
-        searchTextBox.PlaceholderText = "🔍  Tìm theo từ hoặc nghĩa, ví dụ: tò mò";
-        searchTextBox.Size = new Size(556, 25);
-        searchTextBox.TabIndex = 5;
-        // 
+        searchTextBox.PlaceholderText = "Tìm theo từ hoặc nghĩa, ví dụ: tò mò";
+        searchTextBox.TabIndex = 0;
+        //
         // addWordButton
         // 
         addWordButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -431,13 +448,14 @@ partial class FolderScreen
     private Label labelFolder;
     private ListBox folderListBox;
     private Button newFolderButton;
-    private Button renameFolderButton;
-    private Button deleteFolderButton;
+    private StudyButton renameFolderButton;
+    private StudyButton deleteFolderButton;
     private Label noteLabel;
     private Label folderTitleLabel;
     private Label folderInfoLabel;
     private StudyButton addWordButton;
     private StudyButton importButton;
+    private InputPanel searchPanel;
     private TextBox searchTextBox;
     private DataGridView wordGrid;
     private Label countLabel;

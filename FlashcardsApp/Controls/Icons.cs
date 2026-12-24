@@ -13,6 +13,7 @@ internal static class Icons
 
         // Dời gốc tọa độ tới góc ô cần vẽ và co giãn để ô 24×24 vừa bằng ô đó
         var savedState = g.Save();
+        g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TranslateTransform(bounds.X, bounds.Y);
         g.ScaleTransform(bounds.Width / 24f, bounds.Height / 24f);
 
@@ -29,6 +30,21 @@ internal static class Icons
                     heart.AddBezier(12, 7, 16, -2, 33, 7, 12, 21);
                     if (name == "heart") g.FillPath(brush, heart);
                     g.DrawPath(pen, heart);
+                }
+                break;
+
+            case "moon":
+                g.DrawArc(pen, 4, 3, 17, 17, 48, 218);
+                g.DrawArc(pen, 10, 1, 17, 17, 83, 111);
+                break;
+
+            case "sun":
+                g.DrawEllipse(pen, 7, 7, 10, 10);
+                for (int i = 0; i < 8; i++)
+                {
+                    var angle = i * MathF.PI / 4;
+                    float x = MathF.Cos(angle), y = MathF.Sin(angle);
+                    g.DrawLine(pen, 12 + x * 8, 12 + y * 8, 12 + x * 10, 12 + y * 10);
                 }
                 break;
 
@@ -172,6 +188,32 @@ internal static class Icons
                 g.DrawLines(pen, new PointF[] { new(9, 12), new(11, 14), new(15, 10) });
                 break;
 
+            case "search": // kính lúp
+                g.DrawEllipse(pen, 4, 4, 13, 13);
+                g.DrawLine(pen, 15.5f, 15.5f, 20.5f, 20.5f);
+                break;
+
+            case "edit": // bút chì
+                g.DrawPolygon(pen, new PointF[] { new(4, 20), new(5, 15.5f), new(16, 4.5f), new(19.5f, 8), new(8.5f, 19) });
+                g.DrawLine(pen, 13.5f, 7, 17, 10.5f);
+                break;
+
+            case "trash": // thùng rác
+                g.DrawLine(pen, 4, 7, 20, 7);
+                g.DrawLines(pen, new PointF[] { new(9, 7), new(9, 4), new(15, 4), new(15, 7) });
+                g.DrawLines(pen, new PointF[] { new(6, 7), new(7, 20), new(17, 20), new(18, 7) });
+                g.DrawLine(pen, 10, 11, 10, 16);
+                g.DrawLine(pen, 14, 11, 14, 16);
+                break;
+
+            case "lock":
+                g.DrawArc(pen, 8, 3, 8, 10, 180, 180);
+                g.DrawLine(pen, 8, 8, 8, 11);
+                g.DrawLine(pen, 16, 8, 16, 11);
+                g.DrawRectangle(pen, 5, 11, 14, 10);
+                g.DrawLine(pen, 12, 15, 12, 17);
+                break;
+
             case "logout": // cửa và mũi tên đi ra
                 g.DrawLines(pen, new PointF[] { new(9, 21), new(4, 21), new(3, 20), new(3, 4), new(4, 3), new(9, 3) });
                 g.DrawLines(pen, new PointF[] { new(16, 7), new(21, 12), new(16, 17) });
@@ -192,7 +234,18 @@ internal static class Icons
                 break;
 
             case "flame": // ngọn lửa, tô kín
-                g.FillClosedCurve(brush, new PointF[] { new(12, 22), new(6.5f, 19), new(5.5f, 14), new(8, 8.5f), new(11, 2), new(13.5f, 7.5f), new(15.5f, 7), new(18.5f, 13), new(17.5f, 19) }, FillMode.Alternate, .5f);
+                using (var flame = new GraphicsPath(FillMode.Alternate))
+                {
+                    flame.AddBeziers(new PointF(12, 2), new(13, 6), new(18, 8.5f), new(18.5f, 14), new(18.9f, 18.5f), new(16, 22), new(12, 22),
+                        new(8, 22), new(5.1f, 18.8f), new(5.5f, 14.5f), new(5.7f, 12), new(7, 10.5f), new(7.8f, 8.8f),
+                        new(8.6f, 10.2f), new(9.3f, 10.8f), new(10, 11), new(9.6f, 8), new(10.3f, 4.5f), new(12, 2));
+                    flame.CloseFigure();
+                    // Đốm lửa bên trong: tô xen kẽ nên phần này để trống
+                    flame.AddBeziers(new PointF(12, 20.5f), new(10.2f, 20.5f), new(9.1f, 19.2f), new(9.3f, 17.6f), new(9.5f, 16), new(11.2f, 15.2f), new(11.8f, 13.4f),
+                        new(13.6f, 14.6f), new(15, 16), new(14.8f, 17.9f), new(14.6f, 19.5f), new(13.6f, 20.5f), new(12, 20.5f));
+                    flame.CloseFigure();
+                    g.FillPath(brush, flame);
+                }
                 break;
 
             case "star": // ngôi sao, tô kín

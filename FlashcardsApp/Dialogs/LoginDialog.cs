@@ -13,6 +13,7 @@ public partial class LoginDialog : Form
     public LoginDialog()
     {
         InitializeComponent();
+        Icon = StudyTheme.AppIcon;
         this.StartPosition = FormStartPosition.CenterScreen;
         ToggleMode();
         StudyTheme.Observe(this);
