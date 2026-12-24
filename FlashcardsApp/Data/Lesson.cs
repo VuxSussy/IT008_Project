@@ -10,6 +10,6 @@ public sealed class Lesson
     public int LearnedCount { get; set; } // số từ người đang đăng nhập đã nhớ
     public bool IsUnlocked { get; set; }  // bài 1 luôn mở; bài sau mở khi bài trước IsDone
 
-    // Xong khi bài không có từ nào, hoặc đã nhớ từ 80% số từ trở lên
-    public bool IsDone => WordCount == 0 || LearnedCount * 100 >= WordCount * 80;
+    // Chỉ tính hoàn thành khi bài có từ và đã nhớ ít nhất 80%.
+    public bool IsDone => WordCount > 0 && LearnedCount * 100L >= WordCount * 80L;
 }

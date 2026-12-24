@@ -13,6 +13,9 @@ public partial class LoginDialog : Form
     public LoginDialog()
     {
         InitializeComponent();
+        usernameTextBox.TextChanged += (_, _) => errorLabel.Hide();
+        passwordTextBox.TextChanged += (_, _) => errorLabel.Hide();
+        confirmPasswordTextBox.TextChanged += (_, _) => errorLabel.Hide();
         Icon = StudyTheme.AppIcon;
         this.StartPosition = FormStartPosition.CenterScreen;
         ToggleMode();

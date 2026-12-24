@@ -111,6 +111,7 @@ public partial class SettingsScreen : UserControl
     // Mở lại app từ đầu: Session mất, Program.cs mở lại hộp đăng nhập (#36)
     private void logoutButton_Click(object? sender, EventArgs e)
     {
+        if (FindForm()?.Owner is MainWindow main && !main.ConfirmScreenLeave(this)) return;
         Application.Restart();
     }
 }

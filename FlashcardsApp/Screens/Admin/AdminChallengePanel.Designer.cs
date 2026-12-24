@@ -33,7 +33,7 @@ partial class AdminChallengePanel
         saveButton.Name = "saveButton";
         saveButton.Location = new Point(734, 8);
         saveButton.Size = new Size(204, 42);
-        saveButton.Text = "Lưu 14 ngày";
+        saveButton.Text = "Lưu lịch 14 ngày";
         saveButton.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         saveButton.BackColor = StudyTheme.Teal;
         saveButton.ForeColor = Color.White;
@@ -48,7 +48,7 @@ partial class AdminChallengePanel
         scheduleGrid.BackgroundColor = Color.White;
         scheduleGrid.BorderStyle = BorderStyle.None;
         scheduleGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        scheduleGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        scheduleGrid.SelectionMode = DataGridViewSelectionMode.CellSelect;
         scheduleGrid.MultiSelect = false;
         scheduleGrid.ColumnHeadersHeight = 38;
         scheduleGrid.RowTemplate.Height = 38;
@@ -58,10 +58,12 @@ partial class AdminChallengePanel
         statusLabel.Size = new Size(920, 42);
         statusLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         statusLabel.Font = new Font("Segoe UI", 10F);
-        statusLabel.TextAlign = ContentAlignment.MiddleCenter;
+        statusLabel.TextAlign = ContentAlignment.MiddleLeft;
         statusLabel.UseMnemonic = false;
         saveButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         saveButton.Enabled = false;
+        scheduleGrid.TabIndex = 0;
+        saveButton.TabIndex = 1;
         todayInfoLabel.TextAlign = ContentAlignment.MiddleLeft;
         statusLabel.Anchor = AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
         scheduleGrid.EditMode = DataGridViewEditMode.EditOnEnter;

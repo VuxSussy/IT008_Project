@@ -41,7 +41,7 @@ public static class Database
             using var createTables = new SqlCommand(CreateTablesSql + SampleDataSql, conn, transaction);
             createTables.ExecuteNonQuery();
         }
-        using var migrate = new SqlCommand(ChallengeAnswersSql + AccountRolesSql, conn, transaction);
+        using var migrate = new SqlCommand(ChallengeAnswersSql + AccountRolesSql + PasswordResetSql, conn, transaction);
         migrate.ExecuteNonQuery();
         transaction.Commit();
     }
@@ -105,11 +105,26 @@ public static class Database
         END;
         """;
 
+    const string PasswordResetSql = """
+        IF COL_LENGTH('dbo.Users', 'PasswordResetExpiresAt') IS NULL
+        BEGIN
+            DECLARE @passwordResetMigrationLock INT;
+            EXEC @passwordResetMigrationLock = sys.sp_getapplock
+                @Resource = N'Flashcards.PasswordReset', @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+            IF @passwordResetMigrationLock < 0
+                THROW 50001, N'Không thể cập nhật cấu hình mật khẩu tạm.', 1;
+
+            IF COL_LENGTH('dbo.Users', 'PasswordResetExpiresAt') IS NULL
+                ALTER TABLE dbo.Users ADD PasswordResetExpiresAt DATETIME2 NULL;
+        END;
+        """;
+
     const string CreateTablesSql = """
         CREATE TABLE Users (
             Id           INT IDENTITY PRIMARY KEY,           -- máy tự đánh số
             Username     NVARCHAR(50)  NOT NULL UNIQUE,
             PasswordHash VARCHAR(64)   NOT NULL,
+            PasswordResetExpiresAt DATETIME2 NULL,
             Role         VARCHAR(10)   NOT NULL CONSTRAINT DF_Users_Role DEFAULT 'Free Plan'
                 CONSTRAINT CK_Users_AccountRole CHECK (Role IN ('Free Plan', 'Pro Plan', 'Admin')),
             Rating       INT           NOT NULL DEFAULT 0,

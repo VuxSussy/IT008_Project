@@ -24,7 +24,13 @@ internal sealed class ChangePasswordDialog : Form
 
     public ChangePasswordDialog(User user)
     {
-        Text = "Flashcards · Đổi mật khẩu";
+        Text = user.MustChangePassword ? "Đặt mật khẩu mới để tiếp tục" : "Flashcards · Đổi mật khẩu";
+        if (user.MustChangePassword)
+        {
+            currentPassword.AccessibleName = "Mật khẩu tạm";
+            cancelButton.Text = "Về đăng nhập";
+            cancelButton.Width = 150;
+        }
         AccessibleName = "Đổi mật khẩu";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -127,7 +133,9 @@ internal sealed class ChangePasswordDialog : Form
         if (changed)
             DialogResult = DialogResult.OK;
         else
-            ShowError(storeError ?? "Không xác thực được mật khẩu hiện tại. Hãy nhập lại.", currentPassword);
+            ShowError(storeError ?? (user.MustChangePassword
+                ? "Mật khẩu tạm sai hoặc đã hết hạn. Hãy kiểm tra lại hoặc liên hệ Admin."
+                : "Không xác thực được mật khẩu hiện tại. Hãy nhập lại."), currentPassword);
     }
 
     private void ShowError(string message, Control field)

@@ -23,6 +23,11 @@ partial class AdminUserPanel
         DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
         DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
         userGrid = new DataGridView();
+        accountActions = new FlowLayoutPanel();
+        selectionLabel = new Label();
+        userFilters = new TableLayoutPanel();
+        userSearch = new TextBox();
+        planFilter = new ComboBox();
         button_ResetPassword = new StudyButton();
         changePlanButton = new StudyButton();
         accountRole = new DataGridViewTextBoxColumn();
@@ -96,8 +101,9 @@ partial class AdminUserPanel
         button_ResetPassword.Name = "button_ResetPassword";
         button_ResetPassword.Padding = new Padding(30, 0, 30, 0);
         button_ResetPassword.Size = new Size(222, 48);
-        button_ResetPassword.TabIndex = 3;
-        button_ResetPassword.Text = "Đặt lại mật khẩu";
+        button_ResetPassword.TabIndex = 1;
+        button_ResetPassword.Enabled = false;
+        button_ResetPassword.Text = "Tạo mật khẩu tạm";
         button_ResetPassword.TextAlign = ContentAlignment.MiddleLeft;
         button_ResetPassword.UseVisualStyleBackColor = false;
         button_ResetPassword.Click += button_ResetPassword_Click;
@@ -107,7 +113,8 @@ partial class AdminUserPanel
         changePlanButton.Location = new Point(234, 443);
         changePlanButton.Name = "changePlanButton";
         changePlanButton.Size = new Size(184, 48);
-        changePlanButton.TabIndex = 4;
+        changePlanButton.TabIndex = 0;
+        changePlanButton.Enabled = false;
         changePlanButton.Text = "Đổi gói tài khoản";
         changePlanButton.Click += changePlanButton_Click;
         //
@@ -122,12 +129,12 @@ partial class AdminUserPanel
         // 
         cardPanel1.BackColor = Color.White;
         cardPanel1.Controls.Add(userGrid);
-        cardPanel1.Dock = DockStyle.Top;
+        cardPanel1.Dock = DockStyle.Fill;
         cardPanel1.Location = new Point(1, 1);
         cardPanel1.Name = "cardPanel1";
         cardPanel1.Padding = new Padding(6);
         cardPanel1.Size = new Size(1038, 436);
-        cardPanel1.TabIndex = 4;
+        cardPanel1.TabIndex = 1;
         // 
         // username
         // 
@@ -191,18 +198,57 @@ partial class AdminUserPanel
         todayChallenge.Name = "todayChallenge";
         todayChallenge.ReadOnly = true;
         // 
+        // accountActions
+        //
+        accountActions.Controls.Add(changePlanButton);
+        accountActions.Controls.Add(button_ResetPassword);
+        accountActions.Dock = DockStyle.Top;
+        accountActions.Height = 56;
+        accountActions.Name = "accountActions";
+        accountActions.TabIndex = 2;
+        //
+        // selectionLabel
+        //
+        selectionLabel.Dock = DockStyle.Top;
+        selectionLabel.ForeColor = Color.FromArgb(93, 105, 125);
+        selectionLabel.Height = 32;
+        selectionLabel.Name = "selectionLabel";
+        selectionLabel.TextAlign = ContentAlignment.MiddleLeft;
+        selectionLabel.UseMnemonic = false;
+        //
+        // userFilters
+        //
+        userFilters.ColumnCount = 2;
+        userFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        userFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 158F));
+        userFilters.Controls.Add(userSearch, 0, 0);
+        userFilters.Controls.Add(planFilter, 1, 0);
+        userFilters.Dock = DockStyle.Top;
+        userFilters.Height = 40;
+        userFilters.Name = "userFilters";
+        userFilters.TabIndex = 0;
+        userSearch.AccessibleName = "Tìm tên đăng nhập";
+        userSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        userSearch.PlaceholderText = "Tìm tên đăng nhập";
+        userSearch.TabIndex = 0;
+        planFilter.AccessibleName = "Lọc theo gói";
+        planFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        planFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+        planFilter.TabIndex = 1;
+        //
         // AdminUserPanel
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(247, 249, 250);
         Controls.Add(cardPanel1);
-        Controls.Add(button_ResetPassword);
-        Controls.Add(changePlanButton);
+        Controls.Add(accountActions);
+        Controls.Add(selectionLabel);
+        Controls.Add(userFilters);
         Name = "AdminUserPanel";
         Padding = new Padding(1);
         Size = new Size(1040, 800);
-        Load += AdminUserPanel_Load;
+
         ((System.ComponentModel.ISupportInitialize)userGrid).EndInit();
         cardPanel1.ResumeLayout(false);
         ResumeLayout(false);
@@ -212,6 +258,11 @@ partial class AdminUserPanel
     #endregion
 
     private DataGridView userGrid;
+    private FlowLayoutPanel accountActions;
+    private Label selectionLabel;
+    private TableLayoutPanel userFilters;
+    private TextBox userSearch;
+    private ComboBox planFilter;
     private Panel pnlTable;
     private StudyButton button_ResetPassword;
     private StudyButton changePlanButton;

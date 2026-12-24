@@ -13,5 +13,7 @@ public sealed class User
     public int Rating { get; set; }            // điểm trình độ (#46, tùy chọn); 0 = chưa có
     public DateTime CreatedAt { get; set; }
 
+    internal bool MustChangePassword { get; set; }
+
     public bool IsAdmin => Role == Admin;
 }

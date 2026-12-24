@@ -140,6 +140,22 @@ public static class FlashcardStore
         cmd.ExecuteNonQuery();
     }
 
+    internal static List<(string Word, string Meaning)> GetOwnedWordPairs()
+    {
+        using var conn = new SqlConnection(Database.ConnectionString);
+        using var cmd = new SqlCommand("""
+            SELECT f.Word, f.Meaning
+            FROM Flashcards f JOIN Folders d ON d.Id = f.FolderId
+            WHERE d.OwnerId = @userId
+            """, conn);
+        cmd.Parameters.AddWithValue("@userId", Session.CurrentUser!.Id);
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        var pairs = new List<(string, string)>();
+        while (reader.Read()) pairs.Add((reader.GetString(0), reader.GetString(1)));
+        return pairs;
+    }
+
     // true nếu thư mục của người đang đăng nhập đã có từ trùng cả từ lẫn nghĩa. SQL Server so không phân biệt hoa thường, nên so thẳng trong câu SQL.
     public static bool Exists(string word, string meaning)
     {

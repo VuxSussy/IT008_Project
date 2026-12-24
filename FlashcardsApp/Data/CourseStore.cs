@@ -66,9 +66,12 @@ public static class CourseStore
         }
 
         bool isAdmin = Session.CurrentUser?.IsAdmin == true;
-        for (int i = 0; i < lessons.Count; i++)
+        bool unlocked = true;
+        foreach (var lesson in lessons)
         {
-            lessons[i].IsUnlocked = isAdmin || i == 0 || (lessons[i - 1].IsUnlocked && lessons[i - 1].IsDone);
+            lesson.IsUnlocked = isAdmin || unlocked;
+            // Bài rỗng không tính hoàn thành và cũng không chặn các bài sau.
+            if (lesson.WordCount > 0) unlocked = unlocked && lesson.IsDone;
         }
 
         return lessons;

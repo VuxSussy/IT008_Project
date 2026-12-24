@@ -5,6 +5,8 @@ namespace FlashcardsApp;
 
 public static class ChallengeStore
 {
+    internal const int MinimumWordCount = 5;
+
     public static List<Flashcard> GetTodayCards() => GetCards(DateTime.Today);
 
     internal static List<Flashcard> GetCards(DateTime date)
@@ -32,7 +34,7 @@ public static class ChallengeStore
     internal static List<Flashcard> SelectCards(IEnumerable<Flashcard> cards, DateTime date)
     {
         var ordered = cards.OrderBy(card => card.Id).ToArray();
-        if (ordered.Length < 5) return [];
+        if (ordered.Length < MinimumWordCount) return [];
         var random = new Random(date.Year * 10000 + date.Month * 100 + date.Day);
         random.Shuffle(ordered);
         return ordered.Take(10).ToList();

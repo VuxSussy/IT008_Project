@@ -7,6 +7,8 @@ public partial class AdminChallengePanel : UserControl
     private const int ScheduleDays = 14;
     private Dictionary<int, int> counts = [];
 
+    internal bool HasUnsavedChanges { get; private set; }
+
     public AdminChallengePanel()
     {
         InitializeComponent();
@@ -59,11 +61,16 @@ public partial class AdminChallengePanel : UserControl
         scheduleGrid.ClearSelection();
         scheduleGrid.CurrentCellDirtyStateChanged += CommitChoice;
         scheduleGrid.CellValueChanged += UpdateCount;
-        saveButton.Enabled = true;
-        statusLabel.Text = "Tự chọn lấy từ các bài học và thư mục theo mùa đang diễn ra.";
+        saveButton.Enabled = false;
+        statusLabel.Text = "Chọn Tự chọn để app lấy từ các bài học và thư mục theo mùa đang diễn ra.";
     }
 
-    private string CountText(int id) => id == 0 ? "—" : counts.GetValueOrDefault(id).ToString();
+    private string CountText(int id)
+    {
+        if (id == 0) return "—";
+        int count = counts.GetValueOrDefault(id);
+        return count < ChallengeStore.MinimumWordCount ? $"{count} · Chưa đủ (cần {ChallengeStore.MinimumWordCount})" : count.ToString();
+    }
 
     private void CommitChoice(object? sender, EventArgs e)
     {
@@ -75,12 +82,14 @@ public partial class AdminChallengePanel : UserControl
         if (e.RowIndex < 0 || e.ColumnIndex != 1) return;
         var cells = scheduleGrid.Rows[e.RowIndex].Cells;
         cells[2].Value = CountText((int)cells[1].Value!);
-        statusLabel.Text = "Có thay đổi chưa lưu.";
+        HasUnsavedChanges = true;
+        saveButton.Enabled = true;
+        statusLabel.Text = "Có thay đổi chưa lưu. Bấm Lưu lịch để áp dụng.";
     }
 
     private void Save_Click(object? sender, EventArgs e)
     {
-        if (!scheduleGrid.EndEdit()) return;
+        if (!scheduleGrid.EndEdit() || !HasUnsavedChanges) return;
         var schedule = new List<ChallengeDay>();
         foreach (DataGridViewRow row in scheduleGrid.Rows)
         {
@@ -90,7 +99,9 @@ public partial class AdminChallengePanel : UserControl
         try
         {
             ChallengeStore.SaveSchedule(schedule);
-            statusLabel.Text = "Đã lưu lịch 14 ngày.";
+            HasUnsavedChanges = false;
+            saveButton.Enabled = false;
+            statusLabel.Text = "Đã lưu lịch thử thách cho 14 ngày.";
         }
         catch (SqlException)
         {

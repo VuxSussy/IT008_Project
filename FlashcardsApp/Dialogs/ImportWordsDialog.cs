@@ -7,6 +7,11 @@ public partial class ImportWordsDialog : Form
     private readonly int folderId;
     private readonly List<PreviewLine> previewLines = new();
 
+    private HashSet<(string Word, string Meaning)>? ownedPairs;
+
+    private static (string Word, string Meaning) WordKey(string word, string meaning)
+        => (word.Trim().ToUpperInvariant(), meaning.Trim().ToUpperInvariant());
+
     public int AddedCount { get; private set; }
 
     public ImportWordsDialog(int folderId)
@@ -19,7 +24,20 @@ public partial class ImportWordsDialog : Form
         previewListBox.Resize += (_, _) => previewListBox.Invalidate();
         importButton.Click += importButton_Click;
         DpiChanged += (_, _) => UpdatePreviewItemHeight();
-        Load += (_, _) => UpdatePreviewItemHeight();
+        Load += (_, _) =>
+        {
+            UpdatePreviewItemHeight();
+            try
+            {
+                ownedPairs = FlashcardStore.GetOwnedWordPairs().Select(pair => WordKey(pair.Word, pair.Meaning)).ToHashSet();
+                ParseLines(inputTextBox.Text);
+            }
+            catch (SqlException)
+            {
+                importButton.Enabled = false;
+                summaryLabel.Text = "Chưa kiểm tra được từ trùng. Hãy mở lại cửa sổ để thử lại.";
+            }
+        };
 
         UpdatePreviewItemHeight();
     }
@@ -33,7 +51,7 @@ public partial class ImportWordsDialog : Form
 
     private void inputTextBox_TextChanged(object? sender, EventArgs e)
     {
-        ParseLines(inputTextBox.Text);
+        if (ownedPairs != null) ParseLines(inputTextBox.Text);
     }
 
     private void ParseLines(string text)
@@ -43,6 +61,8 @@ public partial class ImportWordsDialog : Form
 
         int validCount = 0;
         int errorCount = 0;
+        int duplicateCount = 0;
+        var seen = new HashSet<(string Word, string Meaning)>(ownedPairs ?? []);
 
         for (int i = 0; i < rawLines.Length; i++)
         {
@@ -51,12 +71,20 @@ public partial class ImportWordsDialog : Form
 
             int lineNumber = i + 1;
             var item = ParseSingleLine(raw, lineNumber);
-            previewLines.Add(item);
-
             if (item.IsValid)
-                validCount++;
+            {
+                if (seen.Add(WordKey(item.Word, item.Meaning)))
+                    validCount++;
+                else
+                {
+                    item = PreviewLine.Duplicate($"Dòng {lineNumber}: {item.Word} = {item.Meaning}");
+                    duplicateCount++;
+                }
+            }
             else
                 errorCount++;
+
+            previewLines.Add(item);
         }
 
         previewListBox.BeginUpdate();
@@ -76,7 +104,7 @@ public partial class ImportWordsDialog : Form
 
         previewListBox.Invalidate();
 
-        summaryLabel.Text = $"Sẽ thêm {validCount} từ · bỏ qua {errorCount} dòng lỗi";
+        summaryLabel.Text = $"Sẽ thêm {validCount} từ · {duplicateCount} dòng trùng · {errorCount} dòng lỗi";
         importButton.Text = $"Thêm {validCount} từ";
         importButton.Enabled = validCount > 0;
     }
@@ -110,16 +138,32 @@ public partial class ImportWordsDialog : Form
 
     private void importButton_Click(object? sender, EventArgs e)
     {
-        var validLines = previewLines.Where(p => p.IsValid).ToList();
-        if (validLines.Count == 0) return;
+        if (!previewLines.Any(line => line.IsValid)) return;
 
+        var (added, duplicates, errors, pending) = SavePreview();
+        AddedCount = added;
+        string result = $"Đã thêm {added} từ. Bỏ qua {duplicates} dòng trùng và {errors} dòng lỗi.";
+        if (pending > 0)
+            result += $" Chưa xử lý {pending} dòng do lỗi kết nối. Bạn có thể thử nhập lại.";
+
+        MessageBox.Show(this, result, "Kết quả nhập từ", MessageBoxButtons.OK,
+            pending > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        if (pending == 0 || added > 0) DialogResult = DialogResult.OK;
+    }
+
+    private (int Added, int Duplicates, int Errors, int Pending) SavePreview()
+    {
+        var validLines = previewLines.Where(line => line.IsValid).ToList();
         int added = 0;
+        int duplicates = previewLines.Count(line => line.IsDuplicate);
+        int errors = previewLines.Count - validLines.Count - duplicates;
         try
         {
             foreach (var item in validLines)
             {
                 if (FlashcardStore.Exists(item.Word, item.Meaning))
                 {
+                    duplicates++;
                     continue;
                 }
 
@@ -132,15 +176,12 @@ public partial class ImportWordsDialog : Form
                 added++;
             }
         }
-        catch (SqlException ex)
+        catch (SqlException)
         {
-            MessageBox.Show(this, "Không lưu được dữ liệu. Kiểm tra SQL Server rồi thử lại.\n\n" + ex.Message,
-                "Nhập nhiều từ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            return;
+            return (added, duplicates, errors, previewLines.Count - added - duplicates - errors);
         }
 
-        AddedCount = added;
-        DialogResult = DialogResult.OK;
+        return (added, duplicates, errors, 0);
     }
 
     private void previewListBox_DrawItem(object? sender, DrawItemEventArgs e)
@@ -149,7 +190,7 @@ public partial class ImportWordsDialog : Form
 
         var item = previewLines[e.Index];
 
-        using var bgBrush = new SolidBrush(Color.White);
+        using var bgBrush = new SolidBrush(StudyTheme.Surface);
         e.Graphics.FillRectangle(bgBrush, e.Bounds);
 
         using var dividerPen = new Pen(StudyTheme.Divider);
@@ -185,14 +226,15 @@ public partial class ImportWordsDialog : Form
         else
         {
             using var badgeFont = new Font("Segoe UI", 9F, FontStyle.Bold);
-            TextRenderer.DrawText(e.Graphics, "Lỗi", badgeFont, badgeRect, StudyTheme.Error,
+            var color = item.IsDuplicate ? StudyTheme.Slate : StudyTheme.Error;
+            TextRenderer.DrawText(e.Graphics, item.IsDuplicate ? "Trùng" : "Lỗi", badgeFont, badgeRect, color,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
             using var errFont = new Font("Segoe UI", 9.5F);
             int msgX = leftX + badgeWidth + S(4);
             int msgWidth = Math.Max(S(60), e.Bounds.Right - msgX - S(6));
             var msgRect = new Rectangle(msgX, e.Bounds.Top, msgWidth, e.Bounds.Height);
-            TextRenderer.DrawText(e.Graphics, item.ErrorMessage, errFont, msgRect, StudyTheme.Error,
+            TextRenderer.DrawText(e.Graphics, item.ErrorMessage, errFont, msgRect, color,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
     }
@@ -200,6 +242,7 @@ public partial class ImportWordsDialog : Form
     private sealed class PreviewLine
     {
         public bool IsValid { get; }
+        public bool IsDuplicate { get; private init; }
         public string Word { get; }
         public string Meaning { get; }
         public string ErrorMessage { get; }
@@ -213,8 +256,9 @@ public partial class ImportWordsDialog : Form
         }
 
         public static PreviewLine Valid(string word, string meaning) => new(true, word, meaning, "");
+        public static PreviewLine Duplicate(string message) => new(false, "", "", message) { IsDuplicate = true };
         public static PreviewLine Error(string errorMessage) => new(false, "", "", errorMessage);
 
-        public override string ToString() => IsValid ? $"Hợp lệ  {Word} — {Meaning}" : $"Lỗi  {ErrorMessage}";
+        public override string ToString() => IsValid ? $"Hợp lệ  {Word} — {Meaning}" : $"{(IsDuplicate ? "Trùng" : "Lỗi")}  {ErrorMessage}";
     }
 }

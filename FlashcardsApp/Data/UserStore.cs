@@ -20,8 +20,9 @@ public static class UserStore
         using (SqlConnection conn = new SqlConnection(Database.ConnectionString))
         {
             conn.Open();
-            string sql = @"SELECT Id, Username, Role, Rating, CreatedAt FROM Users
-                        WHERE Username = @username AND PasswordHash = @hash";
+            string sql = @"SELECT Id, Username, Role, Rating, CreatedAt, PasswordResetExpiresAt FROM Users
+                        WHERE Username = @username AND PasswordHash = @hash
+                          AND (PasswordResetExpiresAt IS NULL OR PasswordResetExpiresAt > SYSUTCDATETIME())";
             using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@username", username);
@@ -35,7 +36,8 @@ public static class UserStore
                         user.Username = reader["Username"].ToString();
                         user.Role = reader["Role"].ToString();
                         user.Rating = int.Parse(reader["Rating"].ToString());
-                        user.CreatedAt = DateTime.Parse(reader["CreatedAt"].ToString());
+                        user.CreatedAt = reader.GetDateTime(4);
+                        user.MustChangePassword = !reader.IsDBNull(5);
                     }
                 }
             }
@@ -156,17 +158,21 @@ public static class UserStore
     internal static bool ChangePassword(User user, string currentPassword, string newPassword)
     {
         if (Session.CurrentUser?.Id != user.Id) throw new UnauthorizedAccessException();
+        if (string.Equals(currentPassword, newPassword, StringComparison.Ordinal)) return false;
 
         using var conn = new SqlConnection(Database.ConnectionString);
         using var cmd = new SqlCommand("""
-            UPDATE dbo.Users SET PasswordHash = @newHash
-            WHERE Id = @id AND PasswordHash = @currentHash;
+            UPDATE dbo.Users SET PasswordHash = @newHash, PasswordResetExpiresAt = NULL
+            WHERE Id = @id AND PasswordHash = @currentHash
+              AND (PasswordResetExpiresAt IS NULL OR PasswordResetExpiresAt > SYSUTCDATETIME());
             """, conn);
         cmd.Parameters.AddWithValue("@id", user.Id);
         cmd.Parameters.Add("@currentHash", System.Data.SqlDbType.VarChar, 64).Value = HashPassword(user.Username, currentPassword);
         cmd.Parameters.Add("@newHash", System.Data.SqlDbType.VarChar, 64).Value = HashPassword(user.Username, newPassword);
         conn.Open();
-        return cmd.ExecuteNonQuery() == 1;
+        bool changed = cmd.ExecuteNonQuery() == 1;
+        if (changed) user.MustChangePassword = false;
+        return changed;
     }
 
     internal static bool ChangePlan(int userId, string currentPlan, string newPlan)
@@ -186,33 +192,34 @@ public static class UserStore
         return cmd.ExecuteNonQuery() == 1;
     }
 
-    // Đặt mật khẩu về 123456. Ai gọi: AdminUserPanel, nút Đặt lại mật khẩu (sau khi hỏi lại).
-    public static void ResetPassword(int userId)
+    internal static string? CreateTemporaryPassword(int userId)
     {
-        // TODO (#44): đọc Username của userId, rồi UPDATE Users SET PasswordHash = @hash WHERE Id = @userId
-        // với @hash = HashPassword(username, "123456")
+        if (Session.CurrentUser is not { IsAdmin: true } admin) throw new UnauthorizedAccessException();
+
         using var conn = new SqlConnection(Database.ConnectionString);
         conn.Open();
+        using var transaction = conn.BeginTransaction();
+        using var read = new SqlCommand("""
+            SELECT Username FROM dbo.Users WITH (UPDLOCK)
+            WHERE Id = @id AND Role IN ('Free Plan', 'Pro Plan');
+            """, conn, transaction);
+        read.Parameters.AddWithValue("@id", userId);
+        if (read.ExecuteScalar() is not string username) return null;
 
-        using var cmdRead = new SqlCommand("""
-            SELECT Username
-            FROM Users WHERE Id = @id
-            """, conn);
+        string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        using var update = new SqlCommand("""
+            UPDATE target SET PasswordHash = @hash, PasswordResetExpiresAt = DATEADD(MINUTE, 30, SYSUTCDATETIME())
+            FROM dbo.Users AS target
+            WHERE target.Id = @id AND target.Role IN ('Free Plan', 'Pro Plan')
+              AND EXISTS (SELECT 1 FROM dbo.Users WHERE Id = @admin AND Role = 'Admin');
+            """, conn, transaction);
+        update.Parameters.AddWithValue("@id", userId);
+        update.Parameters.AddWithValue("@admin", admin.Id);
+        update.Parameters.Add("@hash", System.Data.SqlDbType.VarChar, 64).Value = HashPassword(username, password);
+        if (update.ExecuteNonQuery() != 1) return null;
 
-        cmdRead.Parameters.AddWithValue("@id", userId);
-
-        if (cmdRead.ExecuteScalar() is not string username)
-            return; // không tìm thấy user
-
-        using var cmdUpdate = new SqlCommand("""
-            UPDATE Users
-            SET PasswordHash = @hash
-            WHERE Id = @id
-            """, conn);
-        cmdUpdate.Parameters.AddWithValue("@id", userId);
-        cmdUpdate.Parameters.AddWithValue("@hash", HashPassword(username, "123456"));
-
-        cmdUpdate.ExecuteNonQuery();
+        transaction.Commit();
+        return password;
     }
 
     // Cộng, trừ điểm trình độ sau mỗi từ trong Thử thách hằng ngày. Tùy chọn.

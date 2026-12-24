@@ -8,6 +8,7 @@ public partial class MainWindow : Form
 {
     // Màn đang hiện trong contentPanel
     private UserControl? currentScreen;
+    private int? adminCourseToResume;
     private Panel overlayPanel;
 
     public MainWindow()
@@ -37,6 +38,13 @@ public partial class MainWindow : Form
         ShowUser();
         UpdateMenuHeight();
         ShowScreen(new OverviewScreen());
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel && e.CloseReason == CloseReason.UserClosing)
+            e.Cancel = !ConfirmScreenLeave(this);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -91,6 +99,12 @@ public partial class MainWindow : Form
     public void ShowScreen(UserControl screen)
     {
         var oldScreen = currentScreen;
+        if (!ConfirmScreenLeave(this))
+        {
+            screen.Dispose();
+            return;
+        }
+
         currentScreen = screen;
 
         screen.Dock = DockStyle.Fill;
@@ -108,6 +122,13 @@ public partial class MainWindow : Form
         screen.Focus();
         UpdateMenu();
     }
+
+    internal bool ConfirmScreenLeave(IWin32Window owner) => currentScreen switch
+    {
+        AdminScreen admin => admin.ConfirmLeave(owner),
+        ChallengeScreen challenge => challenge.ConfirmLeave(owner),
+        _ => true
+    };
 
     // Tô nút menu của màn đang mở, cập nhật số từ trên nút Sổ lỗi
     private void UpdateMenu()
@@ -167,13 +188,23 @@ public partial class MainWindow : Form
         ShowScreen(new OverviewScreen());
     }
 
-    private void folderButton_Click(object? sender, EventArgs e)
+    private void folderButton_Click(object? sender, EventArgs e) => OpenFolders();
+
+    internal void OpenFolders(int? folderId = null, int? resumeCourseId = null)
     {
-        FolderScreen folderscreen = new FolderScreen();
+        var folderScreen = new FolderScreen(folderId);
+        if (folderId.HasValue && folderScreen.SelectedFolderId != folderId)
+        {
+            folderScreen.Dispose();
+            MessageBox.Show(this, "Không mở được thư mục của bài. Hãy tải lại khóa học rồi thử lại.",
+                "Sửa từ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
 
-        folderscreen.OverlayRequested += ShowOverlay;
-
-        ShowScreen(folderscreen);
+        folderScreen.OverlayRequested += ShowOverlay;
+        ShowScreen(folderScreen);
+        if (ReferenceEquals(currentScreen, folderScreen) && resumeCourseId.HasValue)
+            adminCourseToResume = resumeCourseId;
     }
 
     private void studyButton_Click(object? sender, EventArgs e)
@@ -203,7 +234,8 @@ public partial class MainWindow : Form
 
     private void challengeButton_Click(object? sender, EventArgs e)
     {
-        ShowScreen(new ChallengeScreen());
+        if (currentScreen is not ChallengeScreen)
+            ShowScreen(new ChallengeScreen());
     }
 
     private void rushButton_Click(object? sender, EventArgs e)
@@ -218,7 +250,10 @@ public partial class MainWindow : Form
 
     private void adminButton_Click(object? sender, EventArgs e)
     {
-        ShowScreen(new AdminScreen());
+        var adminScreen = new AdminScreen(adminCourseToResume);
+        ShowScreen(adminScreen);
+        if (ReferenceEquals(currentScreen, adminScreen))
+            adminCourseToResume = null;
     }
 
     private void settingsButton_Click(object? sender, EventArgs e)

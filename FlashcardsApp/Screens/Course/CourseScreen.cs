@@ -111,10 +111,16 @@ public partial class CourseScreen : UserControl
 
         lessonPanel.SuspendLayout();
         ClearControls(lessonPanel);
-        for (int i = 0; i < lessons.Count; i++)
+        if (lessons.Count == 0)
         {
-            lessonPanel.Controls.Add(CreateLessonCard(lessons, i));
+            lessonPanel.Controls.Add(new Label
+            {
+                AutoSize = true, Margin = new Padding(S(8)), ForeColor = StudyTheme.Slate,
+                Text = "Khóa học này chưa có bài. Bạn có thể chọn một khóa khác để học."
+            });
         }
+        for (int i = 0; i < lessons.Count; i++)
+            lessonPanel.Controls.Add(CreateLessonCard(lessons, i));
         lessonPanel.ResumeLayout();
         ResizeLessonCards();
     }
@@ -286,7 +292,7 @@ public partial class CourseScreen : UserControl
             ForeColor = isLocked ? StudyTheme.Muted : StudyTheme.Slate,
             Location = new Point(leftX + barWidth + S(12), S(46)),
             Size = new Size(progressLabelWidth, S(22)),
-            Text = $"{lesson.LearnedCount}/{lesson.WordCount} đã nhớ"
+            Text = lesson.WordCount == 0 ? "Chưa có từ" : $"{lesson.LearnedCount}/{lesson.WordCount} đã nhớ"
         };
 
         card.Controls.Add(badgePanel);
@@ -296,7 +302,7 @@ public partial class CourseScreen : UserControl
 
         if (isLocked && index > 0)
         {
-            var prev = lessons[index - 1];
+            var prev = lessons.Take(index).LastOrDefault(item => item.IsUnlocked && item.WordCount > 0) ?? lessons[index - 1];
             int required = (prev.WordCount * 80 + 99) / 100;
             string hint = prev.WordCount > 0
                 ? $"Nhớ {required}/{prev.WordCount} từ bài {prev.Order} để mở"
@@ -308,7 +314,7 @@ public partial class CourseScreen : UserControl
                 AutoEllipsis = true,
                 BackColor = Color.Transparent,
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = StudyTheme.Muted,
+                ForeColor = StudyTheme.Ink,
                 Location = new Point(leftX, S(73)),
                 Size = new Size(contentWidth, S(20)),
                 Text = hint
@@ -316,7 +322,7 @@ public partial class CourseScreen : UserControl
             card.Controls.Add(hintLabel);
         }
 
-        if (!isLocked)
+        if (!isLocked && lesson.WordCount > 0)
         {
             var actionButton = new StudyButton
             {
@@ -426,7 +432,7 @@ public partial class CourseScreen : UserControl
             AutoEllipsis = true,
             BackColor = Color.Transparent,
             Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-            ForeColor = StudyTheme.SoftTeal,
+            ForeColor = Color.White,
             Location = new Point(leftX, S(14)),
             Size = new Size(textWidth, S(18)),
             Text = endText

@@ -159,14 +159,14 @@ partial class AdminSeasonPanel
         // 
         // noteLabel
         // 
-        noteLabel.AutoSize = true;
+        noteLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         noteLabel.Font = new Font("Segoe UI", 8.5F);
         noteLabel.ForeColor = Color.FromArgb(93, 105, 125);
         noteLabel.Location = new Point(24, 152);
         noteLabel.Name = "noteLabel";
-        noteLabel.Size = new Size(642, 15);
+        noteLabel.Size = new Size(944, 30);
         noteLabel.TabIndex = 10;
-        noteLabel.Text = "Đặt ngày thì thư mục bị gỡ khỏi khóa học nếu đang là một bài. Bỏ ngày thì User không thấy nữa, từ sai vẫn nằm trong sổ lỗi.";
+        noteLabel.Text = "Chọn thư mục để đặt lịch.";
         // 
         // errorLabel
         // 
@@ -174,7 +174,7 @@ partial class AdminSeasonPanel
         errorLabel.BackColor = Color.FromArgb(255, 237, 222);
         errorLabel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         errorLabel.ForeColor = Color.FromArgb(194, 65, 12);
-        errorLabel.Location = new Point(24, 108);
+        errorLabel.Location = new Point(24, 152);
         errorLabel.Name = "errorLabel";
         errorLabel.Padding = new Padding(10, 5, 10, 5);
         errorLabel.Size = new Size(0, 27);
@@ -191,11 +191,12 @@ partial class AdminSeasonPanel
         clearButton.FlatStyle = FlatStyle.Flat;
         clearButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         clearButton.ForeColor = Color.FromArgb(15, 23, 42);
-        clearButton.Location = new Point(792, 62);
+        clearButton.Location = new Point(174, 106);
         clearButton.Name = "clearButton";
-        clearButton.Size = new Size(98, 36);
+        clearButton.Size = new Size(136, 36);
         clearButton.TabIndex = 8;
-        clearButton.Text = "Bỏ ngày";
+        clearButton.Text = "Gỡ lịch";
+        clearButton.Enabled = false;
         clearButton.UseVisualStyleBackColor = false;
         // 
         // saveButton
@@ -208,11 +209,12 @@ partial class AdminSeasonPanel
         saveButton.FlatStyle = FlatStyle.Flat;
         saveButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         saveButton.ForeColor = Color.White;
-        saveButton.Location = new Point(694, 62);
+        saveButton.Location = new Point(24, 106);
         saveButton.Name = "saveButton";
-        saveButton.Size = new Size(86, 36);
+        saveButton.Size = new Size(136, 36);
         saveButton.TabIndex = 7;
-        saveButton.Text = "Lưu";
+        saveButton.Text = "Lưu lịch";
+        saveButton.Enabled = false;
         saveButton.UseVisualStyleBackColor = false;
         // 
         // endDatePicker

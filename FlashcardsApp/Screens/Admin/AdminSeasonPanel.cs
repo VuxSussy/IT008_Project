@@ -79,36 +79,45 @@ public partial class AdminSeasonPanel : UserControl
         {
             int targetIndex = selectedFolderId.HasValue
                 ? options.FindIndex(o => o.Folder.Id == selectedFolderId.Value)
-                : 0;
-            folderComboBox.SelectedIndex = targetIndex >= 0 ? targetIndex : 0;
+                : -1;
+            folderComboBox.SelectedIndex = targetIndex;
         }
         isBinding = false;
+        seasonGrid.ClearSelection();
 
         SyncPickersWithSelectedFolder();
     }
 
     // Nút Lưu
-    private void SaveSeason(int folderId, DateTime start, DateTime end)
+    private void SaveSeason(Folder folder, DateTime start, DateTime end)
     {
-        // TODO (#43): end trước start thì báo "Ngày kết thúc phải sau ngày bắt đầu." và không lưu;
+        // TODO (#43): end trước start thì báo "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu." và không lưu;
         // còn lại FolderStore.SetSeason(folderId, start, end) rồi LoadSeasons(). Nút Bỏ ngày gọi FolderStore.ClearSeason(folderId)
         if (end.Date < start.Date)
         {
-            errorLabel.Text = "Ngày kết thúc phải sau ngày bắt đầu.";
+            errorLabel.Text = "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.";
+            noteLabel.Visible = false;
             errorLabel.Visible = true;
             return;
         }
+
+        if (folder.CourseId.HasValue && !ConfirmationDialog.Ask(this,
+            $"Đặt lịch theo mùa cho “{folder.Name}” sẽ gỡ thư mục khỏi khóa học hiện tại. Bạn muốn tiếp tục?",
+            "Lưu lịch theo mùa"))
+            return;
 
         HideError();
 
         try
         {
-            FolderStore.SetSeason(folderId, start, end);
-            LoadSeasons(folderId);
+            FolderStore.SetSeason(folder.Id, start, end);
+            LoadSeasons(folder.Id);
+            noteLabel.Text = $"Đã lưu lịch cho “{folder.Name}”.";
         }
-        catch (SqlException ex)
+        catch (Exception ex) when (ex is SqlException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Không lưu được ngày theo mùa. Vui lòng thử lại.\n\n" + ex.Message,
+            System.Diagnostics.Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không lưu được lịch theo mùa. Kiểm tra thư mục rồi thử lại.",
                 "Theo mùa", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -125,12 +134,16 @@ public partial class AdminSeasonPanel : UserControl
     private void saveButton_Click(object? sender, EventArgs e)
     {
         if (folderComboBox.SelectedItem is not FolderOption option) return;
-        SaveSeason(option.Folder.Id, startDatePicker.Value, endDatePicker.Value);
+        SaveSeason(option.Folder, startDatePicker.Value, endDatePicker.Value);
     }
 
     private void clearButton_Click(object? sender, EventArgs e)
     {
         if (folderComboBox.SelectedItem is not FolderOption option) return;
+
+        if (!ConfirmationDialog.Ask(this, $"Gỡ lịch của “{option.Folder.Name}”? Thư mục sẽ ngừng hiện theo mùa.",
+            "Gỡ lịch theo mùa"))
+            return;
 
         HideError();
 
@@ -138,10 +151,12 @@ public partial class AdminSeasonPanel : UserControl
         {
             FolderStore.ClearSeason(option.Folder.Id);
             LoadSeasons(option.Folder.Id);
+            noteLabel.Text = $"Đã gỡ lịch của “{option.Folder.Name}”.";
         }
-        catch (SqlException ex)
+        catch (Exception ex) when (ex is SqlException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Không bỏ được ngày theo mùa. Vui lòng thử lại.\n\n" + ex.Message,
+            System.Diagnostics.Debug.WriteLine(ex);
+            MessageBox.Show(this, "Không bỏ được lịch theo mùa. Kiểm tra thư mục rồi thử lại.",
                 "Theo mùa", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -171,8 +186,20 @@ public partial class AdminSeasonPanel : UserControl
     {
         HideError();
 
-        if (folderComboBox.SelectedItem is not FolderOption option)
+        var option = folderComboBox.SelectedItem as FolderOption;
+        saveButton.Enabled = startDatePicker.Enabled = endDatePicker.Enabled = option != null;
+        clearButton.Enabled = option?.Folder.StartDate != null;
+        if (option == null)
+        {
+            noteLabel.Text = folderComboBox.Items.Count > 0
+                ? "Chọn thư mục hoặc chọn một dòng trong bảng để sửa lịch."
+                : "Tạo thư mục trong Thư mục của tôi để đặt lịch.";
             return;
+        }
+
+        noteLabel.Text = option.Folder.CourseId.HasValue
+            ? "Thư mục đang là một bài học. Lưu lịch sẽ chuyển thư mục sang Theo mùa."
+            : "Lịch hiển thị bao gồm cả ngày bắt đầu và ngày kết thúc.";
 
         if (option.Folder.StartDate.HasValue &&
             option.Folder.EndDate.HasValue)
@@ -190,6 +217,7 @@ public partial class AdminSeasonPanel : UserControl
     private void HideError()
     {
         errorLabel.Visible = false;
+        noteLabel.Visible = true;
         errorLabel.Text = "";
     }
 

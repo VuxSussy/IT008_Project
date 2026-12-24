@@ -22,9 +22,15 @@ internal static class Program
             MessageBox.Show("Chưa kết nối được SQL Server. Xem docs/01, mục Cài SQL Server.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
-        using (var login = new LoginDialog())
+        while (true)
         {
-            if (login.ShowDialog() != DialogResult.OK || Session.CurrentUser is null) return;
+            Session.CurrentUser = null;
+            using var login = new LoginDialog();
+            if (login.ShowDialog() != DialogResult.OK || Session.CurrentUser is not { } user) return;
+            if (!user.MustChangePassword) break;
+
+            using var change = new ChangePasswordDialog(user);
+            if (change.ShowDialog() == DialogResult.OK && !user.MustChangePassword) break;
         }
 
         // Mở cửa sổ chính. App chạy tới khi cửa sổ này đóng.

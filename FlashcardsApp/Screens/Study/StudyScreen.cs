@@ -381,10 +381,10 @@ public partial class StudyScreen : UserControl
 
         if (!hasEnglishVoice)
         {
-            var result = MessageBox.Show(this,
+            var result = ConfirmationDialog.Ask(this,
                 "Máy chưa có giọng đọc tiếng Anh. Mở cài đặt giọng đọc của Windows?",
-                "Phát âm", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-            if (result == DialogResult.Yes)
+                "Phát âm", "Mở cài đặt");
+            if (result)
             {
                 Process.Start(new ProcessStartInfo("ms-settings:speech")
                 {
