@@ -101,10 +101,9 @@ public partial class AdminSeasonPanel : UserControl
             return;
         }
 
-        if (folder.CourseId.HasValue && MessageBox.Show(this,
+        if (folder.CourseId.HasValue && !ConfirmationDialog.Ask(this,
             $"Đặt lịch theo mùa cho “{folder.Name}” sẽ gỡ thư mục khỏi khóa học hiện tại. Bạn muốn tiếp tục?",
-            "Lưu lịch theo mùa", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-            MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            "Lưu lịch theo mùa"))
             return;
 
         HideError();
@@ -142,9 +141,8 @@ public partial class AdminSeasonPanel : UserControl
     {
         if (folderComboBox.SelectedItem is not FolderOption option) return;
 
-        if (MessageBox.Show(this, $"Gỡ lịch của “{option.Folder.Name}”? Thư mục sẽ ngừng hiện theo mùa.",
-            "Gỡ lịch theo mùa", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-            MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        if (!ConfirmationDialog.Ask(this, $"Gỡ lịch của “{option.Folder.Name}”? Thư mục sẽ ngừng hiện theo mùa.",
+            "Gỡ lịch theo mùa"))
             return;
 
         HideError();

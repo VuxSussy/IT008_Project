@@ -29,7 +29,7 @@ internal sealed class ChangePasswordDialog : Form
         {
             currentPassword.AccessibleName = "Mật khẩu tạm";
             cancelButton.Text = "Về đăng nhập";
-            cancelButton.Width = 116;
+            cancelButton.Width = 150;
         }
         AccessibleName = "Đổi mật khẩu";
         StartPosition = FormStartPosition.CenterParent;

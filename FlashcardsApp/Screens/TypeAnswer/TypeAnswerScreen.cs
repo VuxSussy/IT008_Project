@@ -17,6 +17,12 @@ public partial class TypeAnswerScreen : UserControl
     public TypeAnswerScreen()
     {
         InitializeComponent();
+        answerTextBox.TextChanged += (_, _) =>
+        {
+            if (!answerWasBlank || string.IsNullOrWhiteSpace(answerTextBox.Text)) return;
+            answerWasBlank = false;
+            resultPanel.Hide();
+        };
         Load += TypeAnswerScreen_Load;
     }
 
@@ -68,6 +74,7 @@ public partial class TypeAnswerScreen : UserControl
     private void ShowCurrentCard()
     {
         answered = false;
+        answerWasBlank = false;
         promptLabel.Visible = cards.Count > 0;
         resultPanel.Visible = false;
         ClearDifference();
@@ -100,6 +107,8 @@ public partial class TypeAnswerScreen : UserControl
         answerTextBox.Focus();
     }
 
+    private bool answerWasBlank;
+
     private void CheckCurrentAnswer()
     {
         if (answered || currentIndex >= cards.Count) return;
@@ -107,6 +116,7 @@ public partial class TypeAnswerScreen : UserControl
         var typed = answerTextBox.Text.Trim();
         if (typed.Length == 0)
         {
+            answerWasBlank = true;
             ShowFeedback(false, "Bạn chưa nhập đáp án", "Hãy gõ từ tiếng Anh rồi thử lại.");
             answerTextBox.Focus();
             return;

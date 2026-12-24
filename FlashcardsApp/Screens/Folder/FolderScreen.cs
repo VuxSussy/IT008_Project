@@ -308,7 +308,9 @@ public partial class FolderScreen : UserControl
             wordGrid.Rows[rowIndex].Tag = c;
         }
 
-        countLabel.Text = $"Hiện {filtered.Count} / {allCardsInFolder.Count} từ";
+        countLabel.Text = searchTextBox.Text.Trim().Length > 0 && filtered.Count == 0
+            ? "Không tìm thấy từ khớp với nội dung tìm kiếm."
+            : $"Hiện {filtered.Count} / {allCardsInFolder.Count} từ";
     }
 
     private void wordGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
@@ -444,13 +446,11 @@ public partial class FolderScreen : UserControl
         else if (e.ColumnIndex == coldelete.Index)
         {
             // TODO (#11): hỏi "Bạn có chắc muốn xóa từ này?", Yes thì FlashcardStore.Delete(card.Id) rồi tải lại
-            var confirm = MessageBox.Show(this,
+            var confirm = ConfirmationDialog.Ask(this,
                 $"Bạn có chắc muốn xóa từ \"{card.Word}\"?",
-                "Xác nhận xóa",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                "Xác nhận xóa", "Xóa từ");
 
-            if (confirm != DialogResult.Yes) return;
+            if (!confirm) return;
 
             try
             {
@@ -551,13 +551,11 @@ public partial class FolderScreen : UserControl
     {
         if (selectedFolder is null || selectedFolder.IsDefault) return;
         // TODO (#11): hỏi lại (từ trong thư mục sẽ về "Chưa phân loại"), gọi FolderStore.Delete rồi LoadFolders()
-        var confirm = MessageBox.Show(this,
+        var confirm = ConfirmationDialog.Ask(this,
             $"Bạn có chắc muốn xóa thư mục \"{selectedFolder.Name}\"?\nCác từ trong thư mục này sẽ được chuyển về \"Chưa phân loại\".",
-            "Xác nhận xóa thư mục",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question);
+            "Xác nhận xóa thư mục", "Xóa thư mục");
 
-        if (confirm != DialogResult.Yes) return;
+        if (!confirm) return;
 
         try
         {

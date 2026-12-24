@@ -71,7 +71,7 @@ partial class CourseScreen
         // 
         courseInfoLabel.AutoSize = true;
         courseInfoLabel.Font = new Font("Segoe UI", 9.5F);
-        courseInfoLabel.ForeColor = Color.FromArgb(93, 105, 125);
+        courseInfoLabel.ForeColor = Color.FromArgb(51, 65, 85);
         courseInfoLabel.Location = new Point(0, 42);
         courseInfoLabel.Name = "courseInfoLabel";
         courseInfoLabel.Size = new Size(0, 17);

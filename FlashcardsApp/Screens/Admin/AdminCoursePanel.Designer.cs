@@ -28,6 +28,7 @@ partial class AdminCoursePanel
         courseListBox = new ListBox();
         descriptionLabel = new Label();
         saveDescriptionButton = new StudyButton();
+        descriptionStatusLabel = new Label();
         contentLayout = new TableLayoutPanel();
         cardPanel1 = new CardPanel();
         cardPanel2 = new CardPanel();
@@ -60,6 +61,10 @@ partial class AdminCoursePanel
         courseLayout.Controls.Add(courseListBox, 0, 2);
         courseLayout.Controls.Add(descriptionLabel, 0, 3);
         courseLayout.Controls.Add(saveDescriptionButton, 0, 5);
+        courseLayout.Controls.Add(descriptionStatusLabel, 0, 6);
+        descriptionStatusLabel.AutoSize = true;
+        descriptionStatusLabel.ForeColor = Color.FromArgb(51, 65, 85);
+        descriptionStatusLabel.Margin = new Padding(3, 6, 3, 0);
         courseLayout.Dock = DockStyle.Fill;
         courseLayout.Location = new Point(5, 5);
         courseLayout.Margin = new Padding(0, 0, 8, 0);
@@ -416,5 +421,6 @@ partial class AdminCoursePanel
     private StudyButton deleteCourseButton;
     private StudyButton renameCourseButton;
     private StudyButton saveDescriptionButton;
+    private Label descriptionStatusLabel;
     private CardPanel lessonPanel;
 }

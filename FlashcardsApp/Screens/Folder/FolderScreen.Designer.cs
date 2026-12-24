@@ -369,13 +369,15 @@ partial class FolderScreen
         // 
         // folderTitleLabel
         // 
-        folderTitleLabel.AutoSize = true;
-        folderTitleLabel.Dock = DockStyle.Left;
+        folderTitleLabel.AutoEllipsis = true;
+        folderTitleLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        folderTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        folderTitleLabel.UseMnemonic = false;
         folderTitleLabel.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
         folderTitleLabel.ForeColor = Color.FromArgb(15, 23, 42);
-        folderTitleLabel.Location = new Point(20, 20);
+        folderTitleLabel.Location = new Point(20, 16);
         folderTitleLabel.Name = "folderTitleLabel";
-        folderTitleLabel.Size = new Size(156, 32);
+        folderTitleLabel.Size = new Size(312, 36);
         folderTitleLabel.TabIndex = 0;
         folderTitleLabel.Text = "Tên thư mục";
         // 

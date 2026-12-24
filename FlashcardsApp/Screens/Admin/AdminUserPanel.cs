@@ -79,10 +79,10 @@ public partial class AdminUserPanel : UserControl
 
     private void ResetPassword(UserSummary user)
     {
-        var answer = MessageBox.Show(this,
+        var answer = ConfirmationDialog.Ask(this,
             $"Tạo mật khẩu tạm cho {user.Username}? Mật khẩu hiện tại sẽ hết hiệu lực ngay.",
-            "Tạo mật khẩu tạm", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
-        if (answer != DialogResult.Yes) return;
+            "Tạo mật khẩu tạm");
+        if (!answer) return;
 
         try
         {
@@ -157,9 +157,8 @@ public partial class AdminUserPanel : UserControl
         if (SelectedUser is not UserSummary user) return;
 
         string nextPlan = OtherPlan(user);
-        var answer = MessageBox.Show(this, $"Đổi gói của {user.Username} sang {nextPlan}?", "Đổi gói tài khoản",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
-        if (answer != DialogResult.Yes) return;
+        var answer = ConfirmationDialog.Ask(this, $"Đổi gói của {user.Username} sang {nextPlan}?", "Đổi gói tài khoản");
+        if (!answer) return;
 
         try
         {

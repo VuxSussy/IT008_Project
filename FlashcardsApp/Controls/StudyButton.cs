@@ -137,6 +137,7 @@ public class StudyButton : Button
 
     private Color GetBackgroundColor()
     {
+        if (!Enabled) return StudyTheme.Divider;
         var color = Selected ? StudyTheme.SoftTeal : BackColor;
         if (hovered && Enabled)
         {
@@ -147,7 +148,7 @@ public class StudyButton : Button
 
     private Color GetTextColor()
     {
-        if (!Enabled) return StudyTheme.Muted;
+        if (!Enabled) return StudyTheme.Slate;
         if (Selected) return StudyTheme.DarkTeal;
         return ForeColor;
     }

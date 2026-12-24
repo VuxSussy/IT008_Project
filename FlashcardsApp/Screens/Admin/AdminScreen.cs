@@ -56,13 +56,12 @@ public partial class AdminScreen : UserControl
         tabHelpLabel.Text = help;
     }
 
-    internal bool ConfirmLeave()
+    internal bool ConfirmLeave(IWin32Window? owner = null)
     {
         return tabContentPanel.Controls.Count == 0
             || tabContentPanel.Controls[0] is not AdminChallengePanel { HasUnsavedChanges: true }
-            || MessageBox.Show(this, "Lịch thử thách có thay đổi chưa lưu. Bạn muốn rời đi và bỏ thay đổi?",
-                "Lịch thử thách", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            || ConfirmationDialog.Ask(owner ?? this, "Lịch thử thách có thay đổi chưa lưu. Bạn muốn rời đi và bỏ thay đổi?",
+                "Lịch thử thách");
     }
 
     private void courseButton_Click(object? sender, EventArgs e)

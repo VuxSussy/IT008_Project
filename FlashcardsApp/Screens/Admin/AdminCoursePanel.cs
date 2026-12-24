@@ -14,6 +14,7 @@ public partial class AdminCoursePanel : UserControl
     {
         this.initialCourseId = initialCourseId;
         InitializeComponent();
+        descriptionTextBox.TextChanged += (_, _) => descriptionStatusLabel.Text = "";
     }
 
     internal int? SelectedCourseId => SelectedCourse?.Id;
@@ -50,6 +51,7 @@ public partial class AdminCoursePanel : UserControl
     private void ShowSelectedCourse()
     {
         var course = SelectedCourse;
+        descriptionStatusLabel.Text = "";
         descriptionTextBox.Text = course?.Description ?? "";
         descriptionTextBox.Enabled = course != null;
         saveDescriptionButton.Enabled = course != null;
@@ -137,9 +139,9 @@ public partial class AdminCoursePanel : UserControl
                 downButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, 1), $"Đã đưa “{title}” xuống.");
                 removeButton.Click += (_, _) =>
                 {
-                    var answer = MessageBox.Show(this, $"Gỡ “{title}” khỏi khóa? Thư mục và các từ bên trong vẫn được giữ.",
-                        "Gỡ bài khỏi khóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
-                    if (answer == DialogResult.Yes)
+                    var answer = ConfirmationDialog.Ask(this, $"Gỡ “{title}” khỏi khóa? Thư mục và các từ bên trong vẫn được giữ.",
+                        "Gỡ bài khỏi khóa");
+                    if (answer)
                         ChangeLessons(() => CourseStore.RemoveLesson(lesson.FolderId), $"Đã gỡ “{title}” khỏi khóa.");
                 };
                 row.Controls.Add(label, 0, 0);
@@ -247,6 +249,7 @@ public partial class AdminCoursePanel : UserControl
         {
             CourseStore.Update(course.Id, title, descriptionTextBox.Text.Trim());
             LoadCourses(course.Id);
+            descriptionStatusLabel.Text = title == course.Title ? "Đã lưu mô tả." : "Đã đổi tên khóa học.";
         });
     }
 
@@ -254,10 +257,10 @@ public partial class AdminCoursePanel : UserControl
     {
         if (SelectedCourse is not Course course) return;
 
-        var answer = MessageBox.Show(this,
+        var answer = ConfirmationDialog.Ask(this,
             $"Xóa khóa “{course.Title}”? Các thư mục và từ trong bài vẫn được giữ lại.",
-            "Xóa khóa học", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
-        if (answer != DialogResult.Yes) return;
+            "Xóa khóa học");
+        if (!answer) return;
 
         Run(() =>
         {
@@ -270,10 +273,9 @@ public partial class AdminCoursePanel : UserControl
     {
         if (SelectedCourse is Course course && SelectedFolder is Folder folder)
         {
-            if (folder.StartDate is DateTime start && folder.EndDate is DateTime end && MessageBox.Show(this,
+            if (folder.StartDate is DateTime start && folder.EndDate is DateTime end && !ConfirmationDialog.Ask(this,
                 $"Thêm “{folder.Name}” vào khóa “{course.Title}” và gỡ lịch theo mùa từ {start:dd/MM/yyyy} đến {end:dd/MM/yyyy}?\n\nThư mục sẽ ngừng hiển thị trong mục theo mùa. Các từ vẫn nằm trong thư mục.",
-                "Thêm bài học", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                "Thêm bài học"))
                 return;
 
             ChangeLessons(() => CourseStore.AddLesson(course.Id, folder.Id), $"Đã thêm “{folder.Name}” vào khóa.");

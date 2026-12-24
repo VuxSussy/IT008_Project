@@ -70,6 +70,7 @@ partial class ChallengeScreen
         rulesLabel.Name = "rulesLabel";
         rulesLabel.Text = "10 từ chung cho cả lớp. Mỗi người chỉ có một lượt.";
         rulesLabel.Font = new Font("Segoe UI", 13F);
+        rulesLabel.UseCompatibleTextRendering = true;
         rulesLabel.ForeColor = StudyTheme.Slate;
         startPanel.Controls.Add(rulesLabel);
         startButton.Location = new Point(24, 224);

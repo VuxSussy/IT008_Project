@@ -43,8 +43,8 @@ public partial class MainWindow : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
-        if (!e.Cancel && e.CloseReason == CloseReason.UserClosing && currentScreen is AdminScreen admin)
-            e.Cancel = !admin.ConfirmLeave();
+        if (!e.Cancel && e.CloseReason == CloseReason.UserClosing)
+            e.Cancel = !ConfirmScreenLeave(this);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -99,7 +99,7 @@ public partial class MainWindow : Form
     public void ShowScreen(UserControl screen)
     {
         var oldScreen = currentScreen;
-        if (oldScreen is AdminScreen admin && !admin.ConfirmLeave())
+        if (!ConfirmScreenLeave(this))
         {
             screen.Dispose();
             return;
@@ -122,6 +122,13 @@ public partial class MainWindow : Form
         screen.Focus();
         UpdateMenu();
     }
+
+    internal bool ConfirmScreenLeave(IWin32Window owner) => currentScreen switch
+    {
+        AdminScreen admin => admin.ConfirmLeave(owner),
+        ChallengeScreen challenge => challenge.ConfirmLeave(owner),
+        _ => true
+    };
 
     // Tô nút menu của màn đang mở, cập nhật số từ trên nút Sổ lỗi
     private void UpdateMenu()
@@ -227,7 +234,8 @@ public partial class MainWindow : Form
 
     private void challengeButton_Click(object? sender, EventArgs e)
     {
-        ShowScreen(new ChallengeScreen());
+        if (currentScreen is not ChallengeScreen)
+            ShowScreen(new ChallengeScreen());
     }
 
     private void rushButton_Click(object? sender, EventArgs e)

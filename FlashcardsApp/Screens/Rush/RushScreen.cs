@@ -77,6 +77,7 @@ public partial class RushScreen : UserControl
         feedbackLabel.Visible = false;
         answerTextBox.Clear();
         answerTextBox.Enabled = true;
+        helpLabel.Visible = true;
         answerTextBox.Focus();
     }
 
@@ -107,6 +108,7 @@ public partial class RushScreen : UserControl
             return;
         }
         answerTextBox.Enabled = false;
+        helpLabel.Visible = false;
         feedbackLabel.Text = $"Sai · Đáp án đúng: {answer}";
         feedbackLabel.BackColor = StudyTheme.SoftWarning;
         feedbackLabel.ForeColor = StudyTheme.DarkWarning;

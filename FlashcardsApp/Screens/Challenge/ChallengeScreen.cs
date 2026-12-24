@@ -16,6 +16,23 @@ public partial class ChallengeScreen : UserControl
         InitializeComponent();
     }
 
+    internal bool ConfirmLeave(IWin32Window? owner = null)
+    {
+        if (!elapsed.IsRunning) return true;
+
+        if (ConfirmationDialog.Ask(owner ?? this,
+            "Bạn chỉ có một lượt mỗi ngày. Nếu rời đi, app sẽ giữ số điểm hiện tại và bạn không thể làm tiếp lượt này.",
+            "Rời thử thách?", "Rời thử thách", "Tiếp tục"))
+        {
+            elapsed.Stop();
+            challengeTimer.Stop();
+            return true;
+        }
+
+        answerTextBox.Focus();
+        return false;
+    }
+
     private void ChallengeScreen_Load(object? sender, EventArgs e)
     {
         if (!DesignMode) LoadToday();
@@ -36,7 +53,7 @@ public partial class ChallengeScreen : UserControl
             cards = ChallengeStore.GetCards(attemptDay);
             dateLabel.Text = attemptDay.ToString("dd/MM/yyyy");
             rulesLabel.Text = cards.Count >= 5
-                ? $"{cards.Count} từ chung cho cả lớp. Mỗi người chỉ có một lượt. Bằng điểm thì người nhanh hơn xếp trên."
+                ? $"{cards.Count} từ chung cho cả lớp. Mỗi người chỉ có một lượt. Nếu bằng điểm, ai nhanh hơn sẽ có hạng cao hơn."
                 : "Hôm nay chưa có thử thách. Bộ từ cần có ít nhất 5 từ.";
             startButton.Enabled = cards.Count >= 5;
         }
