@@ -133,9 +133,9 @@ partial class AdminCoursePanel
         addCourseButton.IconName = "plus";
         addCourseButton.Location = new Point(3, 3);
         addCourseButton.Name = "addCourseButton";
-        addCourseButton.Size = new Size(141, 36);
+        addCourseButton.Size = new Size(108, 36);
         addCourseButton.TabIndex = 0;
-        addCourseButton.Text = "Khoá mới";
+        addCourseButton.Text = "Tạo khóa";
         addCourseButton.TextAlign = ContentAlignment.MiddleLeft;
         addCourseButton.UseVisualStyleBackColor = false;
         addCourseButton.Click += addCourseButton_Click;
@@ -149,7 +149,7 @@ partial class AdminCoursePanel
         renameCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
         renameCourseButton.Location = new Point(150, 3);
         renameCourseButton.Name = "renameCourseButton";
-        renameCourseButton.Size = new Size(98, 36);
+        renameCourseButton.Size = new Size(90, 36);
         renameCourseButton.TabIndex = 1;
         renameCourseButton.Text = "Đổi tên";
         renameCourseButton.UseVisualStyleBackColor = false;
@@ -166,7 +166,7 @@ partial class AdminCoursePanel
         deleteCourseButton.Name = "deleteCourseButton";
         deleteCourseButton.Size = new Size(62, 36);
         deleteCourseButton.TabIndex = 2;
-        deleteCourseButton.Text = "Xoá";
+        deleteCourseButton.Text = "Xóa";
         deleteCourseButton.UseVisualStyleBackColor = false;
         deleteCourseButton.Click += deleteCourseButton_Click;
         // 
@@ -353,7 +353,7 @@ partial class AdminCoursePanel
         noteLabel.Padding = new Padding(8, 0, 0, 0);
         noteLabel.Size = new Size(577, 36);
         noteLabel.TabIndex = 4;
-        noteLabel.Text = "Sửa từ trong bài: vào Thư mục của tôi";
+        noteLabel.Text = "Dùng ↑ và ↓ để đổi thứ tự bài. Sửa từ trong Thư mục của tôi.";
         noteLabel.TextAlign = ContentAlignment.MiddleLeft;
         // 
         // AdminCoursePanel

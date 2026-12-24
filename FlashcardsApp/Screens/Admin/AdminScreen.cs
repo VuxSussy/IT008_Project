@@ -4,7 +4,7 @@ namespace FlashcardsApp;
 
 public partial class AdminScreen : UserControl
 {
-    private Button? selectedTab;
+    private StudyButton? selectedTab;
 
     public AdminScreen()
     {
@@ -15,12 +15,13 @@ public partial class AdminScreen : UserControl
     {
         base.OnLoad(e);
         if (!DesignMode)
-            ShowTab(courseButton, () => new AdminCoursePanel());
+            courseButton_Click(this, EventArgs.Empty);
     }
 
-    private void ShowTab(Button button, Func<UserControl> createPanel)
+    private void ShowTab(StudyButton button, string help, Func<UserControl> createPanel)
     {
         if (selectedTab == button) return;
+        if (!ConfirmLeave()) return;
 
         UserControl panel;
         try
@@ -40,28 +41,30 @@ public partial class AdminScreen : UserControl
 
         panel.Dock = DockStyle.Fill;
         tabContentPanel.Controls.Add(panel);
-        if (selectedTab != null)
-        {
-            selectedTab.BackColor = StudyTheme.Surface;
-            selectedTab.ForeColor = StudyTheme.Ink;
-            selectedTab.FlatAppearance.BorderColor = StudyTheme.Line;
-        }
-
+        if (selectedTab != null) selectedTab.Selected = false;
         selectedTab = button;
-        selectedTab.BackColor = StudyTheme.SoftTeal;
-        selectedTab.ForeColor = StudyTheme.DarkTeal;
-        selectedTab.FlatAppearance.BorderColor = StudyTheme.Teal;
+        selectedTab.Selected = true;
+        tabHelpLabel.Text = help;
+    }
+
+    internal bool ConfirmLeave()
+    {
+        return tabContentPanel.Controls.Count == 0
+            || tabContentPanel.Controls[0] is not AdminChallengePanel { HasUnsavedChanges: true }
+            || MessageBox.Show(this, "Lịch thử thách có thay đổi chưa lưu. Bạn muốn rời đi và bỏ thay đổi?",
+                "Lịch thử thách", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }
 
     private void courseButton_Click(object? sender, EventArgs e)
-        => ShowTab(courseButton, () => new AdminCoursePanel());
+        => ShowTab(courseButton, "Tạo hoặc chọn khóa ở bên trái, rồi chọn thư mục để thêm thành bài học.", () => new AdminCoursePanel());
 
     private void seasonButton_Click(object? sender, EventArgs e)
-        => ShowTab(seasonButton, () => new AdminSeasonPanel());
+        => ShowTab(seasonButton, "Chọn thư mục và khoảng ngày hiển thị. Chọn một dòng trong bảng để sửa lịch đã lưu.", () => new AdminSeasonPanel());
 
     private void challengeButton_Click(object? sender, EventArgs e)
-        => ShowTab(challengeButton, () => new AdminChallengePanel());
+        => ShowTab(challengeButton, "Chọn nguồn từ trong từng ô của cột Thư mục, sau đó bấm Lưu lịch.", () => new AdminChallengePanel());
 
     private void usersButton_Click(object? sender, EventArgs e)
-        => ShowTab(usersButton, () => new AdminUserPanel());
+        => ShowTab(usersButton, "Chọn một tài khoản trong bảng để đổi gói hoặc đặt lại mật khẩu.", () => new AdminUserPanel());
 }

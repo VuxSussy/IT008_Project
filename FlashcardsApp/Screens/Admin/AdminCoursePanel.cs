@@ -107,9 +107,9 @@ public partial class AdminCoursePanel : UserControl
                 upButton.AccessibleName = $"Đưa {lesson.Name} lên";
                 downButton.AccessibleName = $"Đưa {lesson.Name} xuống";
                 removeButton.AccessibleName = $"Gỡ {lesson.Name} khỏi khóa";
-                upButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, -1));
-                downButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, 1));
-                removeButton.Click += (_, _) => ChangeLessons(() => CourseStore.RemoveLesson(lesson.FolderId));
+                upButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, -1), "Đã đưa bài lên.");
+                downButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, 1), "Đã đưa bài xuống.");
+                removeButton.Click += (_, _) => ChangeLessons(() => CourseStore.RemoveLesson(lesson.FolderId), "Đã gỡ bài khỏi khóa. Thư mục vẫn được giữ.");
                 row.Controls.Add(label, 0, 0);
                 row.Controls.Add(upButton, 1, 0);
                 row.Controls.Add(downButton, 2, 0);
@@ -120,7 +120,10 @@ public partial class AdminCoursePanel : UserControl
 
             folderComboBox.DataSource = folders;
             folderComboBox.Enabled = folders.Count > 0;
-            folderStatusLabel.Text = folders.Count == 0 ? "Không còn thư mục để thêm." : "";
+            folderComboBox.SelectedIndex = -1;
+            folderStatusLabel.Text = folders.Count == 0
+                ? "Tạo thư mục trong Thư mục của tôi để thêm bài."
+                : "Chọn thư mục trong danh sách để thêm bài.";
         }
         finally
         {
@@ -142,12 +145,13 @@ public partial class AdminCoursePanel : UserControl
 
     private int ScaleSize(int size) => (int)Math.Round(StudyTheme.Scale(this, size));
 
-    private void ChangeLessons(Action change)
+    private void ChangeLessons(Action change, string feedback)
     {
         Run(() =>
         {
             change();
             ShowLessons(SelectedCourse);
+            folderStatusLabel.Text = feedback;
         });
     }
 
@@ -221,7 +225,15 @@ public partial class AdminCoursePanel : UserControl
     private void addLessonButton_Click(object? sender, EventArgs e)
     {
         if (SelectedCourse is Course course && folderComboBox.SelectedItem is Folder folder)
-            ChangeLessons(() => CourseStore.AddLesson(course.Id, folder.Id));
+        {
+            if (folder.StartDate.HasValue && MessageBox.Show(this,
+                $"Thêm “{folder.Name}” vào khóa sẽ bỏ lịch theo mùa của thư mục. Bạn muốn tiếp tục?",
+                "Thêm bài học", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
+
+            ChangeLessons(() => CourseStore.AddLesson(course.Id, folder.Id), $"Đã thêm “{folder.Name}” vào khóa.");
+        }
     }
 
     private string? PromptCourseTitle(string caption, string initialTitle = "")

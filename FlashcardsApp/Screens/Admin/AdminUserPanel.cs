@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
 
@@ -6,31 +7,66 @@ namespace FlashcardsApp;
 // Xem docs/04-gui.md.
 public partial class AdminUserPanel : UserControl
 {
-    List<UserSummary> users;
+    private UserSummary? SelectedUser => userGrid.SelectedRows.Count == 0
+        ? null : userGrid.SelectedRows[0].DataBoundItem as UserSummary;
+
     public AdminUserPanel()
     {
         InitializeComponent();
 
         ApplyColumnFormats();
-
         userGrid.AutoGenerateColumns = false;
-        LoadUsers();
-
+        userGrid.MultiSelect = false;
+        userGrid.SelectionChanged += (_, _) => UpdateSelection();
     }
 
-    // userGrid: Tên, Ngày tạo, Đã nhớ, Chuỗi ngày, Kỷ lục đua từ, Thử thách hôm nay
-    private void LoadUsers()
+    protected override void OnLoad(EventArgs e)
     {
-        // TODO (#44): userGrid.DataSource = UserStore.GetAllUsers();
-        users = UserStore.GetAllUsers();
-        userGrid.DataSource = users;
+        base.OnLoad(e);
+        if (DesignMode) return;
+        try
+        {
+            LoadUsers();
+        }
+        catch (SqlException ex)
+        {
+            Debug.WriteLine(ex);
+            selectionLabel.Text = "Chưa tải được tài khoản. Hãy mở lại tab Người dùng để thử lại.";
+        }
     }
+
+    private void LoadUsers(int? selectedId = null)
+    {
+        var users = UserStore.GetAllUsers();
+        userGrid.DataSource = users;
+        userGrid.CurrentCell = null;
+        userGrid.ClearSelection();
+        foreach (DataGridViewRow row in userGrid.Rows)
+        {
+            if (row.DataBoundItem is not UserSummary user || user.UserId != selectedId) continue;
+            userGrid.CurrentCell = row.Cells[0];
+            row.Selected = true;
+            break;
+        }
+        UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        var user = SelectedUser;
+        changePlanButton.Enabled = button_ResetPassword.Enabled = user != null;
+        changePlanButton.Text = user == null ? "Đổi gói tài khoản" : $"Chuyển sang {OtherPlan(user)}";
+        selectionLabel.Text = user != null ? $"{user.Username} · {user.Role}"
+            : userGrid.Rows.Count == 0 ? "Chưa có tài khoản Free Plan hoặc Pro Plan." : "Chưa chọn tài khoản.";
+    }
+
+    private static string OtherPlan(UserSummary user) => user.Role == User.ProPlan ? User.FreePlan : User.ProPlan;
 
     // Nút Đặt lại mật khẩu, với dòng đang chọn trong userGrid
     private void ResetPassword(UserSummary user)
     {
         var answer = MessageBox.Show(this, $"Đặt lại mật khẩu của {user.Username} về 123456?", "Đặt lại mật khẩu",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 
         // TODO (#44): gọi UserStore.ResetPassword(user.UserId) trong try/catch, lỗi thì báo bằng câu tiếng Việt (docs/02 quy tắc 3)
@@ -63,7 +99,7 @@ public partial class AdminUserPanel : UserControl
     }
     private void button_ResetPassword_Click(object sender, EventArgs e)
     {
-        if (userGrid.CurrentRow?.DataBoundItem is UserSummary user)
+        if (SelectedUser is UserSummary user)
         {
             ResetPassword(user); // user.UserId vẫn dùng được
         }
@@ -71,21 +107,23 @@ public partial class AdminUserPanel : UserControl
 
     private void changePlanButton_Click(object? sender, EventArgs e)
     {
-        if (userGrid.CurrentRow?.DataBoundItem is not UserSummary user) return;
+        if (SelectedUser is not UserSummary user) return;
 
-        string nextPlan = user.Role == User.ProPlan ? User.FreePlan : User.ProPlan;
+        string nextPlan = OtherPlan(user);
         var answer = MessageBox.Show(this, $"Đổi gói của {user.Username} sang {nextPlan}?", "Đổi gói tài khoản",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 
         try
         {
-            if (!UserStore.ChangePlan(user.UserId, user.Role, nextPlan))
+            bool changed = UserStore.ChangePlan(user.UserId, user.Role, nextPlan);
+            if (!changed)
                 MessageBox.Show(this, "Gói tài khoản đã thay đổi. Hãy chọn lại tài khoản.", "Đổi gói tài khoản",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
-            LoadUsers();
+            LoadUsers(user.UserId);
+            if (changed) selectionLabel.Text = $"Đã chuyển {user.Username} sang {nextPlan}.";
         }
-        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is SqlException or UnauthorizedAccessException)
         {
             Debug.WriteLine(ex);
             MessageBox.Show(this, "Không lưu được gói tài khoản. Hãy thử lại.", "Đổi gói tài khoản",
@@ -93,8 +131,4 @@ public partial class AdminUserPanel : UserControl
         }
     }
 
-    private void AdminUserPanel_Load(object sender, EventArgs e)
-    {
-
-    }
 }

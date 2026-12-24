@@ -39,6 +39,13 @@ public partial class MainWindow : Form
         ShowScreen(new OverviewScreen());
     }
 
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel && e.CloseReason == CloseReason.UserClosing && currentScreen is AdminScreen admin)
+            e.Cancel = !admin.ConfirmLeave();
+    }
+
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged;
@@ -91,6 +98,12 @@ public partial class MainWindow : Form
     public void ShowScreen(UserControl screen)
     {
         var oldScreen = currentScreen;
+        if (oldScreen is AdminScreen admin && !admin.ConfirmLeave())
+        {
+            screen.Dispose();
+            return;
+        }
+
         currentScreen = screen;
 
         screen.Dock = DockStyle.Fill;
