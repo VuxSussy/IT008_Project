@@ -331,6 +331,7 @@ partial class AdminCoursePanel
         folderComboBox.Name = "folderComboBox";
         folderComboBox.Size = new Size(467, 23);
         folderComboBox.TabIndex = 0;
+        folderComboBox.SelectedIndexChanged += folderComboBox_SelectedIndexChanged;
         // 
         // addLessonButton
         // 
@@ -344,6 +345,7 @@ partial class AdminCoursePanel
         addLessonButton.Size = new Size(104, 36);
         addLessonButton.TabIndex = 1;
         addLessonButton.Text = "Thêm bài";
+        addLessonButton.Click += addLessonButton_Click;
         // 
         // folderStatusLabel
         // 

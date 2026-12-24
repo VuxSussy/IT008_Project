@@ -155,6 +155,7 @@ public partial class AdminCoursePanel : UserControl
             folderComboBox.DataSource = folders;
             folderComboBox.SelectedIndex = 0;
             folderComboBox.Enabled = hasFolders;
+            UpdateAddLessonButton();
             if (!hasFolders)
                 folderStatusLabel.Text = "Tạo thư mục trong Thư mục của tôi để thêm bài.";
         }
@@ -205,8 +206,10 @@ public partial class AdminCoursePanel : UserControl
 
     private void courseListBox_SelectedIndexChanged(object? sender, EventArgs e) => Run(ShowSelectedCourse);
 
-    private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e)
-        => addLessonButton.Enabled = SelectedCourse != null && SelectedFolder != null;
+    private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e) => UpdateAddLessonButton();
+
+    private void UpdateAddLessonButton()
+        => addLessonButton.Enabled = folderComboBox.Enabled && SelectedCourse != null && SelectedFolder != null;
 
     private void addCourseButton_Click(object? sender, EventArgs e)
     {
