@@ -140,7 +140,7 @@ Thư mục trống: báo *"Thư mục này chưa có từ. Hãy thêm từ trư�
 
 ![Màn Gõ đáp án](assets/gui/4-type-answer.png)
 
-Thanh trên cùng: "Đang luyện" + tên thư mục, tiến độ. Giữa là thẻ lớn để gõ. Cột phải rộng 260: "Cách app chấm".
+Thanh trên cùng hiển thị nguồn luyện tập và tiến độ. Thẻ gõ đáp án nằm ở giữa màn hình.
 
 | Tên | Loại | Làm gì |
 |---|---|---|
@@ -153,7 +153,6 @@ Thanh trên cùng: "Đang luyện" + tên thư mục, tiến độ. Giữa là t
 | `resultLabel` | Label | Trong khung cam nhạt: **✕ Sai** · "Đáp án đúng: curious · đã ghi vào sổ lỗi"; đúng thì **Đúng** nền xanh. Không chỉ đổi màu |
 | `diffPanel` | FlowLayoutPanel | **Sáng tạo #16:** hai hàng ô chữ "Bạn gõ" và "Đáp án"; chữ sai viền cam, dòng dưới "Bạn thiếu 1 chữ (viền cam)." |
 | `nextButton` | Button | "Từ tiếp theo" |
-| `rulesLabel` | Label | Khung "Cách app chấm": 5 dòng quy tắc chấm (chữ cố định) |
 
 Khi chấm, bỏ khoảng trắng ở hai đầu và bỏ qua khác biệt hoa thường. Sai chính tả vẫn tính sai. Nếu ô trống, hiện *"Bạn chưa nhập đáp án"* và chưa tính sai. Màn này đặt quy tắc chấm trong `public static bool CheckAnswer(typed, answer)` để Thử thách và Đua từ dùng cùng cách.
 Màn khác mở màn này với danh sách từ cho trước bằng `Start(List<Flashcard>)` (Sổ lỗi dùng khi bấm Luyện lại).
