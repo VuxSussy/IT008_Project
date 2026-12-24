@@ -21,7 +21,7 @@ partial class AdminCoursePanel
         cardPanel3 = new CardPanel();
         descriptionTextBox = new TextBox();
         coursesTitleLabel = new Label();
-        courseActions = new FlowLayoutPanel();
+        courseActions = new TableLayoutPanel();
         addCourseButton = new StudyButton();
         renameCourseButton = new StudyButton();
         deleteCourseButton = new StudyButton();
@@ -36,7 +36,7 @@ partial class AdminCoursePanel
         lessonsTitleLabel = new Label();
         addLessonLayout = new TableLayoutPanel();
         folderComboBox = new ComboBox();
-        addLessonButton = new Button();
+        addLessonButton = new StudyButton();
         folderStatusLabel = new Label();
         noteLabel = new Label();
         courseLayout.SuspendLayout();
@@ -56,8 +56,8 @@ partial class AdminCoursePanel
         courseLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         courseLayout.Controls.Add(cardPanel3, 0, 4);
         courseLayout.Controls.Add(coursesTitleLabel, 0, 0);
-        courseLayout.Controls.Add(courseActions, 0, 2);
-        courseLayout.Controls.Add(courseListBox, 0, 1);
+        courseLayout.Controls.Add(courseActions, 0, 1);
+        courseLayout.Controls.Add(courseListBox, 0, 2);
         courseLayout.Controls.Add(descriptionLabel, 0, 3);
         courseLayout.Controls.Add(saveDescriptionButton, 0, 5);
         courseLayout.Dock = DockStyle.Fill;
@@ -67,12 +67,12 @@ partial class AdminCoursePanel
         courseLayout.Padding = new Padding(14);
         courseLayout.RowCount = 7;
         courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
-        courseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+        courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 130F));
         courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
         courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F));
         courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
-        courseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+        courseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         courseLayout.Size = new Size(349, 684);
         courseLayout.TabIndex = 0;
         // 
@@ -84,7 +84,7 @@ partial class AdminCoursePanel
         cardPanel3.Name = "cardPanel3";
         cardPanel3.Padding = new Padding(5);
         cardPanel3.Size = new Size(315, 98);
-        cardPanel3.TabIndex = 7;
+        cardPanel3.TabIndex = 2;
         // 
         // descriptionTextBox
         // 
@@ -112,31 +112,36 @@ partial class AdminCoursePanel
         // 
         // courseActions
         // 
-        courseActions.Controls.Add(addCourseButton);
-        courseActions.Controls.Add(renameCourseButton);
-        courseActions.Controls.Add(deleteCourseButton);
+        courseActions.ColumnCount = 3;
+        courseActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+        courseActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
+        courseActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        courseActions.Controls.Add(addCourseButton, 0, 0);
+        courseActions.Controls.Add(renameCourseButton, 1, 0);
+        courseActions.Controls.Add(deleteCourseButton, 2, 0);
+        courseActions.RowCount = 1;
+        courseActions.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         courseActions.Dock = DockStyle.Fill;
-        courseActions.Location = new Point(14, 438);
+        courseActions.Location = new Point(14, 46);
         courseActions.Margin = new Padding(0);
         courseActions.Name = "courseActions";
         courseActions.Size = new Size(321, 42);
-        courseActions.TabIndex = 2;
-        courseActions.WrapContents = false;
+        courseActions.TabIndex = 0;
         // 
         // addCourseButton
         // 
-        addCourseButton.BackColor = Color.White;
+        addCourseButton.BackColor = Color.FromArgb(15, 118, 110);
+        addCourseButton.BorderVisible = false;
         addCourseButton.FlatAppearance.BorderSize = 0;
         addCourseButton.FlatStyle = FlatStyle.Flat;
+        addCourseButton.Dock = DockStyle.Fill;
         addCourseButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-        addCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
-        addCourseButton.IconName = "plus";
+        addCourseButton.ForeColor = Color.White;
         addCourseButton.Location = new Point(3, 3);
         addCourseButton.Name = "addCourseButton";
         addCourseButton.Size = new Size(108, 36);
         addCourseButton.TabIndex = 0;
         addCourseButton.Text = "Tạo khóa";
-        addCourseButton.TextAlign = ContentAlignment.MiddleLeft;
         addCourseButton.UseVisualStyleBackColor = false;
         addCourseButton.Click += addCourseButton_Click;
         // 
@@ -145,6 +150,7 @@ partial class AdminCoursePanel
         renameCourseButton.BackColor = Color.White;
         renameCourseButton.FlatAppearance.BorderSize = 0;
         renameCourseButton.FlatStyle = FlatStyle.Flat;
+        renameCourseButton.Dock = DockStyle.Fill;
         renameCourseButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
         renameCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
         renameCourseButton.Location = new Point(150, 3);
@@ -160,6 +166,7 @@ partial class AdminCoursePanel
         deleteCourseButton.BackColor = Color.White;
         deleteCourseButton.FlatAppearance.BorderSize = 0;
         deleteCourseButton.FlatStyle = FlatStyle.Flat;
+        deleteCourseButton.Dock = DockStyle.Fill;
         deleteCourseButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
         deleteCourseButton.ForeColor = Color.FromArgb(15, 23, 42);
         deleteCourseButton.Location = new Point(254, 3);
@@ -180,9 +187,9 @@ partial class AdminCoursePanel
         courseListBox.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
         courseListBox.HorizontalScrollbar = true;
         courseListBox.IntegralHeight = false;
-        courseListBox.Location = new Point(17, 49);
+        courseListBox.Location = new Point(17, 91);
         courseListBox.Name = "courseListBox";
-        courseListBox.Size = new Size(315, 386);
+        courseListBox.Size = new Size(315, 124);
         courseListBox.TabIndex = 1;
         courseListBox.SelectedIndexChanged += courseListBox_SelectedIndexChanged;
         // 
@@ -207,7 +214,7 @@ partial class AdminCoursePanel
         saveDescriptionButton.Location = new Point(17, 613);
         saveDescriptionButton.Name = "saveDescriptionButton";
         saveDescriptionButton.Size = new Size(114, 34);
-        saveDescriptionButton.TabIndex = 5;
+        saveDescriptionButton.TabIndex = 3;
         saveDescriptionButton.Text = "Lưu mô tả";
         saveDescriptionButton.UseVisualStyleBackColor = false;
         saveDescriptionButton.Click += saveDescriptionButton_Click;
@@ -254,10 +261,10 @@ partial class AdminCoursePanel
         lessonsLayout.BackColor = Color.White;
         lessonsLayout.ColumnCount = 1;
         lessonsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        lessonsLayout.Controls.Add(lessonPanel, 0, 1);
+        lessonsLayout.Controls.Add(lessonPanel, 0, 3);
         lessonsLayout.Controls.Add(lessonsTitleLabel, 0, 0);
-        lessonsLayout.Controls.Add(addLessonLayout, 0, 2);
-        lessonsLayout.Controls.Add(folderStatusLabel, 0, 3);
+        lessonsLayout.Controls.Add(addLessonLayout, 0, 1);
+        lessonsLayout.Controls.Add(folderStatusLabel, 0, 2);
         lessonsLayout.Controls.Add(noteLabel, 0, 4);
         lessonsLayout.Dock = DockStyle.Fill;
         lessonsLayout.Location = new Point(5, 5);
@@ -266,15 +273,16 @@ partial class AdminCoursePanel
         lessonsLayout.Padding = new Padding(14);
         lessonsLayout.RowCount = 5;
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
-        lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        lessonsLayout.RowStyles.Add(new RowStyle());
+        lessonsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         lessonsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
         lessonsLayout.Size = new Size(611, 684);
         lessonsLayout.TabIndex = 2;
         // 
         // lessonPanel
         // 
+        lessonPanel.AutoScroll = true;
         lessonPanel.BackColor = Color.White;
         lessonPanel.BorderVisible = false;
         lessonPanel.Dock = DockStyle.Fill;
@@ -326,7 +334,10 @@ partial class AdminCoursePanel
         // 
         // addLessonButton
         // 
+        addLessonButton.BackColor = Color.FromArgb(15, 118, 110);
+        addLessonButton.BorderVisible = false;
         addLessonButton.Dock = DockStyle.Fill;
+        addLessonButton.ForeColor = Color.White;
         addLessonButton.Enabled = false;
         addLessonButton.Location = new Point(476, 3);
         addLessonButton.Name = "addLessonButton";
@@ -337,6 +348,9 @@ partial class AdminCoursePanel
         // folderStatusLabel
         // 
         folderStatusLabel.AutoSize = true;
+        folderStatusLabel.Dock = DockStyle.Fill;
+        folderStatusLabel.Margin = new Padding(3, 3, 3, 8);
+        folderStatusLabel.UseMnemonic = false;
         folderStatusLabel.ForeColor = Color.FromArgb(93, 105, 125);
         folderStatusLabel.Location = new Point(17, 619);
         folderStatusLabel.Name = "folderStatusLabel";
@@ -383,7 +397,7 @@ partial class AdminCoursePanel
     private TableLayoutPanel courseLayout;
     private Label coursesTitleLabel;
     private ListBox courseListBox;
-    private FlowLayoutPanel courseActions;
+    private TableLayoutPanel courseActions;
     private Label descriptionLabel;
     private TextBox descriptionTextBox;
     private TableLayoutPanel contentLayout;
@@ -393,7 +407,7 @@ partial class AdminCoursePanel
     private Label lessonsTitleLabel;
     private TableLayoutPanel addLessonLayout;
     private ComboBox folderComboBox;
-    private Button addLessonButton;
+    private StudyButton addLessonButton;
     private Label folderStatusLabel;
     private Label noteLabel;
     private CardPanel cardPanel3;

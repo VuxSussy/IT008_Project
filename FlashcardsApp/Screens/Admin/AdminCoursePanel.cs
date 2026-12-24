@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 
 namespace FlashcardsApp;
@@ -11,6 +12,7 @@ public partial class AdminCoursePanel : UserControl
     }
 
     private Course? SelectedCourse => courseListBox.SelectedItem as Course;
+    private Folder? SelectedFolder => folderComboBox.SelectedItem is Folder { Id: > 0 } folder ? folder : null;
 
     protected override void OnLoad(EventArgs e)
     {
@@ -60,7 +62,8 @@ public partial class AdminCoursePanel : UserControl
                 lessonPanel.Controls[0].Dispose();
 
             folderStatusLabel.Text = "";
-            folderComboBox.DataSource = null;
+            folderComboBox.DataSource = new[] { new Folder { Name = "Chọn khóa học trước" } };
+            folderComboBox.SelectedIndex = 0;
             folderComboBox.Enabled = false;
             addLessonButton.Enabled = false;
 
@@ -79,6 +82,8 @@ public partial class AdminCoursePanel : UserControl
             for (int i = 0; i < lessons.Count; i++)
             {
                 var lesson = lessons[i];
+                // Tên thư mục mẫu có thể chứa số bài cũ. Chỉ bỏ tiền tố khi hiển thị trong khóa.
+                string title = Regex.Replace(lesson.Name, @"^Bài [0-9]+ · (?=\S)", "", RegexOptions.IgnoreCase);
                 var row = new TableLayoutPanel
                 {
                     BackColor = StudyTheme.Canvas,
@@ -96,17 +101,18 @@ public partial class AdminCoursePanel : UserControl
 
                 var label = new Label
                 {
-                    Text = $"Bài {i + 1} · {lesson.Name}\n{lesson.WordCount} từ",
+                    Text = $"Bài {i + 1} · {title}\n{lesson.WordCount} từ",
+                    UseMnemonic = false,
                     AutoEllipsis = true,
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleLeft
                 };
-                var upButton = new Button { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0 };
-                var downButton = new Button { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1 };
-                var removeButton = new Button { Text = "Gỡ", Dock = DockStyle.Fill };
-                upButton.AccessibleName = $"Đưa {lesson.Name} lên";
-                downButton.AccessibleName = $"Đưa {lesson.Name} xuống";
-                removeButton.AccessibleName = $"Gỡ {lesson.Name} khỏi khóa";
+                var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 0 };
+                var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 1 };
+                var removeButton = new StudyButton { Text = "Gỡ", Dock = DockStyle.Fill, TabIndex = 2 };
+                upButton.AccessibleName = $"Đưa {title} lên";
+                downButton.AccessibleName = $"Đưa {title} xuống";
+                removeButton.AccessibleName = $"Gỡ {title} khỏi khóa";
                 upButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, -1), "Đã đưa bài lên.");
                 downButton.Click += (_, _) => ChangeLessons(() => CourseStore.MoveLesson(lesson.FolderId, 1), "Đã đưa bài xuống.");
                 removeButton.Click += (_, _) => ChangeLessons(() => CourseStore.RemoveLesson(lesson.FolderId), "Đã gỡ bài khỏi khóa. Thư mục vẫn được giữ.");
@@ -118,12 +124,13 @@ public partial class AdminCoursePanel : UserControl
                 row.BringToFront();
             }
 
+            bool hasFolders = folders.Count > 0;
+            folders.Insert(0, new Folder { Name = hasFolders ? "Chọn thư mục để thêm bài" : "Chưa có thư mục khả dụng" });
             folderComboBox.DataSource = folders;
-            folderComboBox.Enabled = folders.Count > 0;
-            folderComboBox.SelectedIndex = -1;
-            folderStatusLabel.Text = folders.Count == 0
-                ? "Tạo thư mục trong Thư mục của tôi để thêm bài."
-                : "Chọn thư mục trong danh sách để thêm bài.";
+            folderComboBox.SelectedIndex = 0;
+            folderComboBox.Enabled = hasFolders;
+            if (!hasFolders)
+                folderStatusLabel.Text = "Tạo thư mục trong Thư mục của tôi để thêm bài.";
         }
         finally
         {
@@ -173,7 +180,7 @@ public partial class AdminCoursePanel : UserControl
     private void courseListBox_SelectedIndexChanged(object? sender, EventArgs e) => Run(ShowSelectedCourse);
 
     private void folderComboBox_SelectedIndexChanged(object? sender, EventArgs e)
-        => addLessonButton.Enabled = SelectedCourse != null && folderComboBox.SelectedItem is Folder;
+        => addLessonButton.Enabled = SelectedCourse != null && SelectedFolder != null;
 
     private void addCourseButton_Click(object? sender, EventArgs e)
     {
@@ -224,7 +231,7 @@ public partial class AdminCoursePanel : UserControl
 
     private void addLessonButton_Click(object? sender, EventArgs e)
     {
-        if (SelectedCourse is Course course && folderComboBox.SelectedItem is Folder folder)
+        if (SelectedCourse is Course course && SelectedFolder is Folder folder)
         {
             if (folder.StartDate.HasValue && MessageBox.Show(this,
                 $"Thêm “{folder.Name}” vào khóa sẽ bỏ lịch theo mùa của thư mục. Bạn muốn tiếp tục?",
