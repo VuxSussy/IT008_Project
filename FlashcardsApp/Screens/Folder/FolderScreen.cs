@@ -208,8 +208,6 @@ public partial class FolderScreen : UserControl
             e.Graphics.PixelOffsetMode = oldPixelOffsetMode;
         }
 
-        // Tên thư mục
-        string displayName = item.IsDefault ? $"🔒  {item.Name}" : item.Name;
         using var font = new Font(folderListBox.Font, isSelected ? FontStyle.Bold : FontStyle.Regular);
         Color textColor = isSelected ? StudyTheme.Ink : StudyTheme.Slate;
 
@@ -228,9 +226,18 @@ public partial class FolderScreen : UserControl
         }
 
         var textRect = new Rectangle(cardBounds.Left + S(12), cardBounds.Top, cardBounds.Width - S(85), cardBounds.Height);
+        if (item.IsDefault)
+        {
+            int iconSize = S(16);
+            var iconBounds = new Rectangle(textRect.Left, cardBounds.Top + (cardBounds.Height - iconSize) / 2, iconSize, iconSize);
+            Icons.Draw(e.Graphics, "lock", iconBounds, textColor);
+            textRect.X += S(22);
+            textRect.Width = Math.Max(0, textRect.Width - S(22));
+        }
+
         if (string.IsNullOrEmpty(subtitle))
         {
-            TextRenderer.DrawText(e.Graphics, displayName, font, textRect, textColor,
+            TextRenderer.DrawText(e.Graphics, item.Name, font, textRect, textColor,
                 FolderTextFlags | TextFormatFlags.VerticalCenter);
         }
         else
@@ -243,7 +250,7 @@ public partial class FolderScreen : UserControl
 
             var titleRect = new Rectangle(textRect.Left, top, textRect.Width, titleHeight);
             var subtitleRect = new Rectangle(textRect.Left, titleRect.Bottom + gap, textRect.Width, subtitleHeight);
-            TextRenderer.DrawText(e.Graphics, displayName, font, titleRect, textColor, FolderTextFlags);
+            TextRenderer.DrawText(e.Graphics, item.Name, font, titleRect, textColor, FolderTextFlags);
             TextRenderer.DrawText(e.Graphics, subtitle, subFont, subtitleRect,
                 isSelected ? StudyTheme.AccentText : StudyTheme.Muted, FolderTextFlags);
         }
@@ -293,7 +300,7 @@ public partial class FolderScreen : UserControl
                 _ => "Chưa học"
             };
 
-            int rowIndex = wordGrid.Rows.Add(c.Word, c.Meaning, c.Pronunciation, ratingText, "✏", "🗑");
+            int rowIndex = wordGrid.Rows.Add(c.Word, c.Meaning, c.Pronunciation, ratingText);
             wordGrid.Rows[rowIndex].Tag = c;
         }
 
@@ -303,6 +310,19 @@ public partial class FolderScreen : UserControl
     private void wordGrid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
         if (e.RowIndex < 0 || e.Graphics is null) return;
+
+        if (e.ColumnIndex == coledit.Index || e.ColumnIndex == coldelete.Index)
+        {
+            bool deleting = e.ColumnIndex == coldelete.Index;
+            e.Paint(e.ClipBounds, e.PaintParts & ~DataGridViewPaintParts.ContentForeground);
+            int iconSize = S(16);
+            var iconBounds = new Rectangle(
+                e.CellBounds.Left + (e.CellBounds.Width - iconSize) / 2,
+                e.CellBounds.Top + (e.CellBounds.Height - iconSize) / 2, iconSize, iconSize);
+            Icons.Draw(e.Graphics, deleting ? "trash" : "edit", iconBounds, deleting ? StudyTheme.Error : StudyTheme.Slate);
+            e.Handled = true;
+            return;
+        }
 
         // Vẽ cột Mức nhớ dạng Pill badge bo góc
         if (e.ColumnIndex == colRating.Index && e.Value != null)

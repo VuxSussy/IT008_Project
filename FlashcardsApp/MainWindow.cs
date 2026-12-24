@@ -13,6 +13,7 @@ public partial class MainWindow : Form
     public MainWindow()
     {
         InitializeComponent();
+        Icon = StudyTheme.AppIcon;
         InitializeOverlay();
         menuScrollPanel.Resize += (_, _) => UpdateMenuHeight();
         StudyTheme.Observe(this);
@@ -228,6 +229,7 @@ public partial class MainWindow : Form
         using var dialog = new Form
         {
             Text = "Flashcards · Cài đặt",
+            Icon = StudyTheme.AppIcon,
             StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.FixedDialog,
             MaximizeBox = false,
