@@ -128,8 +128,8 @@ public partial class AdminCoursePanel : UserControl
                     Enabled = editableFolderIds.Contains(lesson.FolderId),
                     TabIndex = 0
                 };
-                var upButton = new StudyButton { Text = "↑", Font = Font, Padding = Padding.Empty, Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 1 };
-                var downButton = new StudyButton { Text = "↓", Font = Font, Padding = Padding.Empty, Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 2 };
+                var upButton = CreateMoveButton("arrow-up", i > 0, 1);
+                var downButton = CreateMoveButton("arrow-down", i < lessons.Count - 1, 2);
                 var removeButton = new StudyButton { Text = "Gỡ", Font = Font, Dock = DockStyle.Fill, TabIndex = 3 };
                 upButton.AccessibleName = $"Đưa {title} lên";
                 downButton.AccessibleName = $"Đưa {title} xuống";
@@ -217,6 +217,17 @@ public partial class AdminCoursePanel : UserControl
                 ? $"Thư mục có lịch theo mùa từ {start:dd/MM/yyyy} đến {end:dd/MM/yyyy}. Thêm bài sẽ gỡ lịch này."
                 : "";
     }
+
+    private static StudyButton CreateMoveButton(string icon, bool enabled, int tabIndex) => new()
+    {
+        IconName = icon,
+        IconSize = 20,
+        ForeColor = StudyTheme.DarkTeal,
+        KeepDisabledBackground = true,
+        Dock = DockStyle.Fill,
+        Enabled = enabled,
+        TabIndex = tabIndex
+    };
 
     private void UpdateAddLessonButton()
         => addLessonButton.Enabled = folderComboBox.Enabled && SelectedCourse != null && SelectedFolder != null;

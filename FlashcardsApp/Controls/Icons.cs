@@ -22,6 +22,14 @@ internal static class Icons
 
         switch (name)
         {
+            case "arrow-up":
+            case "arrow-down":
+                int tip = name == "arrow-up" ? 4 : 20;
+                int shoulder = name == "arrow-up" ? 10 : 14;
+                g.DrawLine(pen, 12, 4, 12, 20);
+                g.DrawLines(pen, new Point[] { new(6, shoulder), new(12, tip), new(18, shoulder) });
+                break;
+
             case "heart":
             case "heart-empty":
                 using (var heart = new GraphicsPath())

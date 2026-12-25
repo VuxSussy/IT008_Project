@@ -31,6 +31,9 @@ public class StudyButton : Button
     [DefaultValue(true)]
     public bool BorderVisible { get; set; } = true;
 
+    [DefaultValue(false)]
+    public bool KeepDisabledBackground { get; set; }
+
     // Bo góc; đặt bằng nửa chiều cao để thành nút tròn
     [DefaultValue(8)]
     public int CornerRadius { get; set; } = 8;
@@ -137,7 +140,7 @@ public class StudyButton : Button
 
     private Color GetBackgroundColor()
     {
-        if (!Enabled) return StudyTheme.Divider;
+        if (!Enabled) return KeepDisabledBackground ? BackColor : StudyTheme.Divider;
         var color = Selected ? StudyTheme.SoftTeal : BackColor;
         if (hovered && Enabled)
         {
@@ -148,7 +151,7 @@ public class StudyButton : Button
 
     private Color GetTextColor()
     {
-        if (!Enabled) return StudyTheme.Slate;
+        if (!Enabled) return KeepDisabledBackground ? StudyTheme.Muted : StudyTheme.Slate;
         if (Selected) return StudyTheme.DarkTeal;
         return ForeColor;
     }
