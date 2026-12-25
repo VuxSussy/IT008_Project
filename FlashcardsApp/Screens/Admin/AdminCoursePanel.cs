@@ -128,8 +128,8 @@ public partial class AdminCoursePanel : UserControl
                     Enabled = editableFolderIds.Contains(lesson.FolderId),
                     TabIndex = 0
                 };
-                var upButton = new StudyButton { Text = "↑", Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 1 };
-                var downButton = new StudyButton { Text = "↓", Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 2 };
+                var upButton = new StudyButton { Text = "↑", Font = Font, Padding = Padding.Empty, Dock = DockStyle.Fill, Enabled = i > 0, TabIndex = 1 };
+                var downButton = new StudyButton { Text = "↓", Font = Font, Padding = Padding.Empty, Dock = DockStyle.Fill, Enabled = i < lessons.Count - 1, TabIndex = 2 };
                 var removeButton = new StudyButton { Text = "Gỡ", Font = Font, Dock = DockStyle.Fill, TabIndex = 3 };
                 upButton.AccessibleName = $"Đưa {title} lên";
                 downButton.AccessibleName = $"Đưa {title} xuống";
