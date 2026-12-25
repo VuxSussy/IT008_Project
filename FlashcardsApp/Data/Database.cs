@@ -221,9 +221,9 @@ public static class Database
     INSERT INTO Courses (Title, Description) VALUES (N'Tiếng Anh hằng ngày', N'Từ vựng hằng ngày');
     DECLARE @course INT = SCOPE_IDENTITY();
     INSERT INTO Folders (Name, OwnerId, CourseId, LessonOrder) VALUES
-        (N'Bài 1 · Daily life', @admin, @course, 1),
-        (N'Bài 2 · At work',    @admin, @course, 2),
-        (N'Bài 3 · Travel',     @admin, @course, 3);
+        (N'Daily life', @admin, @course, 1),
+        (N'At work',    @admin, @course, 2),
+        (N'Travel',     @admin, @course, 3);
     DECLARE @b1 INT = (SELECT Id FROM Folders WHERE CourseId = @course AND LessonOrder = 1);
     DECLARE @b2 INT = (SELECT Id FROM Folders WHERE CourseId = @course AND LessonOrder = 2);
     DECLARE @b3 INT = (SELECT Id FROM Folders WHERE CourseId = @course AND LessonOrder = 3);
